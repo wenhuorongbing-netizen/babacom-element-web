@@ -5,8 +5,6 @@ SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
 Please see LICENSE files in the repository root for full details.
 */
 
-import path from "node:path";
-
 import { type FrameLocator, type Page } from "@playwright/test";
 import {
     closeReleaseAnnouncementIfExists,
@@ -16,7 +14,7 @@ import {
 } from "@element-hq/element-web-playwright-common";
 
 import { test, expect } from "../../element-web-test";
-import { callWidgetBuildRoot } from "../../../scripts/babacom-call-widget";
+import { callWidgetLivekitUmd } from "../../../scripts/babacom-call-widget";
 
 /**
  * BabaCom M24: one screen share per call, enforced by the SFU. Runs against BabaCom's lk-jwt-service fork with its
@@ -86,14 +84,7 @@ test.describe("BabaCom screen share arbitration", () => {
             await settleNewSession(page);
             await page.context().addInitScript(shareWithoutSound);
             const serviceUrl = matrixRTCBackend!.jwtService.baseUrl;
-            const livekitUmd = path.join(
-                callWidgetBuildRoot(),
-                "element-call",
-                "node_modules",
-                "livekit-client",
-                "dist",
-                "livekit-client.umd.js",
-            );
+            const livekitUmd = callWidgetLivekitUmd();
 
             const bob = await homeserver.registerUser("bob-screen-share", "password", "Bob");
             const bobContext = await browser.newContext({

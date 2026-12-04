@@ -34,6 +34,18 @@ async function settleNewSession(page: Page): Promise<void> {
     await closeReleaseAnnouncementIfExists(page, "Introducing Sections");
 }
 
+async function currentSession(page: Page): Promise<{ deviceId: string; accessToken: string; ed25519: string }> {
+    return page.evaluate(async () => {
+        const cli = window.mxMatrixClientPeg.get()!;
+        if (!cli.isLoggedIn()) throw new Error("Signed out");
+        return {
+            deviceId: cli.getDeviceId()!,
+            accessToken: cli.getAccessToken()!,
+            ed25519: (await cli.getCrypto()!.getOwnDeviceKeys()).ed25519,
+        };
+    });
+}
+
 function callFrame(page: Page): FrameLocator {
     return page.frameLocator('iframe[title="Element Call"]');
 }
@@ -45,6 +57,13 @@ test.describe("BabaCom voice controls", () => {
         async ({ page, app, user }) => {
             test.setTimeout(180_000);
             await settleNewSession(page);
+
+            // M09: the call must not reset the account's device, and its widget must not see the access token.
+            const sessionBefore = await currentSession(page);
+            const widgetTraffic: string[] = [];
+            page.on("console", (msg) => widgetTraffic.push(msg.text()));
+            page.on("request", (request) => widgetTraffic.push(request.url()));
+            page.on("framenavigated", (frame) => widgetTraffic.push(frame.url()));
 
             // Same power-level override as the full-call spec, so the raw-API room accepts call membership.
             const callRoomId = await app.client.createRoom({
@@ -84,6 +103,10 @@ test.describe("BabaCom voice controls", () => {
             await app.viewRoomById(callRoomId);
             await expect(page.locator(".mx_BasicMessageComposer")).toBeVisible({ timeout: 30_000 });
             await expect(page.getByTestId("join-call-button")).not.toBeVisible();
+
+            // Leaving the call kept the same signed-in device, and the token never reached a URL or a log line
+            expect(await currentSession(page)).toEqual(sessionBefore);
+            expect(widgetTraffic.filter((line) => line.includes(sessionBefore.accessToken))).toEqual([]);
         },
     );
 });

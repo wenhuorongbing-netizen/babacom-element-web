@@ -35,6 +35,14 @@ export function callWidgetDir(): string {
     return path.join(callWidgetBuildRoot(), "element-call", "dist");
 }
 
+/**
+ * livekit-client's UMD build from the widget's own dependencies, which the screen-share e2e test uses as a raw
+ * client. Kept beside the widget so that it is cached with it; the widget's node_modules is not.
+ */
+export function callWidgetLivekitUmd(): string {
+    return path.join(callWidgetBuildRoot(), "livekit-client.umd.js");
+}
+
 /** Returns why `dir` is not a usable patched widget for the current key, or null when it is. */
 export function callWidgetProblem(dir: string): string | null {
     if (!existsSync(path.join(dir, "index.html"))) return `no index.html in ${dir}`;
