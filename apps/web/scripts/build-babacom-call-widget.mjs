@@ -21,6 +21,7 @@ import {
     callWidgetBuildRoot,
     callWidgetDir,
     callWidgetKey,
+    callWidgetLivekitUmd,
     callWidgetProblem,
 } from "./babacom-call-widget.ts";
 
@@ -29,11 +30,15 @@ if (process.argv.includes("--print-dir")) {
     console.log(dist);
     process.exit(0);
 }
+if (process.argv.includes("--print-livekit")) {
+    console.log(callWidgetLivekitUmd());
+    process.exit(0);
+}
 if (process.argv.includes("--print-key")) {
     console.log(callWidgetKey());
     process.exit(0);
 }
-if (callWidgetProblem(dist) === null) {
+if (callWidgetProblem(dist) === null && keepLivekitUmd()) {
     console.log(`Patched Element Call widget is up to date: ${dist}`);
     process.exit(0);
 }
@@ -74,7 +79,25 @@ writeFileSync(
 );
 const problem = callWidgetProblem(dist);
 if (problem) throw new Error(`The Element Call build is not usable: ${problem}`);
+if (!keepLivekitUmd()) throw new Error("The Element Call build has no livekit-client UMD build");
 console.log(`Built patched Element Call widget: ${dist}`);
+
+/** Copies livekit-client's UMD build next to the widget unless it is already there. Returns whether it is there. */
+function keepLivekitUmd() {
+    const target = callWidgetLivekitUmd();
+    if (existsSync(target)) return true;
+    const source = path.join(
+        callWidgetBuildRoot(),
+        "element-call",
+        "node_modules",
+        "livekit-client",
+        "dist",
+        "livekit-client.umd.js",
+    );
+    if (!existsSync(source)) return false;
+    cpSync(source, target);
+    return true;
+}
 
 function checkout(remote, revision, destination) {
     mkdirSync(destination);

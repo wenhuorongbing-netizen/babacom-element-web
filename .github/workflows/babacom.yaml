@@ -36,12 +36,17 @@ jobs:
             - name: Locate patched Element Call widget
               id: widget
               working-directory: apps/web
-              run: echo "dir=$(node scripts/build-babacom-call-widget.mjs --print-dir)" >> "$GITHUB_OUTPUT"
+              run: |
+                  echo "dir=$(node scripts/build-babacom-call-widget.mjs --print-dir)" >> "$GITHUB_OUTPUT"
+                  echo "livekit=$(node scripts/build-babacom-call-widget.mjs --print-livekit)" >> "$GITHUB_OUTPUT"
 
             - name: Cache patched Element Call widget
               uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
               with:
-                  path: ${{ steps.widget.outputs.dir }}
+                  # The livekit-client build is the screen-share test's raw client; see babacom-call-widget.ts
+                  path: |
+                      ${{ steps.widget.outputs.dir }}
+                      ${{ steps.widget.outputs.livekit }}
                   key: babacom-call-widget-${{ hashFiles('patches/babacom-element-call-v0.26.0.patch', 'apps/web/scripts/babacom-call-widget.ts', 'apps/web/scripts/build-babacom-call-widget.mjs') }}
 
             # A no-op when the cache restored a widget matching the current pins and patch
@@ -123,12 +128,17 @@ jobs:
             - name: Locate patched Element Call widget
               id: widget
               working-directory: apps/web
-              run: echo "dir=$(node scripts/build-babacom-call-widget.mjs --print-dir)" >> "$GITHUB_OUTPUT"
+              run: |
+                  echo "dir=$(node scripts/build-babacom-call-widget.mjs --print-dir)" >> "$GITHUB_OUTPUT"
+                  echo "livekit=$(node scripts/build-babacom-call-widget.mjs --print-livekit)" >> "$GITHUB_OUTPUT"
 
             - name: Cache patched Element Call widget
               uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
               with:
-                  path: ${{ steps.widget.outputs.dir }}
+                  # The livekit-client build is the screen-share test's raw client; see babacom-call-widget.ts
+                  path: |
+                      ${{ steps.widget.outputs.dir }}
+                      ${{ steps.widget.outputs.livekit }}
                   key: babacom-call-widget-${{ hashFiles('patches/babacom-element-call-v0.26.0.patch', 'apps/web/scripts/babacom-call-widget.ts', 'apps/web/scripts/build-babacom-call-widget.mjs') }}
 
             - name: Build patched Element Call widget
