@@ -175,6 +175,14 @@ test.describe("BabaCom accounts and key recovery", () => {
             await waitForRoomKeysInBackup(page, roomId);
             const first = await currentSession(page);
 
+            // Keep a Rust object that refers to the crypto store alive across logout. Until it is garbage collected
+            // it holds the store's IndexedDB connection open, which used to delay deleting the store.
+            await page.evaluate(async () => {
+                // olmMachine is internal to the SDK; this only holds on to one of its objects.
+                const machine = (window.mxMatrixClientPeg.get()!.getCrypto() as any).olmMachine;
+                (window as any).babacomKeptIdentity = await machine.getIdentity(machine.userId);
+            });
+
             // Logout ends the session on the server and removes its secrets from the browser.
             await logOutOfElement(page);
             const oldToken = await page.request.get(
@@ -213,18 +221,13 @@ test.describe("BabaCom accounts and key recovery", () => {
                         sessionDatabases: databases.filter((name) => sessionDatabases.includes(name)),
                     };
                 }, SESSION_DATABASES);
-            // The crypto database is only deleted once the stopped client lets go of it, which has taken over 15 s
-            // in CI. Record how long it took and whether the deletion was blocked, as evidence for M09.
+            // Logout closes the crypto store's connections before deleting it, so the deletion is never blocked
             const loggedOutAt = Date.now();
             await expect
-                .poll(leftBehind, { timeout: 60_000 })
+                .poll(leftBehind, { timeout: 10_000 })
                 .toEqual({ localStorage: [], sessionStorage: 0, accountStore: 0, sessionDatabases: [] });
-            const cleanUp =
-                `Logout clean-up finished ${Date.now() - loggedOutAt} ms after the welcome page; crypto store deletion ` +
-                (consoleLines.some((line) => line.includes("cannot yet remove IndexedDB")) ? "was" : "was not") +
-                " blocked";
-            console.log(cleanUp);
-            test.info().annotations.push({ type: "logout clean-up", description: cleanUp });
+            console.log(`Logout clean-up finished ${Date.now() - loggedOutAt} ms after the welcome page`);
+            expect(consoleLines.filter((line) => line.includes("cannot yet remove IndexedDB"))).toEqual([]);
 
             // A new device: verify it with the recovery key, and the old history decrypts from the key backup.
             await logIntoElement(page, credentials);

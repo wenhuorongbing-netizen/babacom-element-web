@@ -34,6 +34,7 @@ import { encryptPickleKey } from "./utils/tokens/pickling";
 import * as StorageManager from "./utils/StorageManager.ts";
 import type BasePlatform from "./BasePlatform.ts";
 import * as createMatrixClientModule from "./utils/createMatrixClient";
+import * as CryptoStoreConnections from "./utils/CryptoStoreConnections";
 
 const { logout, restoreSessionFromStorage, setLoggedIn } = Lifecycle;
 
@@ -876,6 +877,35 @@ describe("Lifecycle", () => {
                     undefined,
                 );
             });
+        });
+    });
+
+    describe("clearStorage()", () => {
+        beforeEach(() => {
+            vi.spyOn(MatrixJs, "createClient").mockReturnValue(mockClient);
+            vi.spyOn(CryptoStoreConnections, "closeCryptoStoreConnections").mockReturnValue(undefined);
+        });
+
+        it.each([
+            ["no client", null],
+            ["a stopped client", { clientRunning: false }],
+        ])("closes the crypto store's connections before deleting it, with %s", async (_, client) => {
+            vi.spyOn(MatrixClientPeg, "get").mockReturnValue(client as MatrixJs.MatrixClient | null);
+
+            await Lifecycle.clearStorage();
+
+            expect(CryptoStoreConnections.closeCryptoStoreConnections).toHaveBeenCalled();
+            expect(
+                vi.mocked(CryptoStoreConnections.closeCryptoStoreConnections).mock.invocationCallOrder[0],
+            ).toBeLessThan(mockClient.clearStores.mock.invocationCallOrder[0]);
+        });
+
+        it("leaves a running client's crypto store connections open", async () => {
+            vi.spyOn(MatrixClientPeg, "get").mockReturnValue({ clientRunning: true } as MatrixJs.MatrixClient);
+
+            await Lifecycle.clearStorage();
+
+            expect(CryptoStoreConnections.closeCryptoStoreConnections).not.toHaveBeenCalled();
         });
     });
 
