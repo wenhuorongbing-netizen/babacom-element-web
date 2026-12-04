@@ -213,9 +213,18 @@ test.describe("BabaCom accounts and key recovery", () => {
                         sessionDatabases: databases.filter((name) => sessionDatabases.includes(name)),
                     };
                 }, SESSION_DATABASES);
+            // The crypto database is only deleted once the stopped client lets go of it, which has taken over 15 s
+            // in CI. Record how long it took and whether the deletion was blocked, as evidence for M09.
+            const loggedOutAt = Date.now();
             await expect
-                .poll(leftBehind, { timeout: 15_000 })
+                .poll(leftBehind, { timeout: 60_000 })
                 .toEqual({ localStorage: [], sessionStorage: 0, accountStore: 0, sessionDatabases: [] });
+            const cleanUp =
+                `Logout clean-up finished ${Date.now() - loggedOutAt} ms after the welcome page; crypto store deletion ` +
+                (consoleLines.some((line) => line.includes("cannot yet remove IndexedDB")) ? "was" : "was not") +
+                " blocked";
+            console.log(cleanUp);
+            test.info().annotations.push({ type: "logout clean-up", description: cleanUp });
 
             // A new device: verify it with the recovery key, and the old history decrypts from the key backup.
             await logIntoElement(page, credentials);
