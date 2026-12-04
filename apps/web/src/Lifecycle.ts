@@ -66,6 +66,7 @@ import { checkBrowserSupport } from "./SupportedBrowser";
 import { type URLParams } from "./vector/url_utils.ts";
 import { type OnLoggedInPayload } from "./dispatcher/payloads/OnLoggedInPayload.ts";
 import { clearUploadedMediaCache } from "./utils/UploadedMediaCache";
+import { closeCryptoStoreConnections } from "./utils/CryptoStoreConnections";
 import { CallStatusListener } from "./CallStatusListener.ts";
 import { CallStore } from "./stores/CallStore.ts";
 import { ModuleApi } from "./modules/Api.ts";
@@ -1164,6 +1165,8 @@ export async function clearStorage(opts?: { deleteEverything?: boolean }): Promi
     });
 
     await EventIndexPeg.deleteEventIndex();
+    // Leftover Rust objects of a stopped client can keep the crypto store open, delaying its deletion
+    if (!MatrixClientPeg.get()?.clientRunning) closeCryptoStoreConnections();
     await cli.clearStores();
 }
 
