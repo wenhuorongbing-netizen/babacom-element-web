@@ -22,9 +22,10 @@ import { callWidgetBuildRoot } from "../../../scripts/babacom-call-widget";
  * BabaCom M24: one screen share per call, enforced by the SFU. Runs against BabaCom's lk-jwt-service fork with its
  * share arbiter (BABACOM_LK_JWT_IMAGE), a real LiveKit SFU and Synapse, and BabaCom's patched Element Call.
  *
- * Two users share through the real UI. Two raw LiveKit clients, which bypass every client-side check, prove that the
- * SFU itself refuses screen tracks that the arbiter has not granted, including from a token LiveKit refreshed while
- * an earlier share was held. What counts is what a second participant actually receives, not buttons or JWTs.
+ * Two users share through the real UI, and the room's admin takes the share over. Two raw LiveKit clients, which
+ * bypass every client-side check, prove that the SFU itself refuses screen tracks that the arbiter has not granted,
+ * including from a token LiveKit refreshed while an earlier share was held. What counts is what a second participant
+ * actually receives, not buttons or JWTs.
  */
 test.use({
     matrixRTC: true,
@@ -279,10 +280,14 @@ test.describe("BabaCom screen share arbitration", () => {
             expect(await receivesScreenFrom(observer, null, 30_000)).toBe(true);
 
             // Contention: Bob's share button still works, but the service refuses and the UI says who is sharing.
+            // Bob is not a room admin, so he is not offered a takeover.
             await callFrame(bobPage).getByTestId("incall_screenshare").click();
             await expect(
                 callFrame(bobPage).getByText("Alice is sharing their screen. You can share once they stop."),
             ).toBeVisible({ timeout: 15_000 });
+            await expect(callFrame(bobPage).getByRole("dialog", { name: "Take over the screen share?" })).toHaveCount(
+                0,
+            );
             await expect(callFrame(page).getByRole("button", { name: "Watch screen share" })).toHaveCount(0);
 
             // N3: rejoining with the token refreshed during the earlier share, the raw client's screen is still
@@ -304,6 +309,24 @@ test.describe("BabaCom screen share arbitration", () => {
             });
             await callFrame(bobPage).getByTestId("incall_screenshare").click();
             await expect(callFrame(page).getByRole("button", { name: "Watch screen share" })).toBeVisible({
+                timeout: 30_000,
+            });
+
+            // Admin takeover: Alice created the room, so she is its admin. Asked to confirm after picking a source,
+            // she takes over; Bob's share stops, he is told, and he receives Alice's share instead.
+            await callFrame(page).getByTestId("incall_screenshare").click();
+            const takeover = callFrame(page).getByRole("dialog", { name: "Take over the screen share?" });
+            await expect(takeover).toBeVisible({ timeout: 15_000 });
+            await expect(
+                takeover.getByText("Bob is sharing their screen. Their share will stop and yours will start."),
+            ).toBeVisible();
+            await takeover.getByRole("button", { name: "Take over" }).click();
+            // The name appears once Alice's share reaches Bob.
+            await expect(callFrame(bobPage).getByText(/took over the screen share\./)).toBeVisible({ timeout: 30_000 });
+            await expect(callFrame(page).getByRole("button", { name: "Watch screen share" })).toHaveCount(0, {
+                timeout: 30_000,
+            });
+            await expect(callFrame(bobPage).getByRole("button", { name: "Watch screen share" })).toBeVisible({
                 timeout: 30_000,
             });
 
