@@ -1,8 +1,16 @@
 diff --git a/locales/en/app.json b/locales/en/app.json
-index f3d568b..00f1000 100644
+index f3d568b..8b97e9f 100644
 --- a/locales/en/app.json
 +++ b/locales/en/app.json
-@@ -56,6 +56,16 @@
+@@ -4,6 +4,7 @@
+   },
+   "action": {
+     "blur_background": "Blur background",
++    "cancel": "Cancel",
+     "close": "Close",
+     "copy_link": "Copy link",
+     "edit": "Edit",
+@@ -56,6 +57,16 @@
      "username": "Username",
      "video": "Video"
    },
@@ -19,7 +27,7 @@ index f3d568b..00f1000 100644
    "developer_mode": {
      "always_show_iphone_earpiece": "Show iPhone earpiece option on all platforms",
      "crypto_version": "Crypto version: {{version}}",
-@@ -116,7 +126,13 @@
+@@ -116,7 +127,16 @@
      "peer_connection_timeout_description": "Connection to the media server timed out. Try switching to a different network or disabling your VPN. If the problem persists, see our <0>troubleshooting guide</0> or contact your server administrator.",
      "room_creation_restricted": "Failed to create call",
      "room_creation_restricted_description": "Call creation might be restricted to authorized users only. Try again later, or contact your server admin if the problem persists.",
@@ -29,11 +37,27 @@ index f3d568b..00f1000 100644
 +    "screen_share_forbidden": "You are not allowed to share your screen in this call.",
 +    "screen_share_state_unknown": "The previous screen share has not been confirmed as stopped yet. Try again in a moment.",
 +    "screen_share_system_audio_unsafe": "System audio could not be shared safely. Turn off system audio and try again.",
++    "screen_share_taken_over": "{{name}} took over the screen share.",
++    "screen_share_taken_over_unnamed": "A room admin took over the screen share.",
++    "screen_share_takeover_forbidden": "Only room admins can take over a screen share.",
 +    "screen_share_unavailable": "Screen sharing is unavailable right now. Your voice connection is not affected.",
      "sticky_events_required": "Homeserver does not support Matrix 2.0 calls",
      "sticky_events_required_description": "This deployment is configured to use Matrix 2.0 call mode, but the homeserver does not advertise support for sticky events (MSC4354). Ask your server admin to upgrade, or switch the deployment to a compatible mode.",
      "unexpected_ec_error": "An unexpected error occurred (<0>Error Code:</0> <1>{{ errorCode }}</1>). Please contact your server admin."
-@@ -272,8 +288,13 @@
+@@ -191,6 +211,12 @@
+   "return_home_button": "Return to home screen",
+   "room_auth_view_continue_button": "Continue",
+   "room_auth_view_ssla_caption": "By clicking \"Join call now\", you agree to our <2>Software and Services License Agreement (SSLA)</2>",
++  "screen_share_takeover": {
++    "body": "{{name}} is sharing their screen. Their share will stop and yours will start.",
++    "body_unnamed": "Someone else is sharing their screen. Their share will stop and yours will start.",
++    "confirm": "Take over",
++    "title": "Take over the screen share?"
++  },
+   "screenshare_button_label": "Share screen",
+   "settings": {
+     "advanced_camera_description": "Configure resolution, framerate, bitrate, and codec for camera video. Changes apply on next call join.",
+@@ -272,8 +298,13 @@
      "expand": "Expand",
      "mute_for_me": "Mute for me",
      "muted_for_me": "Muted for me",
@@ -2415,18 +2439,29 @@ index 95d68c0..40fae20 100644
      track.setAudioContext(useContext ? audioContext : undefined);
      track.setWebAudioPlugins(
 diff --git a/src/room/InCallView.tsx b/src/room/InCallView.tsx
-index 5f706ca..49b4990 100644
+index 5f706ca..463b687 100644
 --- a/src/room/InCallView.tsx
 +++ b/src/room/InCallView.tsx
-@@ -23,6 +23,7 @@ import classNames from "classnames";
+@@ -23,7 +23,9 @@ import classNames from "classnames";
  import { map } from "rxjs";
  import { useObservable } from "observable-hooks";
  import { logger as rootLogger } from "matrix-js-sdk/lib/logger";
 +import { type TFunction } from "i18next";
  import { useTranslation } from "react-i18next";
++import { Button, Text } from "@vector-im/compound-web";
  
  import { Header, LeftNav, RightNav, RoomHeaderInfo } from "../Header";
-@@ -78,6 +79,8 @@ import {
+ import { HeaderStyle, useUrlParams } from "../UrlParams";
+@@ -36,6 +38,8 @@ import { GridTile } from "../tile/GridTile";
+ import { SettingsModal, defaultSettingsTab } from "../settings/SettingsModal";
+ import { useRageshakeRequestModal } from "../settings/submit-rageshake";
+ import { RageshakeRequestModal } from "./RageshakeRequestModal";
++import { Modal } from "../Modal";
++import { FieldRow } from "../input/Input";
+ import { useWakeLock } from "../useWakeLock";
+ import { useMergedRefs } from "../useMergedRefs";
+ import { type MuteStates } from "../state/MuteStates";
+@@ -78,6 +82,8 @@ import {
  } from "../AppBar.tsx";
  import { useBehavior } from "../useBehavior.ts";
  import { constant } from "../state/Behavior.ts";
@@ -2435,7 +2470,7 @@ index 5f706ca..49b4990 100644
  import { Toast } from "../Toast.tsx";
  import overlayStyles from "../Overlay.module.css";
  import { useTrackProcessorObservable$ } from "../livekit/TrackProcessorContext.tsx";
-@@ -235,6 +238,35 @@ export interface InCallViewProps {
+@@ -235,6 +241,42 @@ export interface InCallViewProps {
    onShareClick: (() => void) | null;
  }
  
@@ -2463,6 +2498,13 @@ index 5f706ca..49b4990 100644
 +      return t("error.screen_share_state_unknown");
 +    case "forbidden":
 +      return t("error.screen_share_forbidden");
++    case "takeover_forbidden":
++      return t("error.screen_share_takeover_forbidden");
++    // Shown to the participant whose share ended; the name is the new sharer.
++    case "taken_over":
++      return remoteSharerName
++        ? t("error.screen_share_taken_over", { name: remoteSharerName })
++        : t("error.screen_share_taken_over_unnamed");
 +    default:
 +      return t("error.screen_share_unavailable");
 +  }
@@ -2471,15 +2513,18 @@ index 5f706ca..49b4990 100644
  export const InCallView: FC<InCallViewProps> = ({
    client,
    vm,
-@@ -301,6 +333,7 @@ export const InCallView: FC<InCallViewProps> = ({
+@@ -301,6 +343,10 @@ export const InCallView: FC<InCallViewProps> = ({
    const participantCount = useBehavior(vm.participantCount$);
    const reconnecting = useBehavior(vm.reconnecting$);
    const screenShareError = useBehavior(vm.screenShareError$);
 +  const remoteScreenSharerName = useBehavior(vm.remoteScreenSharerName$);
++  const screenShareTakeoverPending = useBehavior(
++    vm.screenShareTakeoverPending$,
++  );
    const layout = useBehavior(vm.layout$);
    const edgeToEdge = useBehavior(vm.edgeToEdge$);
    const overflowing = useBehavior(vm.overflowing$);
-@@ -441,7 +474,7 @@ export const InCallView: FC<InCallViewProps> = ({
+@@ -441,10 +487,39 @@ export const InCallView: FC<InCallViewProps> = ({
        autoDismiss={5000}
        modal={false}
      >
@@ -2488,8 +2533,48 @@ index 5f706ca..49b4990 100644
      </Toast>
    );
  
++  // A room admin confirms before ending someone else's screen share.
++  const declineScreenShareTakeover = useCallback(
++    () => vm.answerScreenShareTakeover(false),
++    [vm],
++  );
++  const screenShareTakeoverModal = (
++    <Modal
++      title={t("screen_share_takeover.title")}
++      open={screenShareTakeoverPending}
++      onDismiss={declineScreenShareTakeover}
++    >
++      <Text>
++        {remoteScreenSharerName
++          ? t("screen_share_takeover.body", {
++              name: remoteScreenSharerName,
++            })
++          : t("screen_share_takeover.body_unnamed")}
++      </Text>
++      <FieldRow>
++        <Button onClick={(): void => vm.answerScreenShareTakeover(true)}>
++          {t("screen_share_takeover.confirm")}
++        </Button>
++        <Button kind="secondary" onClick={declineScreenShareTakeover}>
++          {t("action.cancel")}
++        </Button>
++      </FieldRow>
++    </Modal>
++  );
++
+   // The reconnecting toast cannot be dismissed
+   const onDismissReconnectingToast = useCallback(() => {}, []);
+   // We need to use a non-modal toast to avoid trapping focus within the toast.
+@@ -684,6 +759,7 @@ export const InCallView: FC<InCallViewProps> = ({
+       <RingingAudioRenderer vm={ringingVm} muted={muteAllAudio} />
+       {reconnectingToast}
+       {screenShareToast}
++      {screenShareTakeoverModal}
+       {earpieceOverlay}
+       <ReactionsOverlay vm={vm} />
+       {footer}
 diff --git a/src/state/CallViewModel/CallViewModel.ts b/src/state/CallViewModel/CallViewModel.ts
-index 957a56f..002924f 100644
+index 957a56f..a1c9c0f 100644
 --- a/src/state/CallViewModel/CallViewModel.ts
 +++ b/src/state/CallViewModel/CallViewModel.ts
 @@ -7,66 +7,66 @@ Please see LICENSE in the repository root for full details.
@@ -2903,7 +2988,7 @@ index 957a56f..002924f 100644
  };
  
  /**
-@@ -300,187 +305,194 @@ export type LivekitRoomItem = {
+@@ -300,187 +305,200 @@ export type LivekitRoomItem = {
   * (Mocking this interface should allow building a full view in all states.)
   */
  export interface CallViewModel {
@@ -3136,6 +3221,12 @@ index 957a56f..002924f 100644
 +     * if any. Used to say who holds the screen share.
 +     */
 +    remoteScreenSharerName$: Behavior<string | null>;
++    /**
++     * True while a room admin is asked whether to take over someone else's
++     * screen share. Answer with {@link answerScreenShareTakeover}.
++     */
++    screenShareTakeoverPending$: Behavior<boolean>;
++    answerScreenShareTakeover: (takeOver: boolean) => void;
 +
 +    // UI interactions
 +    /**
@@ -3279,7 +3370,7 @@ index 957a56f..002924f 100644
  }
  
  /**
-@@ -492,1453 +504,1595 @@ export interface CallViewModel {
+@@ -492,1453 +510,1598 @@ export interface CallViewModel {
  // state and LiveKit state. We use the common terminology of room "members", RTC
  // "memberships", and LiveKit "participants".
  export function createCallViewModel$(
@@ -6241,6 +6332,9 @@ index 957a56f..002924f 100644
 +        screenShareError$: localMembership.screenShareError$,
 +        dismissScreenShareError: localMembership.dismissScreenShareError,
 +        remoteScreenSharerName$,
++        screenShareTakeoverPending$:
++            localMembership.screenShareTakeoverPending$,
++        answerScreenShareTakeover: localMembership.answerScreenShareTakeover,
 +    };
  }
  
@@ -6280,10 +6374,10 @@ index 957a56f..002924f 100644
 +    }
  }
 diff --git a/src/state/CallViewModel/localMember/LocalMember.test.ts b/src/state/CallViewModel/localMember/LocalMember.test.ts
-index 6df999b..cb4e493 100644
+index 6df999b..1f80bab 100644
 --- a/src/state/CallViewModel/localMember/LocalMember.test.ts
 +++ b/src/state/CallViewModel/localMember/LocalMember.test.ts
-@@ -23,11 +23,17 @@ import {
+@@ -23,11 +23,18 @@ import {
  } from "vitest";
  import { BehaviorSubject, map, of } from "rxjs";
  import { logger } from "matrix-js-sdk/lib/logger";
@@ -6292,6 +6386,7 @@ index 6df999b..cb4e493 100644
 +  type LocalParticipant,
 +  type LocalTrack,
 +  type LocalTrackPublication,
++  ParticipantEvent,
 +  Track,
 +} from "livekit-client";
  import fetchMock from "fetch-mock";
@@ -6302,7 +6397,7 @@ index 6df999b..cb4e493 100644
    MatrixRTCMode,
    type ResolvedDelayedLeaveTimings,
  } from "../../../config/ConfigOptions";
-@@ -43,6 +49,7 @@ import {
+@@ -43,6 +50,7 @@ import {
    testScope,
  } from "../../../utils/test";
  import {
@@ -6310,7 +6405,7 @@ index 6df999b..cb4e493 100644
    TransportState,
    createLocalMembership$,
    enterRTCSession,
-@@ -50,6 +57,7 @@ import {
+@@ -50,6 +58,7 @@ import {
    TrackState,
    watchScreenShareToggle,
  } from "./LocalMember";
@@ -6318,7 +6413,7 @@ index 6df999b..cb4e493 100644
  import {
    FailToGetOpenIdToken,
    MatrixRTCTransportMissingError,
-@@ -66,6 +74,13 @@ import {
+@@ -66,6 +75,13 @@ import {
    type LocalTransportWithSFUConfig,
  } from "./LocalTransport";
  import * as openIDSFU from "../../../livekit/openIDSFU";
@@ -6332,7 +6427,7 @@ index 6df999b..cb4e493 100644
  
  initializeWidget();
  
-@@ -150,7 +165,9 @@ describe("enterRTCSession", () => {
+@@ -150,7 +166,9 @@ describe("enterRTCSession", () => {
  
    beforeEach(() =>
      mockConfig({
@@ -6343,7 +6438,7 @@ index 6df999b..cb4e493 100644
      }),
    );
  
-@@ -171,7 +188,9 @@ describe("enterRTCSession", () => {
+@@ -171,7 +189,9 @@ describe("enterRTCSession", () => {
  
    it("passes keyRotationParticipantLimit from config to joinRTCSession", () => {
      mockConfig({
@@ -6354,7 +6449,7 @@ index 6df999b..cb4e493 100644
        matrix_rtc_session: {
          network_error_retry_ms: 0,
          key_rotation_participant_limit: 50,
-@@ -245,7 +264,9 @@ describe("LocalMembership", () => {
+@@ -245,7 +265,9 @@ describe("LocalMembership", () => {
  
    beforeEach(() => {
      mockConfig({
@@ -6365,7 +6460,7 @@ index 6df999b..cb4e493 100644
        matrix_rtc_session: {
          network_error_retry_ms: 1000,
          delayed_leave: timings,
-@@ -448,7 +469,10 @@ describe("LocalMembership", () => {
+@@ -448,7 +470,10 @@ describe("LocalMembership", () => {
        const delayId$ = new BehaviorSubject<string | null>(null);
  
        if (delegationUrl !== null)
@@ -6377,7 +6472,7 @@ index 6df999b..cb4e493 100644
  
        const localMembership = createLocalMembership$({
          scope,
-@@ -1023,6 +1047,10 @@ describe("LocalMembership", () => {
+@@ -1023,6 +1048,10 @@ describe("LocalMembership", () => {
        const localMembership = createLocalMembership$({
          scope,
          ...defaultCreateLocalMemberValues,
@@ -6388,7 +6483,7 @@ index 6df999b..cb4e493 100644
          connectionManager: {
            connectionManagerData$: constant(new Epoch(connectionManagerData)),
          },
-@@ -1034,6 +1062,598 @@ describe("LocalMembership", () => {
+@@ -1034,6 +1063,598 @@ describe("LocalMembership", () => {
        return { scope, localMembership };
      };
  
@@ -6987,7 +7082,7 @@ index 6df999b..cb4e493 100644
      it("surfaces a failure and clears it on dismiss", async () => {
        const error = new Error("NotReadableError");
        const setScreenShareEnabled = vi.fn().mockRejectedValue(error);
-@@ -1042,6 +1662,7 @@ describe("LocalMembership", () => {
+@@ -1042,6 +1663,7 @@ describe("LocalMembership", () => {
          transport: aTransport,
          livekitRoom: mockLivekitRoom({
            localParticipant: mockLocalParticipant({
@@ -6995,7 +7090,7 @@ index 6df999b..cb4e493 100644
              isScreenShareEnabled: false,
              setScreenShareEnabled,
            }),
-@@ -1083,5 +1704,184 @@ describe("LocalMembership", () => {
+@@ -1083,5 +1705,355 @@ describe("LocalMembership", () => {
  
        scope.end();
      });
@@ -7177,11 +7272,182 @@ index 6df999b..cb4e493 100644
 +          vi.useRealTimers();
 +        }
 +      });
++
++      describe("room admin takeover", () => {
++        // The first claim finds Alice sharing; the service says this member is
++        // a room admin. Later requests succeed.
++        const busyForAdmin = (): void => {
++          let calls = 0;
++          leaseResponse = () =>
++            calls++ === 0
++              ? new Response(
++                  JSON.stringify({
++                    errcode: "IO.BABACOM.SHARE_BUSY",
++                    "io.babacom.can_take_over": true,
++                  }),
++                  { status: 409 },
++                )
++              : new Response(JSON.stringify({ state: "held" }), {
++                  status: 200,
++                });
++        };
++
++        it("asks first, then takes over and publishes", async () => {
++          vi.stubEnv("VITE_BABACOM_VOICE", "1");
++          busyForAdmin();
++          const publishTrack = vi.fn().mockResolvedValue(undefined);
++          const { scope, localMembership } = createMembershipWithConnection(
++            shareConnection({
++              createScreenTracks: vi
++                .fn()
++                .mockResolvedValue([makeTrack(Track.Source.ScreenShare)]),
++              publishTrack,
++            }),
++          );
++          try {
++            await flushPromises();
++            localMembership.toggleScreenSharing!();
++            await flushPromises();
++            expect(localMembership.screenShareTakeoverPending$.value).toBe(
++              true,
++            );
++            expect(actions()).toEqual(["claim"]);
++            expect(publishTrack).not.toHaveBeenCalled();
++
++            localMembership.answerScreenShareTakeover(true);
++            await flushPromises();
++            expect(localMembership.screenShareTakeoverPending$.value).toBe(
++              false,
++            );
++            expect(actions()).toEqual(["claim", "takeover"]);
++            expect(leaseRequests[1].body.attempt_id).toBe(
++              leaseRequests[0].body.attempt_id,
++            );
++            expect(publishTrack).toHaveBeenCalledOnce();
++            expect(localMembership.screenShareError$.value).toBeNull();
++          } finally {
++            scope.end();
++            vi.unstubAllEnvs();
++          }
++        });
++
++        it("leaves the current share alone when the admin declines", async () => {
++          vi.stubEnv("VITE_BABACOM_VOICE", "1");
++          busyForAdmin();
++          const video = makeTrack(Track.Source.ScreenShare);
++          const publishTrack = vi.fn();
++          const { scope, localMembership } = createMembershipWithConnection(
++            shareConnection({
++              createScreenTracks: vi.fn().mockResolvedValue([video]),
++              publishTrack,
++              unpublishTrack: vi.fn().mockResolvedValue(undefined),
++            }),
++          );
++          try {
++            await flushPromises();
++            localMembership.toggleScreenSharing!();
++            await flushPromises();
++            localMembership.answerScreenShareTakeover(false);
++            await flushPromises();
++            expect(actions()).toEqual(["claim", "release"]);
++            expect(publishTrack).not.toHaveBeenCalled();
++            expect(video.stop).toHaveBeenCalled();
++            expect(localMembership.screenShareTakeoverPending$.value).toBe(
++              false,
++            );
++            expect(localMembership.screenShareError$.value).toBeNull();
++          } finally {
++            scope.end();
++            vi.unstubAllEnvs();
++          }
++        });
++
++        it("does not offer a takeover to other members", async () => {
++          vi.stubEnv("VITE_BABACOM_VOICE", "1");
++          leaseResponse = () =>
++            new Response(
++              JSON.stringify({
++                errcode: "IO.BABACOM.SHARE_BUSY",
++                "io.babacom.can_take_over": false,
++              }),
++              { status: 409 },
++            );
++          const { scope, localMembership } = createMembershipWithConnection(
++            shareConnection({
++              createScreenTracks: vi
++                .fn()
++                .mockResolvedValue([makeTrack(Track.Source.ScreenShare)]),
++              unpublishTrack: vi.fn().mockResolvedValue(undefined),
++            }),
++          );
++          try {
++            await flushPromises();
++            localMembership.toggleScreenSharing!();
++            await flushPromises();
++            expect(localMembership.screenShareTakeoverPending$.value).toBe(
++              false,
++            );
++            expect(localMembership.screenShareError$.value).toEqual(
++              new BabaComShareLeaseError("busy"),
++            );
++          } finally {
++            scope.end();
++            vi.unstubAllEnvs();
++          }
++        });
++
++        it("stops this share when an admin takes it over", async () => {
++          vi.stubEnv("VITE_BABACOM_VOICE", "1");
++          const video = makeTrack(Track.Source.ScreenShare);
++          const unpublishTrack = vi.fn().mockResolvedValue(undefined);
++          const localParticipant = mockLocalParticipant({
++            permissions: screenSharePermission,
++            createScreenTracks: vi.fn().mockResolvedValue([video]),
++            publishTrack: vi.fn().mockResolvedValue(undefined),
++            unpublishTrack,
++          });
++          const { scope, localMembership } = createMembershipWithConnection({
++            state$: constant(ConnectionState.LivekitConnected),
++            transport: aTransport,
++            livekitRoom: mockLivekitRoom({ localParticipant }),
++          } as unknown as Connection);
++          try {
++            await flushPromises();
++            localMembership.toggleScreenSharing!();
++            await flushPromises();
++            expect(actions()).toEqual(["claim"]);
++
++            // The service removed the screen from this participant's rights.
++            Object.assign(localParticipant, {
++              permissions: {
++                canPublishSources: [
++                  Track.sourceToProto(Track.Source.Camera),
++                  Track.sourceToProto(Track.Source.Microphone),
++                ],
++              },
++            });
++            localParticipant.emit(
++              ParticipantEvent.ParticipantPermissionsChanged,
++              screenSharePermission,
++            );
++            await flushPromises();
++            expect(video.stop).toHaveBeenCalled();
++            expect(unpublishTrack).toHaveBeenCalledWith(video, false);
++            expect(localMembership.screenShareError$.value).toEqual(
++              new BabaComShareLeaseError("taken_over"),
++            );
++            expect(actions()).toEqual(["claim", "release"]);
++          } finally {
++            scope.end();
++            vi.unstubAllEnvs();
++          }
++        });
++      });
 +    });
    });
  });
 diff --git a/src/state/CallViewModel/localMember/LocalMember.ts b/src/state/CallViewModel/localMember/LocalMember.ts
-index 7303946..4273fb5 100644
+index 7303946..1103651 100644
 --- a/src/state/CallViewModel/localMember/LocalMember.ts
 +++ b/src/state/CallViewModel/localMember/LocalMember.ts
 @@ -9,6 +9,8 @@ import {
@@ -7225,7 +7491,20 @@ index 7303946..4273fb5 100644
    /**
     * Callback to toggle screen sharing. If null, screen sharing is not possible.
     */
-@@ -316,7 +329,10 @@ export const createLocalMembership$ = ({
+@@ -232,6 +245,12 @@ export const createLocalMembership$ = ({
+    */
+   screenShareError$: Behavior<Error | null>;
+   dismissScreenShareError: () => void;
++  /**
++   * True while a room admin is asked whether to take over someone else's
++   * screen share. Answer with {@link answerScreenShareTakeover}.
++   */
++  screenShareTakeoverPending$: Behavior<boolean>;
++  answerScreenShareTakeover: (takeOver: boolean) => void;
+   // tracks$: Behavior<LocalTrack[]>;
+   participant$: Behavior<LocalParticipant | null>;
+   connection$: Behavior<Connection | null>;
+@@ -316,7 +335,10 @@ export const createLocalMembership$ = ({
          from(homeserverSupportsDelegation),
          from(transportSupportsDelegation),
        ).pipe(
@@ -7237,7 +7516,7 @@ index 7303946..4273fb5 100644
          startWith(null),
        );
      }),
-@@ -392,6 +408,39 @@ export const createLocalMembership$ = ({
+@@ -392,6 +414,39 @@ export const createLocalMembership$ = ({
    // This should be used in a combineLatest with publisher$ to connect.
    // to make it possible to call startTracks before the preferredTransport$ has resolved.
    const joinAndPublishRequested$ = new BehaviorSubject(false);
@@ -7277,7 +7556,7 @@ index 7303946..4273fb5 100644
  
    /**
     * The publisher is stored in here an abstracts creating and publishing tracks.
-@@ -409,6 +458,8 @@ export const createLocalMembership$ = ({
+@@ -409,6 +464,8 @@ export const createLocalMembership$ = ({
    };
  
    const requestDisconnect = (): void => {
@@ -7286,7 +7565,7 @@ index 7303946..4273fb5 100644
      joinAndPublishRequested$.next(false);
    };
  
-@@ -741,7 +792,11 @@ export const createLocalMembership$ = ({
+@@ -741,7 +798,11 @@ export const createLocalMembership$ = ({
              ownMembershipIdentity,
              joinParams.transport.livekit_service_url,
              roomId,
@@ -7299,10 +7578,26 @@ index 7303946..4273fb5 100644
              logger,
            );
          } catch (e) {
-@@ -814,12 +869,43 @@ export const createLocalMembership$ = ({
+@@ -814,12 +875,59 @@ export const createLocalMembership$ = ({
    );
  
    const screenShareError$ = new BehaviorSubject<Error | null>(null);
++  const screenShareTakeoverPending$ = new BehaviorSubject(false);
++  let answerTakeover: ((takeOver: boolean) => void) | undefined;
++  /** Asks the user whether to take over; leaving or cancelling answers no. */
++  const confirmTakeOver = async (signal: AbortSignal): Promise<boolean> =>
++    await new Promise<boolean>((resolve) => {
++      const finish = (takeOver: boolean): void => {
++        signal.removeEventListener("abort", onAbort);
++        answerTakeover = undefined;
++        screenShareTakeoverPending$.next(false);
++        resolve(takeOver);
++      };
++      const onAbort = (): void => finish(false);
++      signal.addEventListener("abort", onAbort, { once: true });
++      answerTakeover = finish;
++      screenShareTakeoverPending$.next(true);
++    });
 +  const screenShareTransition$ = new BehaviorSubject<ScreenShareTransition>(
 +    null,
 +  );
@@ -7343,7 +7638,7 @@ index 7303946..4273fb5 100644
        const screenshareSettings: ScreenShareCaptureOptions = {
          // Screen share audio shouldn't have any filtering.
          // "echoCancellation" is purposely excluded, as setting it to
-@@ -837,6 +923,21 @@ export const createLocalMembership$ = ({
+@@ -837,6 +945,21 @@ export const createLocalMembership$ = ({
  
        let publishOptions: TrackPublishOptions | undefined;
  
@@ -7365,7 +7660,7 @@ index 7303946..4273fb5 100644
        if (advancedScreenShare.getValue()) {
          // User has advanced screen share settings enabled
          const { width, height } = parseResolution(
-@@ -859,7 +960,7 @@ export const createLocalMembership$ = ({
+@@ -859,7 +982,7 @@ export const createLocalMembership$ = ({
            },
            videoCodec: codec,
          };
@@ -7374,7 +7669,7 @@ index 7303946..4273fb5 100644
          // Fall back to config.json settings if available
          const screenConf = Config.get().media_quality?.screen_share;
          if (screenConf?.max_resolution) {
-@@ -871,32 +972,52 @@ export const createLocalMembership$ = ({
+@@ -871,32 +994,55 @@ export const createLocalMembership$ = ({
          }
        }
  
@@ -7420,6 +7715,9 @@ index 7303946..4273fb5 100644
 +            isCurrent,
 +            onPublishing: () => screenShareTransition$.next("publishing"),
 +            lease,
++            confirmTakeOver,
++            onTakenOver: () =>
++              screenShareError$.next(new BabaComShareLeaseError("taken_over")),
 +          },
 +          logger,
            publishOptions,
@@ -7445,7 +7743,7 @@ index 7303946..4273fb5 100644
      };
    }
  
-@@ -914,6 +1035,7 @@ export const createLocalMembership$ = ({
+@@ -914,14 +1060,303 @@ export const createLocalMembership$ = ({
        ),
      ),
      sharingScreen$,
@@ -7453,7 +7751,11 @@ index 7303946..4273fb5 100644
      toggleScreenSharing,
      screenShareError$,
      dismissScreenShareError: () => screenShareError$.next(null),
-@@ -922,6 +1044,221 @@ export const createLocalMembership$ = ({
++    screenShareTakeoverPending$,
++    answerScreenShareTakeover: (takeOver: boolean) =>
++      answerTakeover?.(takeOver),
+     connection$: localConnection$,
+     internalLoggerRef: logger,
    };
  };
  
@@ -7502,11 +7804,17 @@ index 7303946..4273fb5 100644
 +    isCurrent,
 +    onPublishing,
 +    lease,
++    confirmTakeOver,
++    onTakenOver,
 +  }: {
 +    signal: AbortSignal;
 +    isCurrent: () => boolean;
 +    onPublishing: () => void;
 +    lease: BabaComShareLease;
++    /** Asks a room admin whether to take over the current share. */
++    confirmTakeOver: (signal: AbortSignal) => Promise<boolean>;
++    /** Called when a room admin took this share over. */
++    onTakenOver: () => void;
 +  },
 +  logger: Logger,
 +  publishOptions?: TrackPublishOptions,
@@ -7562,7 +7870,22 @@ index 7303946..4273fb5 100644
 +    // Claim even if the user cancels meanwhile, so the release that follows
 +    // closes this attempt on the service.
 +    claimed = true;
-+    await lease.claim(attempt, participant.identity);
++    try {
++      await lease.claim(attempt, participant.identity);
++    } catch (e) {
++      // The service tells a room admin that they may take the share over. The
++      // picker has already run, so declining never interrupts the holder.
++      if (
++        !(e instanceof BabaComShareLeaseError) ||
++        e.failure !== "busy" ||
++        !e.canTakeOver
++      ) {
++        throw e;
++      }
++      if (!captureIsLive()) return;
++      if (!(await confirmTakeOver(signal)) || !captureIsLive()) return;
++      await lease.takeOver(attempt, participant.identity);
++    }
 +    if (!captureIsLive()) return;
 +    await waitForScreenSharePermission(participant, signal);
 +    if (!captureIsLive()) return;
@@ -7580,6 +7903,12 @@ index 7303946..4273fb5 100644
 +      (track) => track.source === Track.Source.ScreenShareAudio,
 +    );
 +    if (published) {
++      watchForTakeover(participant, tracks, attempt, {
++        lease,
++        releaseLease,
++        onTakenOver,
++        logger,
++      });
 +      // The user can end the share from the browser or system UI.
 +      video.mediaStreamTrack.addEventListener(
 +        "ended",
@@ -7609,6 +7938,49 @@ index 7303946..4273fb5 100644
 +      }
 +    }
 +  }
++}
++
++/**
++ * Ends this participant's share when a room admin takes it over. The service
++ * then removes the screen from this participant's publish rights and LiveKit
++ * unpublishes the tracks; the capture is still running here and must stop.
++ */
++function watchForTakeover(
++  participant: LocalParticipant,
++  tracks: LocalTrack[],
++  attempt: string,
++  {
++    lease,
++    releaseLease,
++    onTakenOver,
++    logger,
++  }: {
++    lease: BabaComShareLease;
++    releaseLease: (attempt: string) => Promise<void>;
++    onTakenOver: () => void;
++    logger: Logger;
++  },
++): void {
++  const screen = Track.sourceToProto(Track.Source.ScreenShare);
++  const onChange = (): void => {
++    // This share already ended another way, e.g. the user stopped it.
++    if (lease.heldAttempt !== attempt) {
++      participant.off(ParticipantEvent.ParticipantPermissionsChanged, onChange);
++      return;
++    }
++    if (participant.permissions?.canPublishSources.includes(screen)) return;
++    participant.off(ParticipantEvent.ParticipantPermissionsChanged, onChange);
++    onTakenOver();
++    void releaseScreenShareTracks(participant, tracks)
++      .catch((error) =>
++        logger.warn(
++          "Could not stop the screen share that was taken over",
++          error,
++        ),
++      )
++      .finally(() => void releaseLease(attempt));
++  };
++  participant.on(ParticipantEvent.ParticipantPermissionsChanged, onChange);
 +}
 +
 +/** How long to wait for the SFU to tell this client about a granted share. */
@@ -17232,10 +17604,18 @@ index 5ebd2ce..89ade19 100644
 +    }, [] as T[]);
  }
 diff --git a/locales/zh-Hans/app.json b/locales/zh-Hans/app.json
-index 55684bc..ee91bb6 100644
+index 55684bc..9d3a22b 100644
 --- a/locales/zh-Hans/app.json
 +++ b/locales/zh-Hans/app.json
-@@ -55,6 +55,16 @@
+@@ -3,6 +3,7 @@
+     "user_menu": "用户菜单"
+   },
+   "action": {
++    "cancel": "取消",
+     "close": "关闭",
+     "copy_link": "复制链接",
+     "edit": "编辑",
+@@ -55,6 +56,16 @@
      "username": "用户名",
      "video": "视频"
    },
@@ -17252,7 +17632,7 @@ index 55684bc..ee91bb6 100644
    "developer_mode": {
      "always_show_iphone_earpiece": "在所有平台上显示 iPhone 听筒选项",
      "crypto_version": "加密组件版本：{{version}}",
-@@ -115,6 +125,11 @@
+@@ -115,6 +126,14 @@
      "open_elsewhere_description": "{{brand}} 已在另一标签页中打开。如果这并非预期，请重载页面。",
      "room_creation_restricted": "通话创建失败",
      "room_creation_restricted_description": "可能仅限被授权的用户创建通话。请于稍候重试，或问题仍然存在的情况下联系服务器管理员。",
@@ -17260,11 +17640,27 @@ index 55684bc..ee91bb6 100644
 +    "screen_share_busy_unnamed": "其他人正在共享屏幕。对方停止后你才能共享。",
 +    "screen_share_forbidden": "你没有在此通话中共享屏幕的权限。",
 +    "screen_share_state_unknown": "尚未确认上一次屏幕共享已停止，请稍后再试。",
++    "screen_share_taken_over": "{{name}} 接管了屏幕共享。",
++    "screen_share_taken_over_unnamed": "房间管理员接管了屏幕共享。",
++    "screen_share_takeover_forbidden": "只有房间管理员可以接管屏幕共享。",
 +    "screen_share_unavailable": "屏幕共享暂时不可用，语音连接不受影响。",
      "unexpected_ec_error": "出现未知错误（<0>错误代码：</0><1>{{ errorCode }}</1>）。请联系服务器管理员。"
    },
    "group_call_loader": {
-@@ -248,8 +263,13 @@
+@@ -185,6 +204,12 @@
+   "return_home_button": "返回主页",
+   "room_auth_view_continue_button": "继续",
+   "room_auth_view_ssla_caption": "点击“立即加入通话”即表示你同意我们的<2>软件与服务许可条款（SSLA）</2>",
++  "screen_share_takeover": {
++    "body": "{{name}} 正在共享屏幕。接管后对方的共享会停止，改为共享你的屏幕。",
++    "body_unnamed": "其他人正在共享屏幕。接管后对方的共享会停止，改为共享你的屏幕。",
++    "confirm": "接管",
++    "title": "接管屏幕共享？"
++  },
+   "screenshare_button_label": "屏幕共享",
+   "settings": {
+     "audio_tab": {
+@@ -248,8 +273,13 @@
      "expand": "展开",
      "mute_for_me": "为我静音",
      "muted_for_me": "为我静音",
@@ -17974,10 +18370,10 @@ index 9e73393..1a8e423 100644
 -  });
  });
 diff --git a/src/room/__snapshots__/InCallView.test.tsx.snap b/src/room/__snapshots__/InCallView.test.tsx.snap
-index b7f8b3f..e700027 100644
+index b7f8b3f..82115f8 100644
 --- a/src/room/__snapshots__/InCallView.test.tsx.snap
 +++ b/src/room/__snapshots__/InCallView.test.tsx.snap
-@@ -165,9 +165,22 @@ exports[`InCallView > rendering > renders 1`] = `
+@@ -165,14 +165,27 @@ exports[`InCallView > rendering > renders 1`] = `
        class="_container_8084b5"
      />
      <div
@@ -18001,6 +18397,80 @@ index b7f8b3f..e700027 100644
        <div
          class="_settingsLogoContainer_20b7b4"
        >
+         <button
+-          aria-labelledby="_r_b_"
++          aria-labelledby="_r_e_"
+           class="_icon-button_1215g_8 _settingsOnlyShowWide_20b7b4"
+           data-kind="secondary"
+           data-testid="settings-bottom-left"
+@@ -307,7 +320,7 @@ exports[`InCallView > rendering > renders 1`] = `
+         class="_buttons_20b7b4"
+       >
+         <button
+-          aria-labelledby="_r_g_"
++          aria-labelledby="_r_j_"
+           class="_button_1nw83_8 _settingsOnlyShowNarrow_20b7b4 _has-icon_1nw83_60 _icon-only_1nw83_53"
+           data-kind="secondary"
+           data-size="lg"
+@@ -332,7 +345,7 @@ exports[`InCallView > rendering > renders 1`] = `
+           aria-busy="false"
+           aria-checked="false"
+           aria-disabled="true"
+-          aria-labelledby="_r_l_"
++          aria-labelledby="_r_o_"
+           class="_button_1nw83_8 _has-icon_1nw83_60 _icon-only_1nw83_53"
+           data-kind="primary"
+           data-size="lg"
+@@ -357,7 +370,7 @@ exports[`InCallView > rendering > renders 1`] = `
+           aria-busy="false"
+           aria-checked="false"
+           aria-disabled="true"
+-          aria-labelledby="_r_q_"
++          aria-labelledby="_r_t_"
+           class="_button_1nw83_8 _has-icon_1nw83_60 _icon-only_1nw83_53"
+           data-kind="primary"
+           data-size="lg"
+@@ -382,7 +395,7 @@ exports[`InCallView > rendering > renders 1`] = `
+           aria-disabled="false"
+           aria-expanded="false"
+           aria-haspopup="true"
+-          aria-labelledby="_r_v_"
++          aria-labelledby="_r_12_"
+           class="_button_1nw83_8 _raiseHand_20b7b4 _has-icon_1nw83_60 _icon-only_1nw83_53"
+           data-kind="secondary"
+           data-size="lg"
+@@ -405,7 +418,7 @@ exports[`InCallView > rendering > renders 1`] = `
+           </svg>
+         </button>
+         <button
+-          aria-labelledby="_r_17_"
++          aria-labelledby="_r_1a_"
+           class="_button_1nw83_8 _has-icon_1nw83_60 _icon-only_1nw83_53 _destructive_1nw83_110"
+           data-kind="primary"
+           data-size="lg"
+@@ -433,8 +446,8 @@ exports[`InCallView > rendering > renders 1`] = `
+         data-size="lg"
+       >
+         <input
+-          aria-labelledby="_r_1d_"
+-          name="_r_1c_"
++          aria-labelledby="_r_1g_"
++          name="_r_1f_"
+           type="radio"
+           value="spotlight"
+         />
+@@ -453,9 +466,9 @@ exports[`InCallView > rendering > renders 1`] = `
+           />
+         </svg>
+         <input
+-          aria-labelledby="_r_1i_"
++          aria-labelledby="_r_1l_"
+           checked=""
+-          name="_r_1c_"
++          name="_r_1f_"
+           type="radio"
+           value="grid"
+         />
 diff --git a/src/tile/SpotlightTile.module.css b/src/tile/SpotlightTile.module.css
 index 22f62a9..785ec3c 100644
 --- a/src/tile/SpotlightTile.module.css
@@ -18294,10 +18764,10 @@ index 0000000..3bfb9df
 +);
 diff --git a/src/livekit/babacomShareLease.test.ts b/src/livekit/babacomShareLease.test.ts
 new file mode 100644
-index 0000000..399121d
+index 0000000..544903f
 --- /dev/null
 +++ b/src/livekit/babacomShareLease.test.ts
-@@ -0,0 +1,139 @@
+@@ -0,0 +1,178 @@
 +/*
 +Copyright 2026 BabaCom
 +
@@ -18380,6 +18850,7 @@ index 0000000..399121d
 +    ["IO.BABACOM.NOT_IN_CALL", 409, "not_in_call"],
 +    ["IO.BABACOM.SHARE_STALE", 409, "stale"],
 +    ["IO.BABACOM.SFU_UNAVAILABLE", 503, "unavailable"],
++    ["IO.BABACOM.TAKEOVER_FORBIDDEN", 403, "takeover_forbidden"],
 +    ["M_FORBIDDEN", 403, "forbidden"],
 +    ["M_UNKNOWN", 502, "unavailable"],
 +  ])("maps %s to %s", async (errcode, status, failure) => {
@@ -18425,9 +18896,47 @@ index 0000000..399121d
 +    );
 +  });
 +
-+  it("counts a stale release as released", async () => {
-+    const { lease: shareLease } = lease(error(409, "IO.BABACOM.SHARE_STALE"));
-+    await expect(shareLease.release("a")).resolves.toBeUndefined();
++  it.each(["IO.BABACOM.SHARE_STALE", "IO.BABACOM.SHARE_BUSY"])(
++    "counts %s on release as released",
++    async (errcode) => {
++      const { lease: shareLease } = lease(error(409, errcode));
++      await expect(shareLease.release("a")).resolves.toBeUndefined();
++    },
++  );
++
++  it("says whether a refused member may take over", async () => {
++    const busy = (canTakeOver?: boolean) => async (): Promise<Response> =>
++      await Promise.resolve(
++        new Response(
++          JSON.stringify({
++            errcode: "IO.BABACOM.SHARE_BUSY",
++            "io.babacom.can_take_over": canTakeOver,
++          }),
++          { status: 409 },
++        ),
++      );
++    for (const [canTakeOver, expected] of [
++      [true, true],
++      [false, false],
++      [undefined, false],
++    ] as const) {
++      const { lease: shareLease } = lease(busy(canTakeOver));
++      await expect(
++        shareLease.claim("a", "@alice:example.org:DEVICE"),
++      ).rejects.toMatchObject({ failure: "busy", canTakeOver: expected });
++    }
++  });
++
++  it("takes over with the same attempt and identity", async () => {
++    const { lease: shareLease, fetchFn } = lease(ok);
++    await shareLease.takeOver("a", "@alice:example.org:DEVICE");
++    expect(shareLease.heldAttempt).toBe("a");
++    const [url, init] = fetchFn.mock.calls[0];
++    expect(url).toBe("https://rtc.example.org/babacom/share/takeover");
++    expect(JSON.parse(init.body)).toMatchObject({
++      attempt_id: "a",
++      livekit_identity: "@alice:example.org:DEVICE",
++    });
 +  });
 +
 +  it("reports other release failures", async () => {
@@ -18439,10 +18948,10 @@ index 0000000..399121d
 +});
 diff --git a/src/livekit/babacomShareLease.ts b/src/livekit/babacomShareLease.ts
 new file mode 100644
-index 0000000..46e1b63
+index 0000000..674fc04
 --- /dev/null
 +++ b/src/livekit/babacomShareLease.ts
-@@ -0,0 +1,144 @@
+@@ -0,0 +1,175 @@
 +/*
 +Copyright 2026 BabaCom
 +
@@ -18465,12 +18974,20 @@ index 0000000..46e1b63
 +  | "forbidden"
 +  /** The request belongs to a share attempt that has already ended. */
 +  | "stale"
++  /** Only room admins can take over someone else's screen share. */
++  | "takeover_forbidden"
++  /** A room admin took over this participant's screen share. */
++  | "taken_over"
 +  /** The service or SFU could not be reached, or does not arbitrate sharing. */
 +  | "unavailable";
 +
 +/** Raised when the authorization service does not grant a screen share. */
 +export class BabaComShareLeaseError extends Error {
-+  public constructor(public readonly failure: BabaComShareLeaseFailure) {
++  public constructor(
++    public readonly failure: BabaComShareLeaseFailure,
++    /** On a `busy` refusal: whether this member may take over the share. */
++    public readonly canTakeOver = false,
++  ) {
 +    super(`Screen share lease refused: ${failure}`);
 +    this.name = "BabaComShareLeaseError";
 +  }
@@ -18482,6 +18999,7 @@ index 0000000..46e1b63
 +  "IO.BABACOM.NOT_IN_CALL": "not_in_call",
 +  "IO.BABACOM.SHARE_STALE": "stale",
 +  "IO.BABACOM.SFU_UNAVAILABLE": "unavailable",
++  "IO.BABACOM.TAKEOVER_FORBIDDEN": "takeover_forbidden",
 +  M_FORBIDDEN: "forbidden",
 +};
 +
@@ -18537,15 +19055,35 @@ index 0000000..46e1b63
 +  }
 +
 +  /**
++   * Takes the room's screen share over from whoever holds it. The service
++   * allows this only for room admins, and grants it only after the previous
++   * share has stopped. Throws when refused.
++   */
++  public async takeOver(
++    attempt: string,
++    livekitIdentity: string,
++  ): Promise<void> {
++    this.identities.set(attempt, livekitIdentity);
++    await this.post("takeover", attempt);
++    this.held = attempt;
++  }
++
++  /**
 +   * Gives the screen share back. A stale attempt has already ended on the
-+   * service, so it counts as released.
++   * service, and a busy answer means someone else holds the share, so both
++   * count as released.
 +   */
 +  public async release(attempt: string): Promise<void> {
 +    if (this.held === attempt) this.held = null;
 +    try {
 +      await this.post("release", attempt);
 +    } catch (e) {
-+      if (e instanceof BabaComShareLeaseError && e.failure === "stale") return;
++      if (
++        e instanceof BabaComShareLeaseError &&
++        (e.failure === "stale" || e.failure === "busy")
++      ) {
++        return;
++      }
 +      throw e;
 +    } finally {
 +      this.identities.delete(attempt);
@@ -18553,7 +19091,7 @@ index 0000000..46e1b63
 +  }
 +
 +  private async post(
-+    action: "claim" | "release",
++    action: "claim" | "release" | "takeover",
 +    attempt: string,
 +  ): Promise<void> {
 +    const { serviceUrl, roomId, slotId, memberId, deviceId } = this.target;
@@ -18576,23 +19114,25 @@ index 0000000..46e1b63
 +      throw new BabaComShareLeaseError("unavailable");
 +    }
 +    if (response.ok) return;
-+    let errcode: unknown;
++    let body: { errcode?: unknown; "io.babacom.can_take_over"?: unknown } = {};
 +    try {
-+      errcode = ((await response.json()) as { errcode?: unknown }).errcode;
++      body = (await response.json()) as typeof body;
 +    } catch {
 +      // Not a Matrix error body, e.g. a 404 from a service without the arbiter.
 +    }
++    const { errcode } = body;
 +    throw new BabaComShareLeaseError(
 +      (typeof errcode === "string" && FAILURES[errcode]) || "unavailable",
++      body["io.babacom.can_take_over"] === true,
 +    );
 +  }
 +}
 diff --git a/src/room/screenShareErrorMessage.test.ts b/src/room/screenShareErrorMessage.test.ts
 new file mode 100644
-index 0000000..2685a92
+index 0000000..d85989d
 --- /dev/null
 +++ b/src/room/screenShareErrorMessage.test.ts
-@@ -0,0 +1,51 @@
+@@ -0,0 +1,69 @@
 +/*
 +Copyright 2026 BabaCom
 +
@@ -18623,7 +19163,25 @@ index 0000000..2685a92
 +    ).toBe("error.screen_share_busy_unnamed");
 +  });
 +
++  it("names the admin who took the share over", () => {
++    expect(
++      screenShareErrorMessage(
++        new BabaComShareLeaseError("taken_over"),
++        "Bob",
++        t,
++      ),
++    ).toBe("error.screen_share_taken_over:Bob");
++    expect(
++      screenShareErrorMessage(
++        new BabaComShareLeaseError("taken_over"),
++        null,
++        t,
++      ),
++    ).toBe("error.screen_share_taken_over_unnamed");
++  });
++
 +  it.each([
++    ["takeover_forbidden", "error.screen_share_takeover_forbidden"],
 +    ["unknown", "error.screen_share_state_unknown"],
 +    ["forbidden", "error.screen_share_forbidden"],
 +    ["unavailable", "error.screen_share_unavailable"],

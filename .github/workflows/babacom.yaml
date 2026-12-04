@@ -12,7 +12,7 @@ env:
     NX_DEFAULT_OUTPUT_STYLE: stream-without-prefixes
     # The MatrixRTC authorization service with BabaCom's screen-share arbiter: a pinned commit of the
     # babacom-lk-jwt-service fork, which the patched Element Call's share lease talks to. Update it with the client.
-    BABACOM_LK_JWT_SHA: a855bc1eba2dcdc899d2d86b380c1c713acb5cdb
+    BABACOM_LK_JWT_SHA: c9d967d16b61c3fde8d29c258bf87ec34b42874c
 permissions: {} # No permissions required
 jobs:
     build-and-e2e:
