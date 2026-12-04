@@ -18,6 +18,7 @@ import IpcMainEvent = Electron.IpcMainEvent;
 import { randomArray } from "./utils.js";
 import Store from "./store.js";
 import { initEventIndex } from "./seshat-index.js";
+import { SeshatOperations } from "./seshat-shutdown.js";
 
 let seshatSupported = false;
 let Seshat: typeof SeshatType;
@@ -77,7 +78,33 @@ const deleteContents = async (p: string): Promise<void> => {
     }
 };
 
-ipcMain.on("seshat", async function (_ev: IpcMainEvent, payload): Promise<void> {
+const operations = new SeshatOperations();
+
+/**
+ * Refuses new index operations, waits for the ones in progress and closes the index. Call before the app quits.
+ */
+export function closeSeshat(): Promise<void> {
+    return operations.close(async () => {
+        if (eventIndex === null) return;
+        const index = eventIndex;
+        eventIndex = null;
+        await index.shutdown();
+    });
+}
+
+ipcMain.on("seshat", function (_ev: IpcMainEvent, payload): void {
+    if (operations.isClosing) {
+        global.mainWindow?.webContents.send("seshatReply", {
+            id: payload.id,
+            error: { message: "The event index is closed because the app is quitting" },
+        });
+        return;
+    }
+    void operations.track(handleSeshatCall(payload));
+});
+
+// Each call takes its own arguments
+async function handleSeshatCall(payload: { id: string; name: string; args?: any[] }): Promise<void> {
     const store = Store.instance;
     if (!global.mainWindow || !store) return;
 
@@ -302,4 +329,4 @@ ipcMain.on("seshat", async function (_ev: IpcMainEvent, payload): Promise<void> 
         id: payload.id,
         reply: ret,
     });
-});
+}

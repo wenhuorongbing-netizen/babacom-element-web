@@ -31,7 +31,8 @@ import windowStateKeeper from "electron-window-state";
 import { URL, fileURLToPath } from "node:url";
 
 import "./ipc.js";
-import "./seshat.js";
+import { closeSeshat } from "./seshat.js";
+import { holdQuitUntil } from "./seshat-shutdown.js";
 import "./settings.js";
 import "./badge.js";
 import "./x509.js";
@@ -455,6 +456,8 @@ function beforeQuit(): void {
 }
 
 app.on("before-quit", beforeQuit);
+// Seshat aborts the app if it exits while an index operation is still running
+holdQuitUntil(app, closeSeshat, 5000);
 autoUpdater.on("before-quit-for-update", beforeQuit);
 
 app.on("second-instance", (ev, commandLine, workingDirectory) => {

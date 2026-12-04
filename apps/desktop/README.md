@@ -52,6 +52,15 @@ $env:ELEMENT_DESKTOP_EXECUTABLE = "<copy>/BabaCom Internal Test.exe"
 pnpm -C apps/desktop exec playwright test playwright/e2e/launch/babacom-candidate.spec.ts
 ```
 
+`babacom-session-restart.spec.ts` signs in to the same copy against a local Synapse, restarts it, and checks that the
+account, device and keys survive and that no access token or password reaches the app's output or its profile in
+plaintext. It needs Docker running Linux containers, which GitHub's Windows runners lack, so it only runs locally:
+
+```powershell
+$env:BABACOM_DESKTOP_SYNAPSE = "1"
+pnpm -C apps/desktop exec playwright test playwright/e2e/launch/babacom-session-restart.spec.ts
+```
+
 Once the dedicated test service is restored, start each test account in a separate profile:
 
 ```powershell
