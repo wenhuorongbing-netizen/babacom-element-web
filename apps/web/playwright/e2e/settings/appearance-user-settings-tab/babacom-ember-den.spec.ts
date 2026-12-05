@@ -33,8 +33,10 @@ test("uses the Ember Den theme by default", async ({ page, user, util }) => {
     expect(await page.evaluate(rootToken, "--cpd-color-bg-action-primary-rest")).toBe("#E8833A");
     expect(await page.evaluate(rootToken, "--cpd-color-text-primary")).toBe("#F3EDE4");
 
-    // The appearance settings show the theme as the user's choice, not the system's.
+    // The appearance settings show the theme as the user's choice, not the system's. Locate by role: the
+    // production build CI tests strips `data-testid`, so the helpers built on the theme panel's test id find nothing.
     await util.openAppearanceTab();
-    await expect(util.getMatchSystemThemeSwitch()).not.toBeChecked();
-    await expect(util.getThemePanel().getByRole("radio", { name: "Ember Den" })).toBeChecked();
+    const settings = page.getByRole("dialog", { name: "Settings: Appearance" });
+    await expect(settings.getByRole("switch", { name: "Match system theme" })).not.toBeChecked();
+    await expect(settings.getByRole("radio", { name: "Ember Den" })).toBeChecked();
 });
