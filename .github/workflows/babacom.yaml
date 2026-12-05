@@ -85,7 +85,8 @@ jobs:
                       playwright/e2e/voip/babacom-screen-share.spec.ts \
                       playwright/e2e/login/babacom-translations.spec.ts \
                       playwright/e2e/crypto/babacom-account-recovery.spec.ts \
-                      playwright/e2e/room/babacom-stable-identity.spec.ts
+                      playwright/e2e/room/babacom-stable-identity.spec.ts \
+                      playwright/e2e/settings/appearance-user-settings-tab/babacom-ember-den.spec.ts
 
             - name: Upload BabaCom web app
               uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7

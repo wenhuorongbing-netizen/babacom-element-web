@@ -8,33 +8,38 @@
 ## 怎么用
 
 - 样式值一律写 Compound 令牌（`var(--cpd-color-…)`、`var(--cpd-space-…)`），不写死颜色。
-- BabaCom 配色通过自定义主题覆盖 Compound 令牌实现：`custom_themes` 设置项里每个主题的 `compound` 字段，由 `apps/web/src/theme.ts` 的 `generateCustomCompoundCSS` 注入。这个主题**还没接入** `config.babacom.json`。接入前，界面仍是 Element 的默认颜色。
+- BabaCom 配色通过自定义主题覆盖 Compound 令牌实现：`custom_themes` 设置项里每个主题的 `compound` 字段，由 `apps/web/src/theme.ts` 的 `generateCustomCompoundCSS` 注入。主题写在 `apps/web/config.babacom.json` 的 `setting_defaults.custom_themes`，再用 `default_theme: "custom-Ember Den"` 和 `use_system_theme: false` 设为默认；旧版 Element 组件的颜色写在同一主题的 `colors` 里。改颜色时，本文件和配置文件一起改。`playwright/e2e/settings/appearance-user-settings-tab/babacom-ember-den.spec.ts` 检查主题确实生效。
 - 不覆盖 Compound 组件的内部样式。要改外观，就改令牌。
 
 ## 配色
 
 令牌名省略前缀 `--cpd-color-`。
 
-| 用途                      | 值        | Compound 令牌                  |
-| ------------------------- | --------- | ------------------------------ |
-| 底层：社区栏、通话背景    | `#15110D` | 无，只用于 BabaCom 自有组件    |
-| 主背景                    | `#1C1712` | `bg-canvas-default`            |
-| 侧栏、成员列表            | `#211A14` | `bg-subtle-secondary`          |
-| 卡片、输入框容器          | `#251E18` | `bg-subtle-primary`            |
-| 选中项、@提及底色         | `#3A2C20` | 无，只用于 BabaCom 自有组件    |
-| 边框                      | `#3D3229` | `border-interactive-secondary` |
-| 正文                      | `#F3EDE4` | `text-primary`                 |
-| 次要文字                  | `#B8AA99` | `text-secondary`               |
-| 弱化文字：时间、Matrix ID | `#968878` | 无，只用于 BabaCom 自有组件    |
-| 主色：主按钮、未读数      | `#E8833A` | `bg-action-primary-rest`       |
-| 主色上的文字              | `#1C1712` | `text-on-solid-primary`        |
-| 强调：正在说话、焦点框    | `#4FB3BF` | `border-focused`               |
-| 危险文字：闭麦            | `#F07A6A` | `text-critical-primary`        |
-| 危险底色：离开通话        | `#B8432F` | `bg-critical-primary`          |
+| 用途                                   | 值        | Compound 令牌                                                    |
+| -------------------------------------- | --------- | ---------------------------------------------------------------- |
+| 底层：社区栏、通话背景                 | `#15110D` | 无，只用于 BabaCom 自有组件                                      |
+| 主背景                                 | `#1C1712` | `bg-canvas-default`                                              |
+| 侧栏、成员列表                         | `#211A14` | `bg-subtle-secondary`                                            |
+| 卡片、输入框容器                       | `#251E18` | `bg-subtle-primary`                                              |
+| 选中项、@提及底色                      | `#3A2C20` | 无，只用于 BabaCom 自有组件                                      |
+| 边框                                   | `#3D3229` | `border-interactive-secondary`                                   |
+| 正文                                   | `#F3EDE4` | `text-primary`                                                   |
+| 次要文字                               | `#B8AA99` | `text-secondary`                                                 |
+| 弱化文字：时间、Matrix ID              | `#968878` | 无，只用于 BabaCom 自有组件                                      |
+| 主色：主按钮、未读数、选中的单选和开关 | `#E8833A` | `bg-action-primary-rest`、`bg-accent-rest`、`text-action-accent` |
+| 主色悬停                               | `#F0965A` | `bg-action-primary-hovered`、`bg-accent-hovered`                 |
+| 主色按下                               | `#D4722C` | `bg-action-primary-pressed`、`bg-accent-pressed`                 |
+| 主色上的文字                           | `#1C1712` | `text-on-solid-primary`                                          |
+| 强调：正在说话、焦点框                 | `#4FB3BF` | `border-focused`                                                 |
+| 危险文字：闭麦                         | `#F07A6A` | `text-critical-primary`                                          |
+| 危险底色：离开通话                     | `#B8432F` | 无，只用于 BabaCom 自有组件，配白字                              |
+| 旧版强调色：Element 旧组件的大按钮     | `#B35A1B` | 无，写在主题 `colors.accent-color`，配白字                       |
 
-- 主色只用于主要操作和未读数。一屏最多一个主按钮。
+- 主色只用于主要操作、未读数和选中状态。一屏最多一个主按钮。
 - 状态不能只靠颜色区分：正在说话、闭麦、共享屏幕都要配图标或文字。
 - 正文对比度至少 4.5:1。新加颜色前先算一下。
+- Compound 的危险按钮在 `bg-critical-primary` 上配深色字，`#B8432F` 只有 3.3:1，所以这个令牌保留 Compound 自带的红色。
+- Element 旧组件在强调色上固定配白字，主色 `#E8833A` 配白字只有 2.7:1，所以旧版强调色用更深的 `#B35A1B`（4.8:1）。
 
 ## 圆角
 
