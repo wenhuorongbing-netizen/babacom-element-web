@@ -22,7 +22,7 @@
     },
     "show_labs_settings": false,
     "default_federate": false,
-    "default_theme": "dark",
+    "default_theme": "custom-Ember Den",
     "setting_defaults": {
         "UIFeature.registration": false,
         "UIFeature.feedback": false,
@@ -33,7 +33,53 @@
         "UIFeature.widgets": true,
         "UIFeature.urlPreviews": false,
         "UIFeature.thirdPartyId": false,
-        "UIFeature.passwordReset": false
+        "UIFeature.passwordReset": false,
+        "use_system_theme": false,
+        "custom_themes": [
+            {
+                "name": "Ember Den",
+                "is_dark": true,
+                "colors": {
+                    "accent-color": "#B35A1B",
+                    "primary-color": "#E8833A",
+                    "warning-color": "#F07A6A",
+                    "sidebar-color": "#15110D",
+                    "roomlist-background-color": "#211A14",
+                    "roomlist-text-color": "#F3EDE4",
+                    "roomlist-text-secondary-color": "#B8AA99",
+                    "roomlist-highlights-color": "#3A2C20",
+                    "roomlist-separator-color": "#3D3229",
+                    "timeline-background-color": "#1C1712",
+                    "timeline-text-color": "#F3EDE4",
+                    "timeline-text-secondary-color": "#B8AA99",
+                    "timeline-highlights-color": "#3A2C20",
+                    "secondary-content": "#B8AA99",
+                    "tertiary-content": "#968878"
+                },
+                "compound": {
+                    "--cpd-color-theme-bg": "#1C1712",
+                    "--cpd-color-bg-canvas-default": "#1C1712",
+                    "--cpd-color-bg-subtle-secondary": "#211A14",
+                    "--cpd-color-bg-subtle-primary": "#251E18",
+                    "--cpd-color-border-interactive-secondary": "#3D3229",
+                    "--cpd-color-text-primary": "#F3EDE4",
+                    "--cpd-color-icon-primary": "#F3EDE4",
+                    "--cpd-color-text-secondary": "#B8AA99",
+                    "--cpd-color-icon-secondary": "#B8AA99",
+                    "--cpd-color-bg-action-primary-rest": "#E8833A",
+                    "--cpd-color-bg-action-primary-hovered": "#F0965A",
+                    "--cpd-color-bg-action-primary-pressed": "#D4722C",
+                    "--cpd-color-bg-accent-rest": "#E8833A",
+                    "--cpd-color-bg-accent-hovered": "#F0965A",
+                    "--cpd-color-bg-accent-pressed": "#D4722C",
+                    "--cpd-color-text-action-accent": "#E8833A",
+                    "--cpd-color-icon-accent-primary": "#E8833A",
+                    "--cpd-color-text-on-solid-primary": "#1C1712",
+                    "--cpd-color-border-focused": "#4FB3BF",
+                    "--cpd-color-text-critical-primary": "#F07A6A"
+                }
+            }
+        ]
     },
     "map_style_url": "",
     "privacy_policy_url": "",
