@@ -63,6 +63,11 @@ export type CustomTheme = {
         monospace: string;
     };
     compound?: CompoundTheme;
+    /** BabaCom: what a BabaCom theme sets beyond colours and fonts. */
+    babacom?: {
+        /** Stable id put on `<body data-babacom-theme>`, so theme stylesheets can scope rules to one theme. */
+        id: string;
+    };
 };
 
 /**
@@ -149,6 +154,7 @@ function clearCustomTheme(): void {
     // remove the custom style sheets
     document.querySelector("head > style[title='custom-theme-font-faces']")?.remove();
     document.querySelector("head > style[title='custom-theme-compound']")?.remove();
+    delete document.body.dataset.babacomTheme;
 }
 
 const allowedFontFaceProps = [
@@ -335,6 +341,7 @@ export async function setTheme(theme?: string): Promise<void> {
         const customTheme = getCustomTheme(theme.slice(7));
         stylesheetName = customTheme.is_dark ? "dark-custom" : "light-custom";
         setCustomThemeVars(customTheme);
+        if (customTheme.babacom?.id) document.body.dataset.babacomTheme = customTheme.babacom.id;
     }
 
     // look for the stylesheet elements.

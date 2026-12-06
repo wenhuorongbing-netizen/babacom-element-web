@@ -145,6 +145,22 @@ describe("theme", () => {
             spy.mockRestore();
         });
 
+        it("marks the body with a BabaCom theme's id and clears it when the theme changes", async () => {
+            vi.spyOn(SettingsStore, "getValue").mockReturnValue([{ name: "Ink", babacom: { id: "ink" } }]);
+
+            await new Promise((resolve) => {
+                setTheme("custom-Ink").then(resolve);
+                lightCustomTheme.onload!({} as Event);
+            });
+            expect(document.body.dataset.babacomTheme).toBe("ink");
+
+            await new Promise((resolve) => {
+                setTheme("light").then(resolve);
+                lightTheme.onload!({} as Event);
+            });
+            expect(document.body.dataset.babacomTheme).toBeUndefined();
+        });
+
         it("should handle 4-char rgba hex strings", async () => {
             vi.spyOn(SettingsStore, "getValue").mockReturnValue([
                 {
