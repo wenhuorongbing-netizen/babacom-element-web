@@ -56,12 +56,9 @@ describe("BabaCom themes in config.babacom.json", () => {
             return value!;
         };
 
-        it.each(SURFACES.flatMap((bg) => TEXT.map((fg) => [fg, bg])))(
-            "%s on %s reaches 4.5:1",
-            (fg, bg) => {
-                expect(contrast(token(fg), token(bg))).toBeGreaterThanOrEqual(4.5);
-            },
-        );
+        it.each(SURFACES.flatMap((bg) => TEXT.map((fg) => [fg, bg])))("%s on %s reaches 4.5:1", (fg, bg) => {
+            expect(contrast(token(fg), token(bg))).toBeGreaterThanOrEqual(4.5);
+        });
 
         it.each(SURFACES.flatMap((bg) => BOUNDARIES.map((fg) => [fg, bg])))("%s on %s reaches 3:1", (fg, bg) => {
             expect(contrast(token(fg), token(bg))).toBeGreaterThanOrEqual(3);
