@@ -39,12 +39,15 @@
             {
                 "name": "Ember Den",
                 "is_dark": true,
+                "babacom": {
+                    "id": "ember"
+                },
                 "colors": {
                     "accent-color": "#B35A1B",
                     "primary-color": "#E8833A",
                     "warning-color": "#F07A6A",
-                    "sidebar-color": "#15110D",
-                    "roomlist-background-color": "#211A14",
+                    "sidebar-color": "#110D0A",
+                    "roomlist-background-color": "#15110D",
                     "roomlist-text-color": "#F3EDE4",
                     "roomlist-text-secondary-color": "#B8AA99",
                     "roomlist-highlights-color": "#3A2C20",
@@ -56,16 +59,22 @@
                     "secondary-content": "#B8AA99",
                     "tertiary-content": "#968878"
                 },
+                "fonts": {
+                    "faces": [],
+                    "general": "\"Inter\", var(--emoji-font-family), \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Sans SC\", \"Microsoft YaHei\", sans-serif, \"Noto Color Emoji\""
+                },
                 "compound": {
                     "--cpd-color-theme-bg": "#1C1712",
                     "--cpd-color-bg-canvas-default": "#1C1712",
-                    "--cpd-color-bg-subtle-secondary": "#211A14",
-                    "--cpd-color-bg-subtle-primary": "#251E18",
-                    "--cpd-color-border-interactive-secondary": "#3D3229",
+                    "--cpd-color-bg-subtle-secondary": "#15110D",
+                    "--cpd-color-bg-subtle-primary": "#3A2C20",
+                    "--cpd-color-bg-action-secondary-hovered": "#261F19",
+                    "--cpd-color-border-interactive-secondary": "#8F8170",
                     "--cpd-color-text-primary": "#F3EDE4",
                     "--cpd-color-icon-primary": "#F3EDE4",
                     "--cpd-color-text-secondary": "#B8AA99",
                     "--cpd-color-icon-secondary": "#B8AA99",
+                    "--cpd-color-text-placeholder": "#A39584",
                     "--cpd-color-bg-action-primary-rest": "#E8833A",
                     "--cpd-color-bg-action-primary-hovered": "#F0965A",
                     "--cpd-color-bg-action-primary-pressed": "#D4722C",
@@ -75,7 +84,7 @@
                     "--cpd-color-text-action-accent": "#E8833A",
                     "--cpd-color-icon-accent-primary": "#E8833A",
                     "--cpd-color-text-on-solid-primary": "#1C1712",
-                    "--cpd-color-border-focused": "#4FB3BF",
+                    "--cpd-color-border-focused": "#E8833A",
                     "--cpd-color-text-critical-primary": "#F07A6A"
                 }
             }
