@@ -145,6 +145,27 @@ describe("theme", () => {
             spy.mockRestore();
         });
 
+        it("injects the Compound overrides as a stylesheet the browser applies, and removes it on theme change", async () => {
+            vi.spyOn(SettingsStore, "getValue").mockReturnValue([
+                { name: "blue", compound: { "--cpd-color-text-action-accent": "#0000FF" } },
+            ]);
+
+            await new Promise((resolve) => {
+                setTheme("custom-blue").then(resolve);
+                lightCustomTheme.onload!({} as Event);
+            });
+            const style = document.head.querySelector("style[data-custom-theme='compound']");
+            expect(style?.textContent).toContain("--cpd-color-text-action-accent: #0000FF;");
+            // A titled <style> is an alternate style sheet, which browsers leave unapplied.
+            expect(style?.hasAttribute("title")).toBe(false);
+
+            await new Promise((resolve) => {
+                setTheme("light").then(resolve);
+                lightTheme.onload!({} as Event);
+            });
+            expect(document.head.querySelector("style[data-custom-theme]")).toBeNull();
+        });
+
         it("marks the body with a BabaCom theme's id and clears it when the theme changes", async () => {
             vi.spyOn(SettingsStore, "getValue").mockReturnValue([{ name: "Ink", babacom: { id: "ink" } }]);
 
@@ -247,7 +268,7 @@ describe("theme", () => {
         beforeEach(() => {
             // Reset document state
             document.body.style.cssText = "";
-            document.head.querySelectorAll("style[title^='custom-theme-']").forEach((el) => el.remove());
+            document.head.querySelectorAll("style[data-custom-theme]").forEach((el) => el.remove());
         });
 
         it("should not remove font family custom properties", async () => {

@@ -166,8 +166,7 @@ function clearCustomTheme(): void {
     }
 
     // remove the custom style sheets
-    document.querySelector("head > style[title='custom-theme-font-faces']")?.remove();
-    document.querySelector("head > style[title='custom-theme-compound']")?.remove();
+    document.head.querySelectorAll(":scope > style[data-custom-theme]").forEach((style) => style.remove());
     delete document.body.dataset.babacomTheme;
 }
 
@@ -301,7 +300,9 @@ function setCustomThemeVars(customTheme: CustomTheme): void {
         if (fonts.faces) {
             const css = generateCustomFontFaceCSS(fonts.faces);
             const style = document.createElement("style");
-            style.setAttribute("title", "custom-theme-font-faces");
+            // Marked with a data attribute, not `title`: browsers treat a titled <style> as an alternate style
+            // sheet and leave it unapplied.
+            style.dataset.customTheme = "font-faces";
             style.setAttribute("type", "text/css");
             style.appendChild(document.createTextNode(css));
             document.head.appendChild(style);
@@ -316,7 +317,7 @@ function setCustomThemeVars(customTheme: CustomTheme): void {
     if (customTheme.compound) {
         const css = generateCustomCompoundCSS(customTheme.compound);
         const style = document.createElement("style");
-        style.setAttribute("title", "custom-theme-compound");
+        style.dataset.customTheme = "compound";
         style.setAttribute("type", "text/css");
         style.appendChild(document.createTextNode(css));
         document.head.appendChild(style);
