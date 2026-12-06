@@ -21,6 +21,20 @@ import "@fontsource/fira-code/latin-400.css";
 import "@fontsource/fira-code/latin-ext-700.css";
 import "@fontsource/fira-code/latin-700.css";
 
+// BabaCom theme fonts (see CLAUDE.md). Latin only: Chinese text falls back to system fonts, and a browser downloads
+// a face only when a theme uses it.
+import "@fontsource/inter-tight/latin-400.css";
+import "@fontsource/inter-tight/latin-500.css";
+import "@fontsource/inter-tight/latin-600.css";
+import "@fontsource/inter-tight/latin-700.css";
+import "@fontsource/geist/latin-400.css";
+import "@fontsource/geist/latin-500.css";
+import "@fontsource/geist/latin-600.css";
+import "@fontsource/geist-mono/latin-400.css";
+import "@fontsource/geist-mono/latin-500.css";
+import "@fontsource/ibm-plex-mono/latin-400.css";
+import "@fontsource/ibm-plex-mono/latin-500.css";
+
 import { logger } from "matrix-js-sdk/src/logger";
 
 import { _t } from "./languageHandler";
