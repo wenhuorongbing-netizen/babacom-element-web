@@ -87,6 +87,161 @@
                     "--cpd-color-border-focused": "#E8833A",
                     "--cpd-color-text-critical-primary": "#F07A6A"
                 }
+            },
+            {
+                "name": "Ink",
+                "is_dark": false,
+                "babacom": {
+                    "id": "ink"
+                },
+                "colors": {
+                    "accent-color": "#141412",
+                    "primary-color": "#141412",
+                    "warning-color": "#B8270F",
+                    "sidebar-color": "#E9E8E1",
+                    "roomlist-background-color": "#E9E8E1",
+                    "roomlist-text-color": "#141412",
+                    "roomlist-text-secondary-color": "#5E5D57",
+                    "roomlist-highlights-color": "#E4E3DB",
+                    "roomlist-separator-color": "#E4E3DB",
+                    "timeline-background-color": "#F4F3EE",
+                    "timeline-text-color": "#141412",
+                    "timeline-text-secondary-color": "#5E5D57",
+                    "timeline-highlights-color": "#E4E3DB",
+                    "secondary-content": "#5E5D57",
+                    "tertiary-content": "#5E5D57"
+                },
+                "fonts": {
+                    "faces": [],
+                    "general": "\"Inter Tight\", var(--emoji-font-family), \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Sans SC\", \"Microsoft YaHei\", sans-serif, \"Noto Color Emoji\""
+                },
+                "compound": {
+                    "--cpd-color-theme-bg": "#F4F3EE",
+                    "--cpd-color-bg-canvas-default": "#F4F3EE",
+                    "--cpd-color-bg-subtle-secondary": "#E9E8E1",
+                    "--cpd-color-bg-subtle-primary": "#E4E3DB",
+                    "--cpd-color-border-interactive-secondary": "#141412",
+                    "--cpd-color-text-primary": "#141412",
+                    "--cpd-color-icon-primary": "#141412",
+                    "--cpd-color-text-secondary": "#5E5D57",
+                    "--cpd-color-icon-secondary": "#5E5D57",
+                    "--cpd-color-text-placeholder": "#5E5D57",
+                    "--cpd-color-bg-action-primary-rest": "#141412",
+                    "--cpd-color-bg-action-primary-hovered": "#3A3A36",
+                    "--cpd-color-bg-action-primary-pressed": "#000000",
+                    "--cpd-color-bg-accent-rest": "#141412",
+                    "--cpd-color-bg-accent-hovered": "#3A3A36",
+                    "--cpd-color-bg-accent-pressed": "#000000",
+                    "--cpd-color-text-action-accent": "#141412",
+                    "--cpd-color-icon-accent-primary": "#141412",
+                    "--cpd-color-text-on-solid-primary": "#F4F3EE",
+                    "--cpd-color-border-focused": "#141412",
+                    "--cpd-color-text-critical-primary": "#B8270F"
+                }
+            },
+            {
+                "name": "Signal",
+                "is_dark": true,
+                "babacom": {
+                    "id": "signal"
+                },
+                "colors": {
+                    "accent-color": "#56751A",
+                    "primary-color": "#C6F24E",
+                    "warning-color": "#FF8A7D",
+                    "sidebar-color": "#08090A",
+                    "roomlist-background-color": "#0C0F11",
+                    "roomlist-text-color": "#E9ECEE",
+                    "roomlist-text-secondary-color": "#A3ACB4",
+                    "roomlist-highlights-color": "#181C20",
+                    "roomlist-separator-color": "#1E2428",
+                    "timeline-background-color": "#111417",
+                    "timeline-text-color": "#E9ECEE",
+                    "timeline-text-secondary-color": "#A3ACB4",
+                    "timeline-highlights-color": "#181C20",
+                    "secondary-content": "#A3ACB4",
+                    "tertiary-content": "#8A949C"
+                },
+                "fonts": {
+                    "faces": [],
+                    "general": "\"Geist\", var(--emoji-font-family), \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Sans SC\", \"Microsoft YaHei\", sans-serif, \"Noto Color Emoji\"",
+                    "monospace": "\"Geist Mono\", var(--emoji-font-family), \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Courier\", monospace, \"Noto Color Emoji\""
+                },
+                "compound": {
+                    "--cpd-color-theme-bg": "#111417",
+                    "--cpd-color-bg-canvas-default": "#111417",
+                    "--cpd-color-bg-subtle-secondary": "#0C0F11",
+                    "--cpd-color-bg-subtle-primary": "#181C20",
+                    "--cpd-color-border-interactive-secondary": "#646D74",
+                    "--cpd-color-text-primary": "#E9ECEE",
+                    "--cpd-color-icon-primary": "#E9ECEE",
+                    "--cpd-color-text-secondary": "#A3ACB4",
+                    "--cpd-color-icon-secondary": "#A3ACB4",
+                    "--cpd-color-text-placeholder": "#8A949C",
+                    "--cpd-color-bg-action-primary-rest": "#C6F24E",
+                    "--cpd-color-bg-action-primary-hovered": "#D4F76F",
+                    "--cpd-color-bg-action-primary-pressed": "#B0DA3A",
+                    "--cpd-color-bg-accent-rest": "#C6F24E",
+                    "--cpd-color-bg-accent-hovered": "#D4F76F",
+                    "--cpd-color-bg-accent-pressed": "#B0DA3A",
+                    "--cpd-color-text-action-accent": "#C6F24E",
+                    "--cpd-color-icon-accent-primary": "#C6F24E",
+                    "--cpd-color-text-on-solid-primary": "#0A0C0E",
+                    "--cpd-color-border-focused": "#C6F24E",
+                    "--cpd-color-text-critical-primary": "#FF8A7D"
+                }
+            },
+            {
+                "name": "Night",
+                "is_dark": true,
+                "babacom": {
+                    "id": "night"
+                },
+                "colors": {
+                    "accent-color": "#0E7A5C",
+                    "primary-color": "#62F2C4",
+                    "warning-color": "#FF8F8B",
+                    "sidebar-color": "#08090B",
+                    "roomlist-background-color": "#08090B",
+                    "roomlist-text-color": "#F1F2F5",
+                    "roomlist-text-secondary-color": "#A3A9B5",
+                    "roomlist-highlights-color": "#171A20",
+                    "roomlist-separator-color": "#171A20",
+                    "timeline-background-color": "#0E1014",
+                    "timeline-text-color": "#F1F2F5",
+                    "timeline-text-secondary-color": "#A3A9B5",
+                    "timeline-highlights-color": "#171A20",
+                    "secondary-content": "#A3A9B5",
+                    "tertiary-content": "#8B919E"
+                },
+                "fonts": {
+                    "faces": [],
+                    "general": "\"Inter\", var(--emoji-font-family), \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Sans SC\", \"Microsoft YaHei\", sans-serif, \"Noto Color Emoji\"",
+                    "monospace": "\"IBM Plex Mono\", var(--emoji-font-family), \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Courier\", monospace, \"Noto Color Emoji\""
+                },
+                "compound": {
+                    "--cpd-color-theme-bg": "#08090B",
+                    "--cpd-color-bg-canvas-default": "#0E1014",
+                    "--cpd-color-bg-subtle-secondary": "#08090B",
+                    "--cpd-color-bg-subtle-primary": "#171A20",
+                    "--cpd-color-border-interactive-secondary": "#666D7A",
+                    "--cpd-color-text-primary": "#F1F2F5",
+                    "--cpd-color-icon-primary": "#F1F2F5",
+                    "--cpd-color-text-secondary": "#A3A9B5",
+                    "--cpd-color-icon-secondary": "#A3A9B5",
+                    "--cpd-color-text-placeholder": "#8B919E",
+                    "--cpd-color-bg-action-primary-rest": "#62F2C4",
+                    "--cpd-color-bg-action-primary-hovered": "#8EF7D5",
+                    "--cpd-color-bg-action-primary-pressed": "#4FD9AE",
+                    "--cpd-color-bg-accent-rest": "#62F2C4",
+                    "--cpd-color-bg-accent-hovered": "#8EF7D5",
+                    "--cpd-color-bg-accent-pressed": "#4FD9AE",
+                    "--cpd-color-text-action-accent": "#62F2C4",
+                    "--cpd-color-icon-accent-primary": "#62F2C4",
+                    "--cpd-color-text-on-solid-primary": "#04110C",
+                    "--cpd-color-border-focused": "#62F2C4",
+                    "--cpd-color-text-critical-primary": "#FF8F8B"
+                }
             }
         ]
     },
