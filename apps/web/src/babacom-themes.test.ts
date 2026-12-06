@@ -52,7 +52,8 @@ describe("BabaCom themes in config.babacom.json", () => {
     describe.each(themes.map((t) => [t.name, t] as const))("%s", (_name, theme) => {
         const token = (name: string): string => {
             const value = theme.compound?.[`--cpd-color-${name}`];
-            expect(value, name).toMatch(/^#[0-9A-F]{6}$/i);
+            // Keyed by token name, so a missing token names itself in the failure.
+            expect({ [name]: value }).toEqual({ [name]: expect.stringMatching(/^#[0-9A-F]{6}$/i) });
             return value!;
         };
 
