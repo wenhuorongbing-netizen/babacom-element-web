@@ -9,7 +9,7 @@
 // @vitest-environment happy-dom
 
 import React from "react";
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { act, render, screen, waitFor } from "test-utils-rtl";
 import { stubClient } from "test-utils";
 
@@ -18,6 +18,7 @@ import MatrixClientContext from "../../../contexts/MatrixClientContext";
 import SettingsStore from "../../../settings/SettingsStore";
 import { SettingLevel } from "../../../settings/SettingLevel";
 import { Layout } from "../../../settings/enums/Layout";
+import SdkConfig from "../../../SdkConfig";
 
 describe("<LayoutSwitcher />", () => {
     const matrixClient = stubClient();
@@ -43,6 +44,62 @@ describe("<LayoutSwitcher />", () => {
         vi.mocked(matrixClient).getProfileInfo.mockResolvedValue(profileInfo);
     });
 
+    describe("following the theme", () => {
+        const followSwitch = (): HTMLElement => screen.getByRole("switch", { name: "Follow the theme" });
+
+        beforeEach(async () => {
+            await SettingsStore.setValue("theme", null, SettingLevel.DEVICE, "custom-Signal");
+            await SettingsStore.setValue("babacom.layoutFollowsTheme", null, SettingLevel.DEVICE, true);
+            // A BabaCom theme with a layout, the way config.babacom.json defines it.
+            SdkConfig.put({
+                setting_defaults: {
+                    custom_themes: [{ name: "Signal", babacom: { id: "signal", layout: "irc", compact: true } }],
+                },
+            });
+        });
+
+        afterEach(async () => {
+            await SettingsStore.setValue("theme", null, SettingLevel.DEVICE, "light");
+            SdkConfig.reset();
+        });
+
+        it("is hidden for a theme without a layout", async () => {
+            await SettingsStore.setValue("theme", null, SettingLevel.DEVICE, "light");
+            await renderLayoutSwitcher();
+            expect(screen.queryByRole("switch", { name: "Follow the theme" })).not.toBeInTheDocument();
+        });
+
+        it("is on by default", async () => {
+            await renderLayoutSwitcher();
+            expect(followSwitch()).toBeChecked();
+        });
+
+        it("turns off when a layout is picked by hand, and keeps that layout", async () => {
+            await renderLayoutSwitcher();
+            act(() => screen.getByRole("radio", { name: "Message bubbles" }).click());
+
+            await waitFor(() => expect(SettingsStore.getValue("babacom.layoutFollowsTheme")).toBe(false));
+            await waitFor(() => expect(followSwitch()).not.toBeChecked());
+            expect(SettingsStore.getValue("layout")).toBe(Layout.Bubble);
+        });
+
+        it("turns off when the compact switch is flipped", async () => {
+            await renderLayoutSwitcher();
+            act(() => screen.getByRole("switch", { name: "Show compact text and messages" }).click());
+
+            await waitFor(() => expect(SettingsStore.getValue("babacom.layoutFollowsTheme")).toBe(false));
+        });
+
+        it("applies the theme's layout when turned back on", async () => {
+            await SettingsStore.setValue("babacom.layoutFollowsTheme", null, SettingLevel.DEVICE, false);
+            await renderLayoutSwitcher();
+            act(() => followSwitch().click());
+
+            await waitFor(() => expect(SettingsStore.getValue("layout")).toBe(Layout.IRC));
+            expect(SettingsStore.getValue("babacom.layoutFollowsTheme")).toBe(true);
+        });
+    });
+
     it("should render", async () => {
         const { asFragment } = await renderLayoutSwitcher();
         expect(asFragment()).toMatchSnapshot();
@@ -58,8 +115,9 @@ describe("<LayoutSwitcher />", () => {
             await renderLayoutSwitcher();
             act(() => screen.getByRole("radio", { name: "Message bubbles" }).click());
 
-            expect(screen.getByRole("radio", { name: "Message bubbles" })).toBeChecked();
-            await waitFor(() => expect(SettingsStore.getValue("layout")).toBe(Layout.Bubble));
+            // The radio follows the setting, so it is checked once the setting has been written.
+            await waitFor(() => expect(screen.getByRole("radio", { name: "Message bubbles" })).toBeChecked());
+            expect(SettingsStore.getValue("layout")).toBe(Layout.Bubble);
         });
     });
 

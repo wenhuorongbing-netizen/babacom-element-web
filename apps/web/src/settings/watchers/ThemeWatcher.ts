@@ -16,6 +16,7 @@ import { Action } from "../../dispatcher/actions";
 import { findHighContrastTheme, getCustomTheme } from "../../theme";
 import { type ActionPayload } from "../../dispatcher/payloads";
 import { SettingLevel } from "../SettingLevel";
+import { applyThemeLayout } from "../../themeLayout";
 
 export enum ThemeWatcherEvent {
     Change = "change",
@@ -81,7 +82,10 @@ export default class ThemeWatcher extends TypedEventEmitter<ThemeWatcherEvent, T
     public recheck(forceTheme?: string): void {
         const oldTheme = this.currentTheme;
         this.currentTheme = forceTheme === undefined ? this.getEffectiveTheme() : forceTheme;
-        if (oldTheme !== this.currentTheme) this.emit(ThemeWatcherEvent.Change, this.currentTheme);
+        if (oldTheme !== this.currentTheme) {
+            this.emit(ThemeWatcherEvent.Change, this.currentTheme);
+            applyThemeLayout(this.currentTheme).catch((e) => logger.warn("Could not apply the theme's layout", e));
+        }
     }
 
     public getEffectiveTheme(): string {
