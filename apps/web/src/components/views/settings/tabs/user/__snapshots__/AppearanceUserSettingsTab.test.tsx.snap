@@ -35,106 +35,355 @@ exports[`AppearanceUserSettingsTab > should render 1`] = `
                 class="_root_1o4d9_17 mx_ThemeChoicePanel_ThemeSelectors"
               >
                 <div
-                  class="_inline-field_1o4d9_33 mx_ThemeChoicePanel_themeSelector mx_ThemeChoicePanel_themeSelector_disabled cpd-theme-light"
+                  class="_field_1o4d9_27 _card_1pohd_8 cpd-theme-light _disabled_1pohd_27"
+                  data-theme-preview=""
                 >
-                  <div
-                    class="_inline-field-control_1o4d9_45"
+                  <label
+                    class="_label_1o4d9_60 _content_1pohd_20"
+                    for="radix-react-use-id-1"
                   >
-                    <div
-                      class="_container_1ug7n_10"
+                    <span
+                      aria-hidden="true"
+                      class="_sample_1pohd_54"
+                      data-layout="group"
                     >
-                      <input
-                        class="_input_1ug7n_18"
-                        disabled=""
-                        id="radix-react-use-id-1"
-                        name="themeSelector"
-                        title=""
-                        type="radio"
-                        value="light"
-                      />
+                      <span
+                        class="_rail_1pohd_63"
+                      >
+                        <span
+                          class="_railLine_1pohd_73"
+                        />
+                        <span
+                          class="_railLine_1pohd_73"
+                        />
+                        <span
+                          class="_railLine_1pohd_73"
+                        />
+                      </span>
+                      <span
+                        class="_timeline_1pohd_83"
+                      >
+                        <span
+                          class="_row_1pohd_93"
+                        >
+                          <span
+                            class="_time_1pohd_83"
+                          />
+                          <span
+                            class="_name_1pohd_100"
+                            style="width: 28%;"
+                          />
+                          <span
+                            class="_text_1pohd_101"
+                            style="width: 86%;"
+                          />
+                        </span>
+                        <span
+                          class="_row_1pohd_93"
+                        >
+                          <span
+                            class="_time_1pohd_83"
+                          />
+                          <span
+                            class="_name_1pohd_100"
+                            style="width: 22%;"
+                          />
+                          <span
+                            class="_text_1pohd_101"
+                            style="width: 94%;"
+                          />
+                        </span>
+                        <span
+                          class="_row_1pohd_93"
+                        >
+                          <span
+                            class="_time_1pohd_83"
+                          />
+                          <span
+                            class="_name_1pohd_100"
+                            style="width: 32%;"
+                          />
+                          <span
+                            class="_text_1pohd_101"
+                            style="width: 70%;"
+                          />
+                        </span>
+                        <span
+                          class="_row_1pohd_93"
+                        >
+                          <span
+                            class="_time_1pohd_83"
+                          />
+                          <span
+                            class="_name_1pohd_100"
+                            style="width: 24%;"
+                          />
+                          <span
+                            class="_text_1pohd_101"
+                            style="width: 80%;"
+                          />
+                        </span>
+                      </span>
+                    </span>
+                    <span
+                      class="_footer_1pohd_155"
+                    >
                       <div
-                        class="_ui_1ug7n_19"
-                      />
-                    </div>
-                  </div>
-                  <div
-                    class="_inline-field-body_1o4d9_39"
-                  >
-                    <label
-                      class="_label_1o4d9_60 mx_ThemeChoicePanel_themeSelector_Label"
-                      for="radix-react-use-id-1"
-                    >
-                      Light
-                    </label>
-                  </div>
+                        class="_container_1ug7n_10"
+                      >
+                        <input
+                          class="_input_1ug7n_18"
+                          disabled=""
+                          id="radix-react-use-id-1"
+                          name="themeSelector"
+                          title=""
+                          type="radio"
+                        />
+                        <div
+                          class="_ui_1ug7n_19"
+                        />
+                      </div>
+                      <span
+                        class="_label_1pohd_162"
+                      >
+                        Light
+                      </span>
+                    </span>
+                  </label>
                 </div>
                 <div
-                  class="_inline-field_1o4d9_33 mx_ThemeChoicePanel_themeSelector mx_ThemeChoicePanel_themeSelector_disabled cpd-theme-dark"
+                  class="_field_1o4d9_27 _card_1pohd_8 cpd-theme-dark _disabled_1pohd_27"
+                  data-theme-preview=""
                 >
-                  <div
-                    class="_inline-field-control_1o4d9_45"
+                  <label
+                    class="_label_1o4d9_60 _content_1pohd_20"
+                    for="radix-react-use-id-2"
                   >
-                    <div
-                      class="_container_1ug7n_10"
+                    <span
+                      aria-hidden="true"
+                      class="_sample_1pohd_54"
+                      data-layout="group"
                     >
-                      <input
-                        class="_input_1ug7n_18"
-                        disabled=""
-                        id="radix-react-use-id-2"
-                        name="themeSelector"
-                        title=""
-                        type="radio"
-                        value="dark"
-                      />
+                      <span
+                        class="_rail_1pohd_63"
+                      >
+                        <span
+                          class="_railLine_1pohd_73"
+                        />
+                        <span
+                          class="_railLine_1pohd_73"
+                        />
+                        <span
+                          class="_railLine_1pohd_73"
+                        />
+                      </span>
+                      <span
+                        class="_timeline_1pohd_83"
+                      >
+                        <span
+                          class="_row_1pohd_93"
+                        >
+                          <span
+                            class="_time_1pohd_83"
+                          />
+                          <span
+                            class="_name_1pohd_100"
+                            style="width: 28%;"
+                          />
+                          <span
+                            class="_text_1pohd_101"
+                            style="width: 86%;"
+                          />
+                        </span>
+                        <span
+                          class="_row_1pohd_93"
+                        >
+                          <span
+                            class="_time_1pohd_83"
+                          />
+                          <span
+                            class="_name_1pohd_100"
+                            style="width: 22%;"
+                          />
+                          <span
+                            class="_text_1pohd_101"
+                            style="width: 94%;"
+                          />
+                        </span>
+                        <span
+                          class="_row_1pohd_93"
+                        >
+                          <span
+                            class="_time_1pohd_83"
+                          />
+                          <span
+                            class="_name_1pohd_100"
+                            style="width: 32%;"
+                          />
+                          <span
+                            class="_text_1pohd_101"
+                            style="width: 70%;"
+                          />
+                        </span>
+                        <span
+                          class="_row_1pohd_93"
+                        >
+                          <span
+                            class="_time_1pohd_83"
+                          />
+                          <span
+                            class="_name_1pohd_100"
+                            style="width: 24%;"
+                          />
+                          <span
+                            class="_text_1pohd_101"
+                            style="width: 80%;"
+                          />
+                        </span>
+                      </span>
+                    </span>
+                    <span
+                      class="_footer_1pohd_155"
+                    >
                       <div
-                        class="_ui_1ug7n_19"
-                      />
-                    </div>
-                  </div>
-                  <div
-                    class="_inline-field-body_1o4d9_39"
-                  >
-                    <label
-                      class="_label_1o4d9_60 mx_ThemeChoicePanel_themeSelector_Label"
-                      for="radix-react-use-id-2"
-                    >
-                      Dark
-                    </label>
-                  </div>
+                        class="_container_1ug7n_10"
+                      >
+                        <input
+                          class="_input_1ug7n_18"
+                          disabled=""
+                          id="radix-react-use-id-2"
+                          name="themeSelector"
+                          title=""
+                          type="radio"
+                        />
+                        <div
+                          class="_ui_1ug7n_19"
+                        />
+                      </div>
+                      <span
+                        class="_label_1pohd_162"
+                      >
+                        Dark
+                      </span>
+                    </span>
+                  </label>
                 </div>
                 <div
-                  class="_inline-field_1o4d9_33 mx_ThemeChoicePanel_themeSelector mx_ThemeChoicePanel_themeSelector_disabled cpd-theme-light"
+                  class="_field_1o4d9_27 _card_1pohd_8 cpd-theme-light _disabled_1pohd_27"
+                  data-theme-preview=""
                 >
-                  <div
-                    class="_inline-field-control_1o4d9_45"
+                  <label
+                    class="_label_1o4d9_60 _content_1pohd_20"
+                    for="radix-react-use-id-3"
                   >
-                    <div
-                      class="_container_1ug7n_10"
+                    <span
+                      aria-hidden="true"
+                      class="_sample_1pohd_54"
+                      data-layout="group"
                     >
-                      <input
-                        class="_input_1ug7n_18"
-                        disabled=""
-                        id="radix-react-use-id-3"
-                        name="themeSelector"
-                        title=""
-                        type="radio"
-                        value="light-high-contrast"
-                      />
+                      <span
+                        class="_rail_1pohd_63"
+                      >
+                        <span
+                          class="_railLine_1pohd_73"
+                        />
+                        <span
+                          class="_railLine_1pohd_73"
+                        />
+                        <span
+                          class="_railLine_1pohd_73"
+                        />
+                      </span>
+                      <span
+                        class="_timeline_1pohd_83"
+                      >
+                        <span
+                          class="_row_1pohd_93"
+                        >
+                          <span
+                            class="_time_1pohd_83"
+                          />
+                          <span
+                            class="_name_1pohd_100"
+                            style="width: 28%;"
+                          />
+                          <span
+                            class="_text_1pohd_101"
+                            style="width: 86%;"
+                          />
+                        </span>
+                        <span
+                          class="_row_1pohd_93"
+                        >
+                          <span
+                            class="_time_1pohd_83"
+                          />
+                          <span
+                            class="_name_1pohd_100"
+                            style="width: 22%;"
+                          />
+                          <span
+                            class="_text_1pohd_101"
+                            style="width: 94%;"
+                          />
+                        </span>
+                        <span
+                          class="_row_1pohd_93"
+                        >
+                          <span
+                            class="_time_1pohd_83"
+                          />
+                          <span
+                            class="_name_1pohd_100"
+                            style="width: 32%;"
+                          />
+                          <span
+                            class="_text_1pohd_101"
+                            style="width: 70%;"
+                          />
+                        </span>
+                        <span
+                          class="_row_1pohd_93"
+                        >
+                          <span
+                            class="_time_1pohd_83"
+                          />
+                          <span
+                            class="_name_1pohd_100"
+                            style="width: 24%;"
+                          />
+                          <span
+                            class="_text_1pohd_101"
+                            style="width: 80%;"
+                          />
+                        </span>
+                      </span>
+                    </span>
+                    <span
+                      class="_footer_1pohd_155"
+                    >
                       <div
-                        class="_ui_1ug7n_19"
-                      />
-                    </div>
-                  </div>
-                  <div
-                    class="_inline-field-body_1o4d9_39"
-                  >
-                    <label
-                      class="_label_1o4d9_60 mx_ThemeChoicePanel_themeSelector_Label"
-                      for="radix-react-use-id-3"
-                    >
-                      High contrast
-                    </label>
-                  </div>
+                        class="_container_1ug7n_10"
+                      >
+                        <input
+                          class="_input_1ug7n_18"
+                          disabled=""
+                          id="radix-react-use-id-3"
+                          name="themeSelector"
+                          title=""
+                          type="radio"
+                        />
+                        <div
+                          class="_ui_1ug7n_19"
+                        />
+                      </div>
+                      <span
+                        class="_label_1pohd_162"
+                      >
+                        High contrast
+                      </span>
+                    </span>
+                  </label>
                 </div>
               </form>
             </div>
@@ -205,25 +454,25 @@ exports[`AppearanceUserSettingsTab > should render 1`] = `
                       <div
                         aria-atomic="true"
                         aria-live="off"
-                        class="_root_19o20_9 mx_EventTile _stateOwnEvent_19o20_904 _layoutGroup_19o20_194"
+                        class="_root_u3yqd_17 mx_EventTile _stateOwnEvent_u3yqd_1807 _layoutGroup_u3yqd_387"
                         data-event-id="$9999999999999999999999999999999999999999999"
                         data-scroll-tokens="$9999999999999999999999999999999999999999999"
                         data-testid="event-tile"
                         tabindex="-1"
                       >
                         <div
-                          class="_slotSender_19o20_104"
+                          class="_slotSender_u3yqd_207"
                           data-testid="event-tile-slot-sender"
                         >
                           <div
-                            class="mx_DisambiguatedProfile _disambiguatedProfile_1q5ax_8"
+                            class="mx_DisambiguatedProfile _disambiguatedProfile_1w1zw_15"
                             data-event-density="default"
                             data-event-layout="group"
                             role="button"
                             tabindex="0"
                           >
                             <span
-                              class="mx_Username_color2 _disambiguatedProfile_displayName_1q5ax_18 mx_DisambiguatedProfile_displayName"
+                              class="mx_Username_color2 _disambiguatedProfile_displayName_1w1zw_35 mx_DisambiguatedProfile_displayName"
                               dir="auto"
                             >
                               @userId:matrix.org
@@ -231,7 +480,7 @@ exports[`AppearanceUserSettingsTab > should render 1`] = `
                           </div>
                         </div>
                         <div
-                          class="_slotAvatar_19o20_95"
+                          class="_slotAvatar_u3yqd_189"
                           data-testid="event-tile-slot-avatar"
                         >
                           <span
@@ -247,16 +496,16 @@ exports[`AppearanceUserSettingsTab > should render 1`] = `
                           </span>
                         </div>
                         <div
-                          class="_line_19o20_71 mx_EventTile_line"
+                          class="_line_u3yqd_141 mx_EventTile_line"
                           data-testid="event-tile-line"
                           id="1"
                         >
                           <div
-                            class="_slotBody_19o20_96"
+                            class="_slotBody_u3yqd_191"
                             data-testid="event-tile-slot-body"
                           >
                             <div
-                              class="mx_MTextBody mx_EventTile_content _root_5gwiw_8 _text_5gwiw_25"
+                              class="mx_MTextBody mx_EventTile_content _root_yep01_15 _text_yep01_49"
                               data-event-density="default"
                               data-event-layout="group"
                             >
@@ -313,25 +562,25 @@ exports[`AppearanceUserSettingsTab > should render 1`] = `
                       <div
                         aria-atomic="true"
                         aria-live="off"
-                        class="_root_19o20_9 mx_EventTile _stateOwnEvent_19o20_904 _layoutBubble_19o20_705"
+                        class="_root_u3yqd_17 mx_EventTile _stateOwnEvent_u3yqd_1807 _layoutBubble_u3yqd_1409"
                         data-event-id="$9999999999999999999999999999999999999999999"
                         data-scroll-tokens="$9999999999999999999999999999999999999999999"
                         data-testid="event-tile"
                         tabindex="-1"
                       >
                         <div
-                          class="_slotSender_19o20_104"
+                          class="_slotSender_u3yqd_207"
                           data-testid="event-tile-slot-sender"
                         >
                           <div
-                            class="mx_DisambiguatedProfile _disambiguatedProfile_1q5ax_8"
+                            class="mx_DisambiguatedProfile _disambiguatedProfile_1w1zw_15"
                             data-event-density="default"
                             data-event-layout="bubble"
                             role="button"
                             tabindex="0"
                           >
                             <span
-                              class="mx_Username_color2 _disambiguatedProfile_displayName_1q5ax_18 mx_DisambiguatedProfile_displayName"
+                              class="mx_Username_color2 _disambiguatedProfile_displayName_1w1zw_35 mx_DisambiguatedProfile_displayName"
                               dir="auto"
                             >
                               @userId:matrix.org
@@ -339,7 +588,7 @@ exports[`AppearanceUserSettingsTab > should render 1`] = `
                           </div>
                         </div>
                         <div
-                          class="_slotAvatar_19o20_95"
+                          class="_slotAvatar_u3yqd_189"
                           data-testid="event-tile-slot-avatar"
                         >
                           <span
@@ -355,16 +604,16 @@ exports[`AppearanceUserSettingsTab > should render 1`] = `
                           </span>
                         </div>
                         <div
-                          class="_line_19o20_71 mx_EventTile_line"
+                          class="_line_u3yqd_141 mx_EventTile_line"
                           data-testid="event-tile-line"
                           id="2"
                         >
                           <div
-                            class="_slotBody_19o20_96"
+                            class="_slotBody_u3yqd_191"
                             data-testid="event-tile-slot-body"
                           >
                             <div
-                              class="mx_MTextBody mx_EventTile_content _root_5gwiw_8 _text_5gwiw_25"
+                              class="mx_MTextBody mx_EventTile_content _root_yep01_15 _text_yep01_49"
                               data-event-density="default"
                               data-event-layout="bubble"
                             >
@@ -421,14 +670,14 @@ exports[`AppearanceUserSettingsTab > should render 1`] = `
                       <div
                         aria-atomic="true"
                         aria-live="off"
-                        class="_root_19o20_9 mx_EventTile _stateOwnEvent_19o20_904 _layoutIrc_19o20_471"
+                        class="_root_u3yqd_17 mx_EventTile _stateOwnEvent_u3yqd_1807 _layoutIrc_u3yqd_941"
                         data-event-id="$9999999999999999999999999999999999999999999"
                         data-scroll-tokens="$9999999999999999999999999999999999999999999"
                         data-testid="event-tile"
                         tabindex="-1"
                       >
                         <div
-                          class="_slotTimestamp_19o20_106"
+                          class="_slotTimestamp_u3yqd_211"
                           data-testid="event-tile-slot-timestamp"
                         >
                           <span
@@ -436,7 +685,7 @@ exports[`AppearanceUserSettingsTab > should render 1`] = `
                           />
                         </div>
                         <div
-                          class="_slotAvatar_19o20_95"
+                          class="_slotAvatar_u3yqd_189"
                           data-testid="event-tile-slot-avatar"
                         >
                           <span
@@ -452,18 +701,18 @@ exports[`AppearanceUserSettingsTab > should render 1`] = `
                           </span>
                         </div>
                         <div
-                          class="_slotSender_19o20_104"
+                          class="_slotSender_u3yqd_207"
                           data-testid="event-tile-slot-sender"
                         >
                           <div
-                            class="mx_DisambiguatedProfile _disambiguatedProfile_1q5ax_8"
+                            class="mx_DisambiguatedProfile _disambiguatedProfile_1w1zw_15"
                             data-event-density="default"
                             data-event-layout="irc"
                             role="button"
                             tabindex="0"
                           >
                             <span
-                              class="mx_Username_color2 _disambiguatedProfile_displayName_1q5ax_18 mx_DisambiguatedProfile_displayName"
+                              class="mx_Username_color2 _disambiguatedProfile_displayName_1w1zw_35 mx_DisambiguatedProfile_displayName"
                               dir="auto"
                             >
                               @userId:matrix.org
@@ -471,16 +720,16 @@ exports[`AppearanceUserSettingsTab > should render 1`] = `
                           </div>
                         </div>
                         <div
-                          class="_line_19o20_71 mx_EventTile_line"
+                          class="_line_u3yqd_141 mx_EventTile_line"
                           data-testid="event-tile-line"
                           id="3"
                         >
                           <div
-                            class="_slotBody_19o20_96"
+                            class="_slotBody_u3yqd_191"
                             data-testid="event-tile-slot-body"
                           >
                             <div
-                              class="mx_MTextBody mx_EventTile_content _root_5gwiw_8 _text_5gwiw_25"
+                              class="mx_MTextBody mx_EventTile_content _root_yep01_15 _text_yep01_49"
                               data-event-density="default"
                               data-event-layout="irc"
                             >
