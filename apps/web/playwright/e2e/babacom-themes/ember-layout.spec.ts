@@ -214,9 +214,6 @@ test.describe("Other themes", () => {
         await expect(page.getByRole("heading", { name: "大厅", level: 1 })).not.toHaveCSS("font-size", "40px");
         await expect(page.locator(".mx_RoomListPanel")).not.toHaveJSProperty("offsetWidth", 240);
         await expect(composerField(page)).not.toHaveCSS("border-top-left-radius", "6px");
-        // Element's own avatars are still there.
-        await expect(page.getByRole("option", { name: "大厅" }).locator(".mx_BaseAvatar")).toBeVisible();
-        await expect(tileOf(page, "房间密码还是老的").getByTitle(channel.mingId)).toBeVisible();
     });
 
     test("lose the layout when the theme attribute is removed", async ({ page }) => {
@@ -225,6 +222,8 @@ test.describe("Other themes", () => {
         await page.evaluate(() => delete document.body.dataset.babacomTheme);
         await expect(header).not.toHaveJSProperty("offsetHeight", 96);
         await expect(page.locator(".mx_RoomListPanel")).not.toHaveJSProperty("offsetWidth", 240);
+        // Element's own avatars are back. (Ink hides them, so the test above cannot check this after switching.)
+        await expect(page.getByRole("option", { name: "大厅" }).locator(".mx_BaseAvatar")).toBeVisible();
         await expect(tileOf(page, "房间密码还是老的").getByTitle(channel.mingId)).toBeVisible();
     });
 });
