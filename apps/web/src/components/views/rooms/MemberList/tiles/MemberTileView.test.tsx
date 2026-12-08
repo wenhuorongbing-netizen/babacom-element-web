@@ -133,6 +133,21 @@ describe("MemberTileView", () => {
             expect(screen.getByRole("option", { name: `Ming (${named.userId})` })).toBeInTheDocument();
         });
 
+        it("names a member without a display name by the Matrix ID once", () => {
+            const unnamed = { ...member, name: member.userId, rawDisplayName: undefined, disambiguate: false };
+            render(
+                <RoomMemberTileView
+                    item={{ member: unnamed }}
+                    member={unnamed}
+                    index={0}
+                    memberCount={1}
+                    onFocus={vi.fn()}
+                />,
+            );
+
+            expect(screen.getByRole("option", { name: unnamed.userId })).toBeInTheDocument();
+        });
+
         it("should call onFocus handler when focused", async () => {
             const user = userEvent.setup();
             const onFocus = vi.fn();
