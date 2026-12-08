@@ -166,6 +166,21 @@ describe("theme", () => {
             expect(document.head.querySelector("style[data-custom-theme]")).toBeNull();
         });
 
+        it("applies the Compound overrides to nested theme variants but not to theme previews", async () => {
+            vi.spyOn(SettingsStore, "getValue").mockReturnValue([
+                { name: "blue", compound: { "--cpd-color-text-action-accent": "#0000FF" } },
+            ]);
+
+            await new Promise((resolve) => {
+                setTheme("custom-blue").then(resolve);
+                lightCustomTheme.onload!({} as Event);
+            });
+            const css = document.head.querySelector("style[data-custom-theme='compound']")?.textContent;
+            // Tooltips and badges set cpd-theme-* classes as variants of the active theme, so they take its colours.
+            // A theme preview shows another theme and keeps its own.
+            expect(css).toContain(`:root, [class*="cpd-theme-"]:not([data-theme-preview]) {`);
+        });
+
         it("marks the body with a BabaCom theme's id and clears it when the theme changes", async () => {
             vi.spyOn(SettingsStore, "getValue").mockReturnValue([{ name: "Ink", babacom: { id: "ink" } }]);
 

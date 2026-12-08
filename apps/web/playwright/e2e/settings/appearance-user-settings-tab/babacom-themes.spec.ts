@@ -76,3 +76,26 @@ test("switches between BabaCom's themes", async ({ page, user, util }) => {
         });
     }
 });
+
+test("previews each theme in its own colours while Ember Den is active", async ({ page, user, util }) => {
+    await util.openAppearanceTab();
+    const settings = page.getByRole("dialog", { name: "Settings: Appearance" });
+    const ember = themes.find((theme) => theme.babacom.id === "ember")!;
+
+    /** The canvas colour of the option that previews the named theme. */
+    const previewCanvas = (name: string): Promise<string> =>
+        settings
+            .getByRole("radio", { name })
+            .evaluate((radio) =>
+                getComputedStyle(radio.closest("[data-theme-preview]")!)
+                    .getPropertyValue("--cpd-color-bg-canvas-default")
+                    .trim(),
+            );
+
+    const canvasOf = (theme: (typeof themes)[number]): string =>
+        (theme.compound as Record<string, string>)["--cpd-color-bg-canvas-default"];
+    const shown = await Promise.all(themes.map(async (theme) => [theme.name, await previewCanvas(theme.name)]));
+    expect(Object.fromEntries(shown)).toEqual(Object.fromEntries(themes.map((theme) => [theme.name, canvasOf(theme)])));
+    // Element's own themes keep Compound's colours rather than taking on the active theme's.
+    expect(await previewCanvas("Light")).not.toBe(canvasOf(ember));
+});

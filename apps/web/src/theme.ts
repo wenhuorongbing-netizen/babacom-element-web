@@ -228,14 +228,24 @@ const COMPOUND_TOKEN = /^--cpd-[a-z0-9-]+$/;
  * the given theme.
  */
 function generateCustomCompoundCSS(theme: CompoundTheme): string {
-    const properties: string[] = [];
-    for (const [token, value] of Object.entries(theme))
-        if (COMPOUND_TOKEN.test(token)) properties.push(`${token}: ${value};`);
-        else logger.warn(`'${token}' is not a valid Compound token`);
+    const properties = Object.entries(getCompoundTokens(theme)).map(([token, value]) => `${token}: ${value};`);
     // Insert the design token overrides into the existing Compound tokens
     // layer so custom themes win over the imported default tokens by source
     // order without creating a lower-priority nested layer.
-    return `@layer compound-tokens { :root, [class*="cpd-theme-"] { ${properties.join(" ")} } }`;
+    // Elements such as tooltips and badges set a cpd-theme-* class as a variant of the active theme, so they take its
+    // tokens too. A theme preview (`data-theme-preview`) shows another theme and keeps that theme's tokens.
+    return `@layer compound-tokens { :root, [class*="cpd-theme-"]:not([data-theme-preview]) { ${properties.join(" ")} } }`;
+}
+
+/**
+ * Returns the valid Compound design tokens of a custom theme, logging and skipping any other keys.
+ */
+export function getCompoundTokens(theme: CompoundTheme): Record<string, string> {
+    const tokens: Record<string, string> = {};
+    for (const [token, value] of Object.entries(theme))
+        if (COMPOUND_TOKEN.test(token)) tokens[token] = value;
+        else logger.warn(`'${token}' is not a valid Compound token`);
+    return tokens;
 }
 
 /**
