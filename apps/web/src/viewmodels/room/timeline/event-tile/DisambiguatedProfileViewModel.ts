@@ -66,6 +66,12 @@ export interface DisambiguatedProfileViewModelProps {
      * Whether to show a tooltip with additional information.
      */
     withTooltip?: boolean;
+    /**
+     * Whether to show the Matrix ID even when the display name is not ambiguous (for example in the member list,
+     * where a name must never stand in for identity). Not shown when the display name already is the Matrix ID.
+     * When unset, the Matrix ID is shown only for a member whose name collides with another's.
+     */
+    alwaysShowMatrixId?: boolean;
 
     /**
      * Optional click handler for the profile.
@@ -84,7 +90,8 @@ export class DisambiguatedProfileViewModel
     private static readonly computeSnapshot = (
         props: DisambiguatedProfileViewModelProps,
     ): DisambiguatedProfileViewSnapshot => {
-        const { member, fallbackName, colored, emphasizeDisplayName, withTooltip, userStatus } = props;
+        const { member, fallbackName, colored, emphasizeDisplayName, withTooltip, userStatus, alwaysShowMatrixId } =
+            props;
 
         // Compute display name
         const displayName = member?.rawDisplayName || fallbackName;
@@ -101,8 +108,8 @@ export class DisambiguatedProfileViewModel
         let title: string | undefined;
 
         if (mxid) {
-            // Only show identifier if disambiguation is needed
-            if (member?.disambiguate) {
+            // Only show identifier if disambiguation is needed, or if it was asked for and adds information
+            if (member?.disambiguate || (alwaysShowMatrixId && displayName !== mxid)) {
                 displayIdentifier = mxid;
             }
 

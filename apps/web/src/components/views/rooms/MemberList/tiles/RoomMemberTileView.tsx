@@ -55,6 +55,7 @@ export function RoomMemberTileView(props: IProps): JSX.Element {
                 fallbackName: name,
                 member,
                 withTooltip: true,
+                alwaysShowMatrixId: true,
                 userStatus,
             }),
     );
@@ -88,7 +89,11 @@ export function RoomMemberTileView(props: IProps): JSX.Element {
             presenceJsx={presenceJSX}
             nameJsx={nameJSX}
             userLabel={vm.userLabel}
-            ariaLabel={name}
+            ariaLabel={
+                name === member.userId
+                    ? name
+                    : _t("timeline|disambiguated_profile", { displayName: name, matrixId: member.userId })
+            }
             iconJsx={iconJsx}
             focused={props.focused}
             tabIndex={props.tabIndex}

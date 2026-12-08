@@ -117,6 +117,22 @@ describe("MemberTileView", () => {
             expect(container4).toHaveTextContent("Invited");
         });
 
+        it("shows the Matrix ID under a name that has no collision, and keeps it in the accessible name", () => {
+            const named = { ...member, name: "Ming", rawDisplayName: "Ming", disambiguate: false };
+            render(
+                <RoomMemberTileView
+                    item={{ member: named }}
+                    member={named}
+                    index={0}
+                    memberCount={1}
+                    onFocus={vi.fn()}
+                />,
+            );
+
+            expect(screen.getByText(named.userId)).toHaveClass("mx_DisambiguatedProfile_mxid");
+            expect(screen.getByRole("option", { name: `Ming (${named.userId})` })).toBeInTheDocument();
+        });
+
         it("should call onFocus handler when focused", async () => {
             const user = userEvent.setup();
             const onFocus = vi.fn();
