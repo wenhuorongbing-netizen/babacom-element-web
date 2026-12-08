@@ -1,5 +1,5 @@
 diff --git a/locales/en/app.json b/locales/en/app.json
-index f3d568b..8b97e9f 100644
+index f3d568b..1c43204 100644
 --- a/locales/en/app.json
 +++ b/locales/en/app.json
 @@ -4,6 +4,7 @@
@@ -10,7 +10,15 @@ index f3d568b..8b97e9f 100644
      "close": "Close",
      "copy_link": "Copy link",
      "edit": "Edit",
-@@ -56,6 +57,16 @@
+@@ -34,6 +35,7 @@
+     "survey_prompt": "How did it go?"
+   },
+   "call_name": "Name of call",
++  "call_timer_label": "Time in call",
+   "common": {
+     "analytics": "Analytics",
+     "audio": "Audio",
+@@ -56,6 +58,16 @@
      "username": "Username",
      "video": "Video"
    },
@@ -27,7 +35,7 @@ index f3d568b..8b97e9f 100644
    "developer_mode": {
      "always_show_iphone_earpiece": "Show iPhone earpiece option on all platforms",
      "crypto_version": "Crypto version: {{version}}",
-@@ -116,7 +127,16 @@
+@@ -116,7 +128,16 @@
      "peer_connection_timeout_description": "Connection to the media server timed out. Try switching to a different network or disabling your VPN. If the problem persists, see our <0>troubleshooting guide</0> or contact your server administrator.",
      "room_creation_restricted": "Failed to create call",
      "room_creation_restricted_description": "Call creation might be restricted to authorized users only. Try again later, or contact your server admin if the problem persists.",
@@ -44,7 +52,37 @@ index f3d568b..8b97e9f 100644
      "sticky_events_required": "Homeserver does not support Matrix 2.0 calls",
      "sticky_events_required_description": "This deployment is configured to use Matrix 2.0 call mode, but the homeserver does not advertise support for sticky events (MSC4354). Ask your server admin to upgrade, or switch the deployment to a compatible mode.",
      "unexpected_ec_error": "An unexpected error occurred (<0>Error Code:</0> <1>{{ errorCode }}</1>). Please contact your server admin."
-@@ -191,6 +211,12 @@
+@@ -149,7 +170,9 @@
+   },
+   "layout_grid_label": "Grid",
+   "layout_spotlight_label": "Spotlight",
++  "layout_stage_label": "Stage",
+   "layout_switch_label": "Layout",
++  "layout_table_label": "Table",
+   "lobby": {
+     "ask_to_join": "Request to join call",
+     "join_as_guest": "Join as guest",
+@@ -166,8 +189,19 @@
+   "microphone_off": "Microphone off",
+   "microphone_on": "Microphone on",
+   "mute_microphone_button_label": "Mute microphone",
++  "participant_column_id": "Matrix ID",
++  "participant_column_level": "Level",
++  "participant_column_participant": "Participant",
++  "participant_column_status": "Status",
+   "participant_count_one": "{{count, number}}",
+   "participant_count_other": "{{count, number}}",
++  "participant_list_label": "Participants",
++  "participant_status_mic_on": "Mic on",
++  "participant_status_muted": "Muted",
++  "participant_status_ringing": "Ringing",
++  "participant_status_sharing": "Sharing screen",
++  "participant_status_speaking": "Speaking",
++  "participant_you": "(you)",
+   "qr_code": "QR Code",
+   "rageshake_button_error_caption": "Retry sending logs",
+   "rageshake_request_modal": {
+@@ -191,6 +225,12 @@
    "return_home_button": "Return to home screen",
    "room_auth_view_continue_button": "Continue",
    "room_auth_view_ssla_caption": "By clicking \"Join call now\", you agree to our <2>Software and Services License Agreement (SSLA)</2>",
@@ -57,7 +95,7 @@ index f3d568b..8b97e9f 100644
    "screenshare_button_label": "Share screen",
    "settings": {
      "advanced_camera_description": "Configure resolution, framerate, bitrate, and codec for camera video. Changes apply on next call join.",
-@@ -272,8 +298,13 @@
+@@ -272,8 +312,13 @@
      "expand": "Expand",
      "mute_for_me": "Mute for me",
      "muted_for_me": "Muted for me",
@@ -112,7 +150,7 @@ index b8d052d..b44c2b3 100644
        />
      </Tooltip>
 diff --git a/src/components/CallFooter.stories.tsx b/src/components/CallFooter.stories.tsx
-index 3c3f460..4983669 100644
+index 3c3f460..4d5ffa0 100644
 --- a/src/components/CallFooter.stories.tsx
 +++ b/src/components/CallFooter.stories.tsx
 @@ -7,6 +7,7 @@ Please see LICENSE in the repository root for full details.
@@ -139,7 +177,7 @@ index 3c3f460..4983669 100644
  });
  
  /**
-@@ -44,374 +45,660 @@ const mediaDevices = new MediaDevices(globalScope, {
+@@ -44,374 +45,664 @@ const mediaDevices = new MediaDevices(globalScope, {
   * @returns A component that renders the CallFooter based on primitive snapshot params (not a view model). Which is what we want for storybook.
   */
  function CallFooterStoryWrapper({
@@ -182,7 +220,11 @@ index 3c3f460..4983669 100644
 -  );
 +    const vm = useStaticViewModel({
 +        ...vmSnapshot,
-+        layoutSwitchVm: layout && { layout$: constant(layout), setLayout },
++        layoutSwitchVm: layout && {
++            layout$: constant(layout),
++            setLayout,
++            focusLayout$: constant("spotlight" as const),
++        },
 +    });
 +    return (
 +        <MediaDevicesContext value={mediaDevices}>
@@ -2439,7 +2481,7 @@ index 95d68c0..40fae20 100644
      track.setAudioContext(useContext ? audioContext : undefined);
      track.setWebAudioPlugins(
 diff --git a/src/room/InCallView.tsx b/src/room/InCallView.tsx
-index 5f706ca..d7ea2f8 100644
+index 5f706ca..645c9a5 100644
 --- a/src/room/InCallView.tsx
 +++ b/src/room/InCallView.tsx
 @@ -23,12 +23,15 @@ import classNames from "classnames";
@@ -2467,7 +2509,16 @@ index 5f706ca..d7ea2f8 100644
  import { useWakeLock } from "../useWakeLock";
  import { useMergedRefs } from "../useMergedRefs";
  import { type MuteStates } from "../state/MuteStates";
-@@ -78,6 +83,8 @@ import {
+@@ -48,6 +53,8 @@ import {
+ } from "../state/CallViewModel/CallViewModel.ts";
+ import { Grid, type TileProps } from "../grid/Grid";
+ import { SpotlightTile } from "../tile/SpotlightTile";
++import { TableLayout } from "../table/TableLayout";
++import { StageLayout } from "../stage/StageLayout";
+ import { type EncryptionSystem } from "../e2ee/sharedKeyManagement";
+ import { E2eeType } from "../e2ee/e2eeType";
+ import { makeGridLayout } from "../grid/GridLayout";
+@@ -78,6 +85,8 @@ import {
  } from "../AppBar.tsx";
  import { useBehavior } from "../useBehavior.ts";
  import { constant } from "../state/Behavior.ts";
@@ -2476,7 +2527,7 @@ index 5f706ca..d7ea2f8 100644
  import { Toast } from "../Toast.tsx";
  import overlayStyles from "../Overlay.module.css";
  import { useTrackProcessorObservable$ } from "../livekit/TrackProcessorContext.tsx";
-@@ -120,6 +127,7 @@ export const ActiveCall: FC<ActiveCallProps> = (props) => {
+@@ -120,6 +129,7 @@ export const ActiveCall: FC<ActiveCallProps> = (props) => {
  
    const urlParams = useUrlParams();
    const hostBridge = useHostBridge();
@@ -2484,7 +2535,7 @@ index 5f706ca..d7ea2f8 100644
    const mediaDevices = useMediaDevices();
    const trackProcessorState$ = useTrackProcessorObservable$();
    // The element we have to draw the call in: the page, or the container a host
-@@ -142,6 +150,7 @@ export const ActiveCall: FC<ActiveCallProps> = (props) => {
+@@ -142,6 +152,7 @@ export const ActiveCall: FC<ActiveCallProps> = (props) => {
          ...callViewModelOptionsFromParams(urlParams),
          encryptionSystem: props.e2eeSystem,
          hostBridge,
@@ -2492,7 +2543,7 @@ index 5f706ca..d7ea2f8 100644
          autoLeaveWhenOthersLeft,
          waitForCallPickup: waitForCallPickup && sendNotificationType === "ring",
          // We merely sample the current mode here, so the user would need to
-@@ -170,6 +179,7 @@ export const ActiveCall: FC<ActiveCallProps> = (props) => {
+@@ -170,6 +181,7 @@ export const ActiveCall: FC<ActiveCallProps> = (props) => {
      props.onLeft,
      urlParams,
      hostBridge,
@@ -2500,7 +2551,7 @@ index 5f706ca..d7ea2f8 100644
      mediaDevices,
      trackProcessorState$,
      props.client,
-@@ -235,6 +245,42 @@ export interface InCallViewProps {
+@@ -235,6 +247,42 @@ export interface InCallViewProps {
    onShareClick: (() => void) | null;
  }
  
@@ -2543,7 +2594,7 @@ index 5f706ca..d7ea2f8 100644
  export const InCallView: FC<InCallViewProps> = ({
    client,
    vm,
-@@ -301,6 +347,10 @@ export const InCallView: FC<InCallViewProps> = ({
+@@ -301,6 +349,10 @@ export const InCallView: FC<InCallViewProps> = ({
    const participantCount = useBehavior(vm.participantCount$);
    const reconnecting = useBehavior(vm.reconnecting$);
    const screenShareError = useBehavior(vm.screenShareError$);
@@ -2554,7 +2605,7 @@ index 5f706ca..d7ea2f8 100644
    const layout = useBehavior(vm.layout$);
    const edgeToEdge = useBehavior(vm.edgeToEdge$);
    const overflowing = useBehavior(vm.overflowing$);
-@@ -441,10 +491,39 @@ export const InCallView: FC<InCallViewProps> = ({
+@@ -441,10 +493,39 @@ export const InCallView: FC<InCallViewProps> = ({
        autoDismiss={5000}
        modal={false}
      >
@@ -2595,7 +2646,44 @@ index 5f706ca..d7ea2f8 100644
    // The reconnecting toast cannot be dismissed
    const onDismissReconnectingToast = useCallback(() => {}, []);
    // We need to use a non-modal toast to avoid trapping focus within the toast.
-@@ -684,6 +763,7 @@ export const InCallView: FC<InCallViewProps> = ({
+@@ -571,6 +652,36 @@ export const InCallView: FC<InCallViewProps> = ({
+       );
+     }
+ 
++    if (layout.type === "table" || layout.type === "stage") {
++      const renderSpotlight = (width: number, height: number): ReactNode =>
++        layout.spotlight && (
++          <SpotlightTile
++            className={styles.tile}
++            itemClassName={styles.spotlightItem}
++            data-maximised
++            vm={layout.spotlight}
++            expanded
++            onToggleExpanded={null}
++            targetWidth={width}
++            targetHeight={height}
++            showIndicators={false}
++            showNameTags={showNameTags}
++            showRingingStatus={vm.ringingStatusLocation === "tile"}
++            focusable={!contentObscured}
++            aria-hidden={contentObscured}
++          />
++        );
++      return layout.type === "table" ? (
++        <TableLayout layout={layout} renderSpotlight={renderSpotlight} />
++      ) : (
++        <StageLayout
++          layout={layout}
++          callDuration$={vm.callDuration$}
++          renderSpotlight={renderSpotlight}
++        />
++      );
++    }
++
+     const layers = layouts[layout.type] as CallLayoutOutputs<Layout>;
+     const fixedGrid = (
+       <Grid
+@@ -684,6 +795,7 @@ export const InCallView: FC<InCallViewProps> = ({
        <RingingAudioRenderer vm={ringingVm} muted={muteAllAudio} />
        {reconnectingToast}
        {screenShareToast}
@@ -2604,7 +2692,7 @@ index 5f706ca..d7ea2f8 100644
        <ReactionsOverlay vm={vm} />
        {footer}
 diff --git a/src/state/CallViewModel/CallViewModel.ts b/src/state/CallViewModel/CallViewModel.ts
-index 957a56f..1c2513b 100644
+index 957a56f..6974530 100644
 --- a/src/state/CallViewModel/CallViewModel.ts
 +++ b/src/state/CallViewModel/CallViewModel.ts
 @@ -7,66 +7,66 @@ Please see LICENSE in the repository root for full details.
@@ -2717,8 +2805,12 @@ index 957a56f..1c2513b 100644
  } from "../../config/ConfigOptions";
  import { isFirefox, platform } from "../../Platform";
  import { setPipEnabled$ } from "../../controls";
-@@ -78,9 +78,9 @@ import { oneOnOneMobileLayout } from "../OneOnOneMobileLayout";
+@@ -76,11 +76,13 @@ import { spotlightExpandedLayout } from "../SpotlightExpandedLayout";
+ import { oneOnOneDesktopLayout } from "../OneOnOneDesktopLayout";
+ import { oneOnOneMobileLayout } from "../OneOnOneMobileLayout";
  import { pipLayout } from "../PipLayout";
++import { listLayout } from "../ListLayout";
++import { createCallDuration$ } from "../callDuration";
  import { type EncryptionSystem } from "../../e2ee/sharedKeyManagement";
  import {
 -  type RaisedHandInfo,
@@ -2730,7 +2822,7 @@ index 957a56f..1c2513b 100644
  } from "../../reactions";
  import { shallowEquals as shallowArrayEquals } from "../../utils/array";
  import { type MediaDevices } from "../MediaDevices";
-@@ -92,66 +92,72 @@ import { HeaderStyle, type UrlParams } from "../../UrlParams";
+@@ -92,66 +94,73 @@ import { HeaderStyle, type UrlParams } from "../../UrlParams";
  import { type ProcessorState } from "../../livekit/TrackProcessorContext";
  import { type HostBridge, nullHostBridge } from "../../HostBridge";
  import {
@@ -2749,6 +2841,7 @@ index 957a56f..1c2513b 100644
 +    type GridLayoutMedia,
 +    type Layout,
 +    type LayoutMedia,
++    type ListLayoutMedia,
 +    type OneOnOneDesktopLayoutMedia,
 +    type OneOnOneMobileLayoutMedia,
 +    type SpotlightExpandedLayoutMedia,
@@ -2838,7 +2931,7 @@ index 957a56f..1c2513b 100644
  } from "../media/WrappedUserMediaViewModel.ts";
  import { type ScreenShareViewModel } from "../media/ScreenShareViewModel.ts";
  import { type UserMediaViewModel } from "../media/UserMediaViewModel.ts";
-@@ -159,8 +165,8 @@ import { type MediaViewModel } from "../media/MediaViewModel.ts";
+@@ -159,8 +168,8 @@ import { type MediaViewModel } from "../media/MediaViewModel.ts";
  import { type LocalUserMediaViewModel } from "../media/LocalUserMediaViewModel.ts";
  import { type RemoteUserMediaViewModel } from "../media/RemoteUserMediaViewModel.ts";
  import {
@@ -2849,7 +2942,7 @@ index 957a56f..1c2513b 100644
  } from "../media/RingingMediaViewModel.ts";
  import { type GridTileViewModel } from "../TileViewModel.ts";
  
-@@ -172,56 +178,61 @@ import { type GridTileViewModel } from "../TileViewModel.ts";
+@@ -172,56 +181,61 @@ import { type GridTileViewModel } from "../TileViewModel.ts";
  // js-sdk
  // callMembership -> rtcMembership
  export interface CallViewModelOptions {
@@ -2961,7 +3054,7 @@ index 957a56f..1c2513b 100644
  }
  
  /**
-@@ -238,24 +249,24 @@ export interface CallViewModelOptions {
+@@ -238,24 +252,24 @@ export interface CallViewModelOptions {
   * itself, so they remain the caller's decision.
   */
  export function callViewModelOptionsFromParams(
@@ -3002,7 +3095,7 @@ index 957a56f..1c2513b 100644
  }
  
  // Do not play any sounds if the participant count has exceeded this
-@@ -279,15 +290,15 @@ const showFooterMs = 4000;
+@@ -279,15 +293,15 @@ const showFooterMs = 4000;
  export type WindowMode = "normal" | "narrow" | "flat" | "pip";
  
  interface LayoutScanState {
@@ -3024,7 +3117,7 @@ index 957a56f..1c2513b 100644
  };
  
  /**
-@@ -300,187 +311,200 @@ export type LivekitRoomItem = {
+@@ -300,187 +314,204 @@ export type LivekitRoomItem = {
   * (Mocking this interface should allow building a full view in all states.)
   */
  export interface CallViewModel {
@@ -3355,6 +3448,10 @@ index 957a56f..1c2513b 100644
 +    spotlightExpanded$: Behavior<boolean>;
 +    toggleSpotlightExpanded$: Behavior<(() => void) | null>;
 +    layoutSwitchVm$: Behavior<LayoutSwitchViewModel | null>;
++    /**
++     * How many whole seconds the user has been in the call.
++     */
++    callDuration$: Behavior<number>;
 +
 +    // header/footer visibility
 +    showHeader$: Behavior<boolean>;
@@ -3406,7 +3503,7 @@ index 957a56f..1c2513b 100644
  }
  
  /**
-@@ -492,1453 +516,1599 @@ export interface CallViewModel {
+@@ -492,1453 +523,1624 @@ export interface CallViewModel {
  // state and LiveKit state. We use the common terminology of room "members", RTC
  // "memberships", and LiveKit "participants".
  export function createCallViewModel$(
@@ -4178,10 +4275,7 @@ index 957a56f..1c2513b 100644
 +                            ),
 +                        ),
 +                    }),
-             ),
--            mxcAvatarUrl$: matrixMemberMetadataStore.createAvatarUrlBehavior$(
--              scope,
--              userId,
++            ),
 +        ),
 +    );
 +
@@ -4224,8 +4318,9 @@ index 957a56f..1c2513b 100644
 +                    map(([media]) => media ?? null),
 +                ),
              ),
--            handRaised$: scope.behavior(
--              handsRaised$.pipe(map((v) => v[mediaId]?.time ?? null)),
+-            mxcAvatarUrl$: matrixMemberMetadataStore.createAvatarUrlBehavior$(
+-              scope,
+-              userId,
 +            startWith(null),
 +        ),
 +    );
@@ -4243,8 +4338,8 @@ index 957a56f..1c2513b 100644
 +                          (...screenShares) => screenShares.flat(1),
 +                      ),
              ),
--            reaction$: scope.behavior(
--              reactions$.pipe(map((v) => v[mediaId] ?? undefined)),
+-            handRaised$: scope.behavior(
+-              handsRaised$.pipe(map((v) => v[mediaId]?.time ?? null)),
 +        ),
 +    );
 +
@@ -4323,44 +4418,8 @@ index 957a56f..1c2513b 100644
 +                          ),
 +                      ),
              ),
--          }),
--      ),
--    ),
--  );
--
--  const ringingMedia$ = scope.behavior<RingingMediaViewModel | null>(
--    ringAttempts$.pipe(
--      switchMap(({ intent, recipient, outcome$ }) =>
--        outcome$.pipe(
--          startWith("ringing" as const),
--          generateItems(
--            "CallViewModel ringingMedia$",
--            function* (pickupState) {
--              if (pickupState !== "accept")
--                yield { keys: [intent, recipient], data: pickupState };
--            },
--            (scope, pickupState$, intent, userId) =>
--              createRingingMedia({
--                id: `ringing:${userId}`,
--                userId,
--                displayName$: scope.behavior(
--                  matrixRoomMembers$.pipe(
--                    map(
--                      (members) =>
--                        members.get(userId)?.rawDisplayName || userId,
--                    ),
--                  ),
--                ),
--                mxcAvatarUrl$:
--                  matrixMemberMetadataStore.createAvatarUrlBehavior$(
--                    scope,
--                    userId,
--                  ),
--                pickupState$,
--                intent,
--              }),
--          ),
--          map(([media]) => media ?? null),
+-            reaction$: scope.behavior(
+-              reactions$.pipe(map((v) => v[mediaId] ?? undefined)),
 +            scan<
 +                (readonly [UserMediaViewModel, boolean])[],
 +                UserMediaViewModel | undefined,
@@ -4403,23 +4462,7 @@ index 957a56f..1c2513b 100644
 +                      );
 +            }),
 +            distinctUntilChanged(shallowArrayEquals),
-         ),
--      ),
--      startWith(null),
--    ),
--  );
--
--  /**
--   * All screen share media that we want to display.
--   */
--  const screenShares$ = scope.behavior<ScreenShareViewModel[]>(
--    userMedia$.pipe(
--      switchMap((userMedia) =>
--        userMedia.length === 0
--          ? of([])
--          : combineLatest(
--              userMedia.map((m) => m.screenShares$),
--              (...screenShares) => screenShares.flat(1),
++        ),
 +    );
 +
 +    /**
@@ -4494,6 +4537,89 @@ index 957a56f..1c2513b 100644
 +            map((spotlight) =>
 +                spotlight.some((vm) => vm.type === "screen share" && !vm.local),
              ),
+-          }),
+-      ),
+-    ),
+-  );
+-
+-  const ringingMedia$ = scope.behavior<RingingMediaViewModel | null>(
+-    ringAttempts$.pipe(
+-      switchMap(({ intent, recipient, outcome$ }) =>
+-        outcome$.pipe(
+-          startWith("ringing" as const),
+-          generateItems(
+-            "CallViewModel ringingMedia$",
+-            function* (pickupState) {
+-              if (pickupState !== "accept")
+-                yield { keys: [intent, recipient], data: pickupState };
+-            },
+-            (scope, pickupState$, intent, userId) =>
+-              createRingingMedia({
+-                id: `ringing:${userId}`,
+-                userId,
+-                displayName$: scope.behavior(
+-                  matrixRoomMembers$.pipe(
+-                    map(
+-                      (members) =>
+-                        members.get(userId)?.rawDisplayName || userId,
+-                    ),
+-                  ),
+-                ),
+-                mxcAvatarUrl$:
+-                  matrixMemberMetadataStore.createAvatarUrlBehavior$(
+-                    scope,
+-                    userId,
+-                  ),
+-                pickupState$,
+-                intent,
+-              }),
+-          ),
+-          map(([media]) => media ?? null),
+         ),
+-      ),
+-      startWith(null),
+-    ),
+-  );
+-
+-  /**
+-   * All screen share media that we want to display.
+-   */
+-  const screenShares$ = scope.behavior<ScreenShareViewModel[]>(
+-    userMedia$.pipe(
+-      switchMap((userMedia) =>
+-        userMedia.length === 0
+-          ? of([])
+-          : combineLatest(
+-              userMedia.map((m) => m.screenShares$),
+-              (...screenShares) => screenShares.flat(1),
++    );
++
++    const pipEnabled$ = scope.behavior(setPipEnabled$, false);
++
++    // A guess at what the window's mode should be based on the size and shape of
++    // the space we have to draw in.
++    const naturalWindowMode$ = scope.behavior<WindowMode>(
++        options.windowSize$.pipe(
++            map(({ width, height }) => {
++                if (height <= 400 && width <= 340) return "pip";
++                // Our layouts for flat windows are better at adapting to a small width
++                // than our layouts for narrow windows are at adapting to a small height,
++                // so we give "flat" precedence here
++                if (height <= 600) return "flat";
++                if (width <= 600) return "narrow";
++                return "normal";
++            }),
++        ),
++    );
++
++    /**
++     * The general shape of the window.
++     */
++    const windowMode$ = scope.behavior<WindowMode>(
++        pipEnabled$.pipe(
++            switchMap((pip) =>
++                pip ? of<WindowMode>("pip") : naturalWindowMode$,
+             ),
 -      ),
 -    ),
 -  );
@@ -4562,35 +4688,6 @@ index 957a56f..1c2513b 100644
 -              mediaItems.map((m) =>
 -                m.speaking$.pipe(map((s) => [m, s] as const)),
 -              ),
-+        ),
-+    );
-+
-+    const pipEnabled$ = scope.behavior(setPipEnabled$, false);
-+
-+    // A guess at what the window's mode should be based on the size and shape of
-+    // the space we have to draw in.
-+    const naturalWindowMode$ = scope.behavior<WindowMode>(
-+        options.windowSize$.pipe(
-+            map(({ width, height }) => {
-+                if (height <= 400 && width <= 340) return "pip";
-+                // Our layouts for flat windows are better at adapting to a small width
-+                // than our layouts for narrow windows are at adapting to a small height,
-+                // so we give "flat" precedence here
-+                if (height <= 600) return "flat";
-+                if (width <= 600) return "narrow";
-+                return "normal";
-+            }),
-+        ),
-+    );
-+
-+    /**
-+     * The general shape of the window.
-+     */
-+    const windowMode$ = scope.behavior<WindowMode>(
-+        pipEnabled$.pipe(
-+            switchMap((pip) =>
-+                pip ? of<WindowMode>("pip") : naturalWindowMode$,
-+            ),
 +        ),
 +    );
 +
@@ -4683,7 +4780,7 @@ index 957a56f..1c2513b 100644
 -      switchMap((mediaItems) => {
 -        const bins = mediaItems.map((m) =>
 -          m.bin$.pipe(map((bin) => [m, bin] as const)),
--        );
+         );
 -        // Sort the media by bin order and generate a tile for each one
 -        return bins.length === 0
 -          ? of([])
@@ -4707,6 +4804,18 @@ index 957a56f..1c2513b 100644
 -        const localUserMedia = userMedia.find(
 -          (m): m is WrappedUserMediaViewModel & LocalUserMediaViewModel =>
 -            m.type === "user" && m.local,
++
++    const listLayoutMedia$ = (
++        type: ListLayoutMedia["type"],
++    ): Observable<ListLayoutMedia> =>
++        combineLatest(
++            [grid$, screenShares$, ringingMedia$],
++            (grid, screenShares, ringing) => ({
++                type,
++                edgeToEdge: false,
++                spotlight: screenShares,
++                participants: ringing ? [...grid, ringing] : grid,
++            }),
          );
 -        if (!localUserMedia) return of(undefined);
 -        return combineLatest(
@@ -4992,6 +5101,9 @@ index 957a56f..1c2513b 100644
 +                                                      ),
 +                                            ),
 +                                        );
++                                    case "table":
++                                    case "stage":
++                                        return listLayoutMedia$(layout);
 +                                }
 +                            }),
 +                        );
@@ -5028,7 +5140,11 @@ index 957a56f..1c2513b 100644
 +                                                      return spotlightLandscapeLayoutMedia$(
 +                                                          true,
 +                                                      );
++                                                  // The table and stage need room, so a flat window
++                                                  // treats them like spotlight
 +                                                  case "spotlight":
++                                                  case "table":
++                                                  case "stage":
 +                                                      return spotlightExpandedLayoutMedia$(
 +                                                          true,
 +                                                      );
@@ -5606,6 +5722,10 @@ index 957a56f..1c2513b 100644
 +                    let pip: GridTileViewModel | undefined;
 +                    let overflowing = false;
 +                    switch (media.type) {
++                        case "table":
++                        case "stage":
++                            [layout, newTiles] = listLayout(media, prevTiles);
++                            break;
 +                        case "grid":
 +                        case "spotlight-landscape":
 +                        case "spotlight-portrait":
@@ -6323,6 +6443,7 @@ index 957a56f..1c2513b 100644
 +
 +        spotlightExpanded$: spotlightExpanded$,
 +        toggleSpotlightExpanded$: toggleSpotlightExpanded$,
++        callDuration$: createCallDuration$(scope),
 +        layoutSwitchVm$: scope.behavior(
 +            showLayoutSwitch$.pipe(
 +                map((show) => (show ? layoutSwitchVm : null)),
@@ -12331,7 +12452,7 @@ index f226b77..9f0e535 100644
  //
  // NOT USED ANYMORE ?
 diff --git a/src/state/CallViewModel/CallViewModel.test.ts b/src/state/CallViewModel/CallViewModel.test.ts
-index c7783d1..9994ce8 100644
+index c7783d1..a632acc 100644
 --- a/src/state/CallViewModel/CallViewModel.test.ts
 +++ b/src/state/CallViewModel/CallViewModel.test.ts
 @@ -8,76 +8,85 @@ Please see LICENSE in the repository root for full details.
@@ -12499,7 +12620,7 @@ index c7783d1..9994ce8 100644
  };
  
  const daveRtcMember = mockRtcMembership("@dave:example.org", "DDDD");
-@@ -119,1623 +128,1921 @@ const bobParticipant = mockRemoteParticipant({ identity: bobId });
+@@ -119,1623 +128,2043 @@ const bobParticipant = mockRemoteParticipant({ identity: bobId });
  const daveParticipant = mockRemoteParticipant({ identity: daveId });
  
  export interface GridLayoutSummary {
@@ -12563,6 +12684,12 @@ index c7783d1..9994ce8 100644
 -  spotlight: string[];
 +    type: "pip";
 +    spotlight: string[];
++}
++
++export interface ListLayoutSummary {
++    type: "table" | "stage";
++    spotlight?: string[];
++    participants: string[];
  }
  
  export type LayoutSummary =
@@ -12573,6 +12700,7 @@ index c7783d1..9994ce8 100644
 -  | OneOnOneLandscapeLayoutSummary
 -  | OneOnOnePortraitLayoutSummary
 -  | PipLayoutSummary;
++    | ListLayoutSummary
 +    | GridLayoutSummary
 +    | SpotlightLandscapeLayoutSummary
 +    | SpotlightPortraitLayoutSummary
@@ -12657,6 +12785,19 @@ index c7783d1..9994ce8 100644
 +    return l$.pipe(
 +        switchMap((l) => {
 +            switch (l.type) {
++                case "table":
++                case "stage":
++                    return combineLatest(
++                        [
++                            l.spotlight?.media$ ?? constant(undefined),
++                            ...l.participants.map((vm) => vm.media$),
++                        ],
++                        (spotlight, ...participants) => ({
++                            type: l.type,
++                            spotlight: spotlight?.map((vm) => vm.id),
++                            participants: participants.map((vm) => vm.id),
++                        }),
++                    );
 +                case "grid":
 +                    return combineLatest(
 +                        [
@@ -12943,7 +13084,16 @@ index c7783d1..9994ce8 100644
 -          );
 -        },
 -      );
--    });
++describe.each(modes)("local connection status (%s mode)", (mode) => {
++    test("exposes unknown status before the local connection is ready", () => {
++        withCallViewModelInMode(mode)({}, (vm) => {
++            expect("connectionStatus$" in vm).toBe(true);
++            expect(vm.connectionStatus$.value).toEqual({
++                quality: ConnectionQuality.Unknown,
++                region: null,
++            });
++        });
+     });
 -  });
 -
 -  test("one-on-one mobile layout shows local tile when video is enabled", () => {
@@ -12994,43 +13144,7 @@ index c7783d1..9994ce8 100644
 -          );
 -        },
 -      );
-+describe.each(modes)("local connection status (%s mode)", (mode) => {
-+    test("exposes unknown status before the local connection is ready", () => {
-+        withCallViewModelInMode(mode)({}, (vm) => {
-+            expect("connectionStatus$" in vm).toBe(true);
-+            expect(vm.connectionStatus$.value).toEqual({
-+                quality: ConnectionQuality.Unknown,
-+                region: null,
-+            });
-+        });
-     });
--  });
- 
--  test("one-on-one mobile layout shows name tags in room with 3 members", () => {
--    withTestScheduler(({ expectObservable }) => {
--      withCallViewModel(
--        {
--          remoteParticipants$: constant([aliceParticipant]),
--          // Both Alice and Bob are with us in the room
--          roomMembers: [local, alice, bob],
--          rtcMembers$: constant([localRtcMember, aliceRtcMember]),
--          windowSize$: constant({ width: 380, height: 700 }), // Mobile phone
--        },
--        (vm) => {
--          // Uses one-on-one mobile layout
--          expectObservable(summarizeLayout$(vm.layout$)).toBe("a", {
--            a: {
--              type: "one-on-one-mobile",
--              spotlight: [`${aliceId}:0`],
--              pip: undefined,
--              pipSize: "lg",
--            },
--          });
--          // It wouldn't be clear whether Alice or Bob is the remote video tile,
--          // so the interface must put a name tag on it
--          expectObservable(vm.showNameTags$).toBe("y", yesNo);
--        },
--      );
++
 +    test("updates connection status from the local membership connection boundary", () => {
 +        const selected$ = new BehaviorSubject<Connection | null>(null);
 +        const createLocalMembership$ = LocalMember.createLocalMembership$;
@@ -13107,6 +13221,81 @@ index c7783d1..9994ce8 100644
 +        });
      });
 -  });
++});
+ 
+-  test("one-on-one mobile layout shows name tags in room with 3 members", () => {
+-    withTestScheduler(({ expectObservable }) => {
+-      withCallViewModel(
+-        {
+-          remoteParticipants$: constant([aliceParticipant]),
+-          // Both Alice and Bob are with us in the room
+-          roomMembers: [local, alice, bob],
+-          rtcMembers$: constant([localRtcMember, aliceRtcMember]),
+-          windowSize$: constant({ width: 380, height: 700 }), // Mobile phone
+-        },
+-        (vm) => {
+-          // Uses one-on-one mobile layout
+-          expectObservable(summarizeLayout$(vm.layout$)).toBe("a", {
+-            a: {
+-              type: "one-on-one-mobile",
+-              spotlight: [`${aliceId}:0`],
+-              pip: undefined,
+-              pipSize: "lg",
+-            },
+-          });
+-          // It wouldn't be clear whether Alice or Bob is the remote video tile,
+-          // so the interface must put a name tag on it
+-          expectObservable(vm.showNameTags$).toBe("y", yesNo);
+-        },
+-      );
++describe.each(modes)("CallViewModel (%s mode)", (mode) => {
++    const withCallViewModel = withCallViewModelInMode(mode);
++
++    test("participants are retained during a focus switch", () => {
++        withTestScheduler(({ behavior, expectObservable }) => {
++            // Participants disappear on frame 2 and come back on frame 3
++            const participantInputMarbles = "a-ba";
++            // Start switching focus on frame 1 and reconnect on frame 3
++            const connectionInputMarbles = " cs-c";
++            // The visible participants should remain the same throughout the switch
++            const expectedLayoutMarbles = "  a";
++
++            withCallViewModel(
++                {
++                    remoteParticipants$: behavior(participantInputMarbles, {
++                        a: [aliceParticipant, bobParticipant],
++                        b: [],
++                    }),
++                    rtcMembers$: constant([
++                        localRtcMember,
++                        aliceRtcMember,
++                        bobRtcMember,
++                    ]),
++                    livekitConnectionState$: behavior(connectionInputMarbles, {
++                        c: ConnectionState.Connected,
++                        s: ConnectionState.Connecting,
++                    }),
++                },
++                (vm) => {
++                    expectObservable(summarizeLayout$(vm.layout$)).toBe(
++                        expectedLayoutMarbles,
++                        {
++                            a: {
++                                type: "grid",
++                                spotlight: undefined,
++                                grid: [
++                                    `${localId}:0`,
++                                    `${aliceId}:0`,
++                                    `${bobId}:0`,
++                                ],
++                            },
++                        },
++                    );
++                },
++            );
++        });
+     });
+-  });
 -
 -  test("landscape mobile layouts show screen shares and group call participants", () => {
 -    withTestScheduler(({ behavior, expectObservable }) => {
@@ -13162,55 +13351,107 @@ index c7783d1..9994ce8 100644
 -          expectObservable(
 -            vm.layoutSwitchVm$.pipe(map((vm) => vm !== null)),
 -          ).toBe(expectedLayoutSwitchMarbles, yesNo);
--        },
--      );
-+});
 +
-+describe.each(modes)("CallViewModel (%s mode)", (mode) => {
-+    const withCallViewModel = withCallViewModelInMode(mode);
++    describe.each(["table", "stage"] as const)(
++        "the %s layout the host asks for",
++        (layout) => {
++            const everyone = [`${localId}:0`, `${aliceId}:0`, `${bobId}:0`];
++            const inputs = {
++                remoteParticipants$: constant([
++                    aliceParticipant,
++                    bobParticipant,
++                ]),
++                rtcMembers$: constant([
++                    localRtcMember,
++                    aliceRtcMember,
++                    bobRtcMember,
++                ]),
++            };
++            const options = { defaultLayout$: constant(layout) };
 +
-+    test("participants are retained during a focus switch", () => {
-+        withTestScheduler(({ behavior, expectObservable }) => {
-+            // Participants disappear on frame 2 and come back on frame 3
-+            const participantInputMarbles = "a-ba";
-+            // Start switching focus on frame 1 and reconnect on frame 3
-+            const connectionInputMarbles = " cs-c";
-+            // The visible participants should remain the same throughout the switch
-+            const expectedLayoutMarbles = "  a";
-+
-+            withCallViewModel(
-+                {
-+                    remoteParticipants$: behavior(participantInputMarbles, {
-+                        a: [aliceParticipant, bobParticipant],
-+                        b: [],
-+                    }),
-+                    rtcMembers$: constant([
-+                        localRtcMember,
-+                        aliceRtcMember,
-+                        bobRtcMember,
-+                    ]),
-+                    livekitConnectionState$: behavior(connectionInputMarbles, {
-+                        c: ConnectionState.Connected,
-+                        s: ConnectionState.Connecting,
-+                    }),
-+                },
-+                (vm) => {
-+                    expectObservable(summarizeLayout$(vm.layout$)).toBe(
-+                        expectedLayoutMarbles,
++            test("lists everyone, and keeps a screen share above the list", () => {
++                withTestScheduler(({ behavior, expectObservable }) => {
++                    withCallViewModel(
 +                        {
-+                            a: {
-+                                type: "grid",
-+                                spotlight: undefined,
-+                                grid: [
-+                                    `${localId}:0`,
-+                                    `${aliceId}:0`,
-+                                    `${bobId}:0`,
-+                                ],
-+                            },
++                            ...inputs,
++                            sharingScreen: new Map([
++                                [aliceParticipant, behavior("ny", yesNo)],
++                            ]),
 +                        },
++                        (vm) => {
++                            expectObservable(summarizeLayout$(vm.layout$)).toBe(
++                                "ab",
++                                {
++                                    a: {
++                                        type: layout,
++                                        spotlight: undefined,
++                                        participants: everyone,
++                                    },
++                                    b: {
++                                        type: layout,
++                                        spotlight: [
++                                            `${aliceId}:0:screen-share`,
++                                        ],
++                                        participants: everyone,
++                                    },
++                                },
++                            );
++                        },
++                        options,
 +                    );
-+                },
-+            );
++                });
++            });
++
++            test("lets the user switch to grid and back", () => {
++                withTestScheduler(({ schedule, expectObservable }) => {
++                    withCallViewModel(
++                        inputs,
++                        (vm) => {
++                            schedule("-g-t", {
++                                g: () =>
++                                    vm.layoutSwitchVm$.value!.setLayout("grid"),
++                                t: () =>
++                                    vm.layoutSwitchVm$.value!.setLayout(layout),
++                            });
++                            expectObservable(
++                                summarizeLayout$(vm.layout$).pipe(
++                                    map((l) => l.type),
++                                ),
++                            ).toBe("ab-a", {
++                                a: layout,
++                                b: "grid",
++                            });
++                        },
++                        options,
++                    );
++                });
++            });
++
++            test("gives way to the usual layouts in a narrow window", () => {
++                withTestScheduler(({ expectObservable }) => {
++                    withCallViewModel(
++                        {
++                            ...inputs,
++                            windowSize$: constant({ width: 380, height: 700 }),
++                        },
++                        (vm) => {
++                            expectObservable(
++                                summarizeLayout$(vm.layout$).pipe(
++                                    map((l) => l.type),
++                                ),
++                            ).toBe("a", { a: "grid" });
++                        },
++                        options,
++                    );
++                });
++            });
+         },
+-      );
++    );
++
++    test("exposes how long the user has been in the call", () => {
++        withCallViewModel({}, (vm) => {
++            expect(vm.callDuration$.value).toBe(0);
 +        });
      });
 -  });
@@ -14476,10 +14717,7 @@ index c7783d1..9994ce8 100644
 -            [localParticipant, constant(false)],
 -            [aliceParticipant, constant(false)],
 -          ]),
-+            platform: "ios",
-+            expectedMarbles: "tf",
-+            description: "hidden on iOS",
-         },
+-        },
 -        (vm) => {
 -          schedule("s", {
 -            s: () => vm.layoutSwitchVm$.value!.setLayout("spotlight"),
@@ -14496,7 +14734,10 @@ index c7783d1..9994ce8 100644
 -              pip: undefined,
 -            },
 -          });
--        },
++            platform: "ios",
++            expectedMarbles: "tf",
++            description: "hidden on iOS",
+         },
 -      );
 -    });
 -  });
@@ -14516,10 +14757,7 @@ index c7783d1..9994ce8 100644
          {
 -          remoteParticipants$: constant([aliceParticipant, bobParticipant]),
 -          rtcMembers$: constant([localRtcMember, aliceRtcMember, bobRtcMember]),
-+            platform: "android",
-+            expectedMarbles: "tf",
-+            description: "hidden on Android",
-         },
+-        },
 -        (vm) => {
 -          schedule(modeInputMarbles, {
 -            s: () => vm.layoutSwitchVm$.value!.setLayout("spotlight"),
@@ -14554,7 +14792,10 @@ index c7783d1..9994ce8 100644
 -              },
 -            },
 -          );
--        },
++            platform: "android",
++            expectedMarbles: "tf",
++            description: "hidden on Android",
+         },
 -      );
 -    });
 -  });
@@ -17641,7 +17882,7 @@ index 5ebd2ce..89ade19 100644
 +    }, [] as T[]);
  }
 diff --git a/locales/zh-Hans/app.json b/locales/zh-Hans/app.json
-index 55684bc..9d3a22b 100644
+index 55684bc..669b997 100644
 --- a/locales/zh-Hans/app.json
 +++ b/locales/zh-Hans/app.json
 @@ -3,6 +3,7 @@
@@ -17652,7 +17893,15 @@ index 55684bc..9d3a22b 100644
      "close": "关闭",
      "copy_link": "复制链接",
      "edit": "编辑",
-@@ -55,6 +56,16 @@
+@@ -33,6 +34,7 @@
+     "survey_prompt": "进展如何？"
+   },
+   "call_name": "通话名称",
++  "call_timer_label": "通话时长",
+   "common": {
+     "analytics": "分析",
+     "audio": "音频",
+@@ -55,6 +57,16 @@
      "username": "用户名",
      "video": "视频"
    },
@@ -17669,7 +17918,7 @@ index 55684bc..9d3a22b 100644
    "developer_mode": {
      "always_show_iphone_earpiece": "在所有平台上显示 iPhone 听筒选项",
      "crypto_version": "加密组件版本：{{version}}",
-@@ -115,6 +126,14 @@
+@@ -115,6 +127,14 @@
      "open_elsewhere_description": "{{brand}} 已在另一标签页中打开。如果这并非预期，请重载页面。",
      "room_creation_restricted": "通话创建失败",
      "room_creation_restricted_description": "可能仅限被授权的用户创建通话。请于稍候重试，或问题仍然存在的情况下联系服务器管理员。",
@@ -17684,7 +17933,35 @@ index 55684bc..9d3a22b 100644
      "unexpected_ec_error": "出现未知错误（<0>错误代码：</0><1>{{ errorCode }}</1>）。请联系服务器管理员。"
    },
    "group_call_loader": {
-@@ -185,6 +204,12 @@
+@@ -145,6 +165,8 @@
+   },
+   "layout_grid_label": "网格",
+   "layout_spotlight_label": "聚焦模式",
++  "layout_stage_label": "舞台",
++  "layout_table_label": "表格",
+   "lobby": {
+     "ask_to_join": "请求加入通话",
+     "join_as_guest": "以访客身份加入",
+@@ -161,7 +183,18 @@
+   "microphone_off": "麦克风关闭",
+   "microphone_on": "麦克风开启",
+   "mute_microphone_button_label": "静音麦克风",
++  "participant_column_id": "Matrix ID",
++  "participant_column_level": "电平",
++  "participant_column_participant": "参与者",
++  "participant_column_status": "状态",
+   "participant_count_other": "{{count, number}}",
++  "participant_list_label": "参与者",
++  "participant_status_mic_on": "麦克风开启",
++  "participant_status_muted": "已静音",
++  "participant_status_ringing": "正在呼叫",
++  "participant_status_sharing": "正在共享屏幕",
++  "participant_status_speaking": "正在说话",
++  "participant_you": "（你）",
+   "qr_code": "二维码",
+   "rageshake_button_error_caption": "重传日志",
+   "rageshake_request_modal": {
+@@ -185,6 +218,12 @@
    "return_home_button": "返回主页",
    "room_auth_view_continue_button": "继续",
    "room_auth_view_ssla_caption": "点击“立即加入通话”即表示你同意我们的<2>软件与服务许可条款（SSLA）</2>",
@@ -17697,7 +17974,7 @@ index 55684bc..9d3a22b 100644
    "screenshare_button_label": "屏幕共享",
    "settings": {
      "audio_tab": {
-@@ -248,8 +273,13 @@
+@@ -248,8 +287,13 @@
      "expand": "展开",
      "mute_for_me": "为我静音",
      "muted_for_me": "为我静音",
@@ -19302,7 +19579,7 @@ index 2ba5025..3f65fe5 100644
    join$: Observable<HostRequest<JoinCallData>>;
    /** The host wants Element Call to leave the call. */
 diff --git a/src/state/LayoutSwitchViewModel.test.ts b/src/state/LayoutSwitchViewModel.test.ts
-index d230408..5c340d3 100644
+index d230408..bd4af74 100644
 --- a/src/state/LayoutSwitchViewModel.test.ts
 +++ b/src/state/LayoutSwitchViewModel.test.ts
 @@ -14,11 +14,13 @@ function testLayoutSwitch({
@@ -19319,15 +19596,33 @@ index d230408..5c340d3 100644
    expectedLayout: string;
  }): void {
    withTestScheduler(({ behavior, schedule, expectObservable }) => {
-@@ -26,6 +28,7 @@ function testLayoutSwitch({
+@@ -26,14 +28,25 @@ function testLayoutSwitch({
        testScope(),
        behavior(windowMode, { n: "normal", N: "narrow", f: "flat" }),
        behavior(hasScreenShares, { y: true, n: false }),
-+      behavior(defaultLayout || "u", { u: null, g: "grid", s: "spotlight" }),
++      behavior(defaultLayout || "u", {
++        u: null,
++        g: "grid",
++        s: "spotlight",
++        t: "table",
++        a: "stage",
++      }),
      );
      schedule(userSelection, {
        g: () => setLayout("grid"),
-@@ -124,3 +127,38 @@ test("ignores screen share until window mode returns to normal", () =>
+       s: () => setLayout("spotlight"),
++      t: () => setLayout("table"),
++      a: () => setLayout("stage"),
+     });
+     expectObservable(layout$).toBe(expectedLayout, {
+       g: "grid",
+       s: "spotlight",
++      t: "table",
++      a: "stage",
+     });
+   });
+ }
+@@ -124,3 +137,106 @@ test("ignores screen share until window mode returns to normal", () =>
      hasScreenShares: "ny-n",
      expectedLayout: " g-sg",
    }));
@@ -19366,11 +19661,115 @@ index d230408..5c340d3 100644
 +      expectedLayout: "s-g",
 +    }));
 +});
++
++describe("the table and stage layouts", () => {
++  test("open in a table or a stage when the host asks for them", () => {
++    testLayoutSwitch({ defaultLayout: "t", expectedLayout: "t" });
++    testLayoutSwitch({ defaultLayout: "a", expectedLayout: "a" });
++  });
++
++  test("keep the screen share in view instead of giving way to spotlight", () => {
++    testLayoutSwitch({
++      defaultLayout: "t--",
++      hasScreenShares: "nyn",
++      expectedLayout: " t",
++    });
++    testLayoutSwitch({
++      defaultLayout: "a--",
++      hasScreenShares: "nyn",
++      expectedLayout: " a",
++    });
++  });
++
++  test("still use grid in a flat window", () =>
++    testLayoutSwitch({
++      windowMode: "n-f",
++      defaultLayout: "t",
++      expectedLayout: "t-g",
++    }));
++
++  test("let the user switch to grid and back", () =>
++    testLayoutSwitch({
++      defaultLayout: "t---",
++      userSelection: "--g-t",
++      expectedLayout: "t-g-t",
++    }));
++
++  test("keep the user's grid when a screen share starts", () =>
++    testLayoutSwitch({
++      defaultLayout: "t--",
++      hasScreenShares: "nny",
++      userSelection: "-g",
++      expectedLayout: "tg",
++    }));
++});
++
++describe("the layout that stands in for spotlight", () => {
++  test.each([
++    ["u", "spotlight"],
++    ["g", "spotlight"],
++    ["s", "spotlight"],
++    ["t", "table"],
++    ["a", "stage"],
++  ])("with default %s is %s", (defaultLayout, expected) =>
++    withTestScheduler(({ behavior, expectObservable }) => {
++      const { focusLayout$ } = createLayoutSwitchViewModel(
++        testScope(),
++        behavior("n", { n: "normal" }),
++        behavior("n", { n: false }),
++        behavior(defaultLayout, {
++          u: null,
++          g: "grid",
++          s: "spotlight",
++          t: "table",
++          a: "stage",
++        }),
++      );
++      expectObservable(focusLayout$).toBe("x", { x: expected });
++    }),
++  );
++});
 diff --git a/src/state/LayoutSwitchViewModel.ts b/src/state/LayoutSwitchViewModel.ts
-index 6e61aba..9a970fa 100644
+index 6e61aba..5ad71d9 100644
 --- a/src/state/LayoutSwitchViewModel.ts
 +++ b/src/state/LayoutSwitchViewModel.ts
-@@ -36,11 +36,14 @@ export interface LayoutSwitchViewModel {
+@@ -18,7 +18,17 @@ import { type WindowMode } from "./CallViewModel/CallViewModel.ts";
+ import { constant, type Behavior } from "./Behavior.ts";
+ import { type ObservableScope } from "./ObservableScope.ts";
+ 
+-export type LayoutMode = "spotlight" | "grid";
++export type LayoutMode = "spotlight" | "grid" | "table" | "stage";
++
++/**
++ * The layouts that list the participants and show screen shares themselves,
++ * rather than relying on spotlight for that.
++ */
++export type ListLayoutMode = Extract<LayoutMode, "table" | "stage">;
++
++export const isListLayoutMode = (
++  mode: LayoutMode | null,
++): mode is ListLayoutMode => mode === "table" || mode === "stage";
+ 
+ export interface LayoutSwitchViewModel {
+   /**
+@@ -26,21 +36,30 @@ export interface LayoutSwitchViewModel {
+    */
+   layout$: Behavior<LayoutMode>;
+   setLayout: (value: LayoutMode) => void;
++  /**
++   * The layout the switch offers next to grid: spotlight, or the table or
++   * stage if that is what the host's default layout is.
++   */
++  focusLayout$: Behavior<Exclude<LayoutMode, "grid">>;
+ }
+ 
+ /**
+- * Creates a layout mode switch that allows switching between grid and spotlight layouts.
++ * Creates a layout mode switch that allows switching between grid and spotlight layouts
++ * (or the table or stage layout, where the host's default layout is one of those).
+  * The actual layout mode might switch automatically to spotlight if there is a
+  * remote screen share active or if the window mode is flat.
+  *
   * @param scope - The observable scope to manage subscriptions.
   * @param windowMode$ - The current window mode.
   * @param hasRemoteScreenShares$ - A behavior indicating if there are remote screen shares active.
@@ -19385,7 +19784,7 @@ index 6e61aba..9a970fa 100644
  ): LayoutSwitchViewModel {
    const userSelection$ = new Subject<LayoutMode>();
    // Callback to set the layout desired by the user.
-@@ -54,15 +57,16 @@ export function createLayoutSwitchViewModel(
+@@ -54,15 +73,18 @@ export function createLayoutSwitchViewModel(
     */
    const naturalLayout$ = scope.behavior<LayoutMode>(
      combineLatest(
@@ -19400,16 +19799,42 @@ index 6e61aba..9a970fa 100644
          // When there are screen shares, spotlight is a better experience. We
          // want them to be big and readable.
 -        return hasRemoteScreenShares ? "spotlight" : "grid";
-+        if (hasRemoteScreenShares) return "spotlight";
++        // The table and stage show screen shares large on their own.
++        if (hasRemoteScreenShares && !isListLayoutMode(defaultLayout))
++          return "spotlight";
 +        return defaultLayout ?? "grid";
        },
      ),
    );
+@@ -82,7 +104,7 @@ export function createLayoutSwitchViewModel(
+             startWith(selection),
+           );
+ 
+-        // The user has selected spotlight. If this matches the natural layout,
++        // The user has selected the focus layout. If this matches the natural layout,
+         // then follow the natural layout going forward.
+         return selection === naturalLayout$.value
+           ? naturalLayout$
+@@ -95,5 +117,13 @@ export function createLayoutSwitchViewModel(
+     ),
+   );
+ 
+-  return { layout$, setLayout };
++  const focusLayout$ = scope.behavior<Exclude<LayoutMode, "grid">>(
++    defaultLayout$.pipe(
++      map((defaultLayout) =>
++        isListLayoutMode(defaultLayout) ? defaultLayout : "spotlight",
++      ),
++    ),
++  );
++
++  return { layout$, setLayout, focusLayout$ };
+ }
 diff --git a/src/useTheme.test.ts b/src/useTheme.test.ts
-index fe0cbff..ca7a231 100644
+index fe0cbff..ee9332d 100644
 --- a/src/useTheme.test.ts
 +++ b/src/useTheme.test.ts
-@@ -118,4 +118,113 @@ describe("useTheme", () => {
+@@ -118,4 +118,122 @@ describe("useTheme", () => {
      );
      expect(originalClassList.add).toHaveBeenLastCalledWith("cpd-theme-light");
    });
@@ -19521,13 +19946,22 @@ index fe0cbff..ca7a231 100644
 +      send({ name: "dark" });
 +      expect(result.current.value).toBeNull();
 +    });
++
++    test.each(["grid", "table", "stage"])(
++      "reports the %s layout the theme asks for",
++      (callLayout) => {
++        const { result } = renderHook(() => useTheme(), { wrapper });
++        send({ ...ember, babacom: { id: "ember", callLayout } });
++        expect(result.current.value).toBe(callLayout);
++      },
++    );
 +  });
  });
 diff --git a/src/useTheme.ts b/src/useTheme.ts
-index 86a6f63..9836e6b 100644
+index 86a6f63..2a40058 100644
 --- a/src/useTheme.ts
 +++ b/src/useTheme.ts
-@@ -5,29 +5,89 @@ SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
+@@ -5,29 +5,96 @@ SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
  Please see LICENSE in the repository root for full details.
  */
  
@@ -19552,6 +19986,14 @@ index 86a6f63..9836e6b 100644
  
 -export const useTheme = (): void => {
 +const COMPOUND_TOKEN = /^--cpd-[a-z0-9-]+$/;
++const LAYOUT_MODES: readonly unknown[] = [
++  "spotlight",
++  "grid",
++  "table",
++  "stage",
++] satisfies LayoutMode[];
++const isLayoutMode = (value: unknown): value is LayoutMode =>
++  LAYOUT_MODES.includes(value);
 +
 +/** A host theme that brings its own colours, as far as it is usable. */
 +interface OwnTheme {
@@ -19578,8 +20020,7 @@ index 86a6f63..9836e6b 100644
 +    isDark: data.is_dark !== false,
 +    properties,
 +    id: typeof id === "string" ? id : undefined,
-+    callLayout:
-+      callLayout === "spotlight" || callLayout === "grid" ? callLayout : null,
++    callLayout: isLayoutMode(callLayout) ? callLayout : null,
 +  };
 +}
 +
@@ -19621,7 +20062,7 @@ index 86a6f63..9836e6b 100644
  
    // Mark the element as Element Call's root and record the platform on it, so
    // that the stylesheets can find both without naming `body`. A layout effect,
-@@ -37,9 +97,30 @@ export const useTheme = (): void => {
+@@ -37,9 +104,30 @@ export const useTheme = (): void => {
      rootElement.setAttribute("data-platform", platform);
    }, [rootElement]);
  
@@ -19653,7 +20094,7 @@ index 86a6f63..9836e6b 100644
      const themeHighContrast = requestedTheme?.includes("high-contrast")
        ? "-hc"
        : "";
-@@ -55,5 +136,7 @@ export const useTheme = (): void => {
+@@ -55,5 +143,7 @@ export const useTheme = (): void => {
        previousTheme.current = themeString;
      }
      rootElement.classList.remove("no-theme");
@@ -19662,3 +20103,1498 @@ index 86a6f63..9836e6b 100644
 +
 +  return callLayout$;
  };
+diff --git a/src/list/ParticipantState.module.css b/src/list/ParticipantState.module.css
+new file mode 100644
+index 0000000..0326af4
+--- /dev/null
++++ b/src/list/ParticipantState.module.css
+@@ -0,0 +1,36 @@
++/*
++Copyright 2026 Jack
++
++SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
++Please see LICENSE files in the repository root for full details.
++*/
++
++.state {
++  display: inline-flex;
++  align-items: center;
++  gap: var(--cpd-space-1x);
++  color: var(--cpd-color-text-secondary);
++  white-space: nowrap;
++}
++
++.state > svg {
++  flex-shrink: 0;
++  color: var(--cpd-color-icon-secondary);
++}
++
++.state[data-status="speaking"] {
++  color: var(--cpd-color-text-action-accent);
++  font-weight: var(--cpd-font-weight-semibold);
++}
++
++.state[data-status="speaking"] > svg {
++  color: var(--cpd-color-icon-accent-primary);
++}
++
++.state[data-status="muted"] {
++  color: var(--cpd-color-text-critical-primary);
++}
++
++.state[data-status="muted"] > svg {
++  color: var(--cpd-color-icon-critical-primary);
++}
+diff --git a/src/list/ParticipantState.tsx b/src/list/ParticipantState.tsx
+new file mode 100644
+index 0000000..65e32e5
+--- /dev/null
++++ b/src/list/ParticipantState.tsx
+@@ -0,0 +1,52 @@
++/*
++Copyright 2026 Jack
++
++SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
++Please see LICENSE files in the repository root for full details.
++*/
++
++import { type FC } from "react";
++import { useTranslation } from "react-i18next";
++import { type TFunction } from "i18next";
++import {
++  MicOffSolidIcon,
++  MicOnSolidIcon,
++  ShareScreenSolidIcon,
++  VoiceCallSolidIcon,
++} from "@vector-im/compound-design-tokens/assets/web/icons";
++
++import { type ParticipantStatus } from "../state/participantStatus";
++import styles from "./ParticipantState.module.css";
++
++const ICONS = {
++  speaking: MicOnSolidIcon,
++  sharing: ShareScreenSolidIcon,
++  muted: MicOffSolidIcon,
++  mic_on: MicOnSolidIcon,
++  ringing: VoiceCallSolidIcon,
++} as const;
++
++// Written out so that the translation strings can be found by the extractor
++const LABELS: Record<ParticipantStatus, (t: TFunction) => string> = {
++  speaking: (t) => t("participant_status_speaking"),
++  sharing: (t) => t("participant_status_sharing"),
++  muted: (t) => t("participant_status_muted"),
++  mic_on: (t) => t("participant_status_mic_on"),
++  ringing: (t) => t("participant_status_ringing"),
++};
++
++/**
++ * A participant's state as an icon and a word, never colour alone.
++ */
++export const ParticipantState: FC<{ status: ParticipantStatus }> = ({
++  status,
++}) => {
++  const { t } = useTranslation();
++  const Icon = ICONS[status];
++  return (
++    <span className={styles.state} data-status={status}>
++      <Icon aria-hidden width={20} height={20} />
++      <span>{LABELS[status](t)}</span>
++    </span>
++  );
++};
+diff --git a/src/list/ShareArea.module.css b/src/list/ShareArea.module.css
+new file mode 100644
+index 0000000..1b8611d
+--- /dev/null
++++ b/src/list/ShareArea.module.css
+@@ -0,0 +1,14 @@
++/*
++Copyright 2026 Jack
++
++SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
++Please see LICENSE files in the repository root for full details.
++*/
++
++.area {
++  position: relative;
++  flex: 1 1 0;
++  min-block-size: 0;
++  min-inline-size: 0;
++  overflow: hidden;
++}
+diff --git a/src/list/ShareArea.tsx b/src/list/ShareArea.tsx
+new file mode 100644
+index 0000000..47e74e7
+--- /dev/null
++++ b/src/list/ShareArea.tsx
+@@ -0,0 +1,30 @@
++/*
++Copyright 2026 Jack
++
++SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
++Please see LICENSE files in the repository root for full details.
++*/
++
++import { type FC, type ReactNode } from "react";
++import useMeasure from "react-use-measure";
++
++import styles from "./ShareArea.module.css";
++
++/**
++ * The box a layout gives to the screen share, which tells the share how much
++ * room it has.
++ */
++export const ShareArea: FC<{
++  renderSpotlight: (width: number, height: number) => ReactNode;
++  className?: string;
++}> = ({ renderSpotlight, className }) => {
++  const [ref, bounds] = useMeasure();
++  return (
++    <div
++      ref={ref}
++      className={[styles.area, className].filter(Boolean).join(" ")}
++    >
++      {renderSpotlight(bounds.width, bounds.height)}
++    </div>
++  );
++};
+diff --git a/src/list/testMedia.ts b/src/list/testMedia.ts
+new file mode 100644
+index 0000000..48ddabc
+--- /dev/null
++++ b/src/list/testMedia.ts
+@@ -0,0 +1,61 @@
++/*
++Copyright 2026 Jack
++
++SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
++Please see LICENSE files in the repository root for full details.
++*/
++
++import { BehaviorSubject } from "rxjs";
++
++import { constant } from "../state/Behavior";
++import {
++  GridTileViewModel,
++  SpotlightTileViewModel,
++} from "../state/TileViewModel";
++import { type ListLayout } from "../state/layout-types";
++import { type UserMediaViewModel } from "../state/media/UserMediaViewModel";
++import { type MediaViewModel } from "../state/media/MediaViewModel";
++
++/** Test doubles for the tiles of the table and stage layouts. */
++export function userTile(
++  name: string,
++  userId: string,
++  {
++    speaking = false,
++    micOn = true,
++  }: { speaking?: boolean; micOn?: boolean } = {},
++): GridTileViewModel {
++  return new GridTileViewModel(
++    constant({
++      type: "user",
++      id: userId,
++      userId,
++      displayName$: constant(name),
++      speaking$: new BehaviorSubject(speaking),
++      audioEnabled$: constant(micOn),
++    } as unknown as UserMediaViewModel),
++  );
++}
++
++export function shareTile(userId: string): SpotlightTileViewModel {
++  return new SpotlightTileViewModel(
++    constant([
++      {
++        type: "screen share",
++        id: "share-" + userId,
++        userId,
++        displayName$: constant("share"),
++      } as unknown as MediaViewModel,
++    ]),
++    constant(false),
++    constant("solid"),
++  );
++}
++
++export function listLayoutOf(
++  type: "table" | "stage",
++  participants: GridTileViewModel[],
++  spotlight?: SpotlightTileViewModel,
++): ListLayout {
++  return { type, participants, spotlight };
++}
+diff --git a/src/list/useParticipant.test.tsx b/src/list/useParticipant.test.tsx
+new file mode 100644
+index 0000000..0ffddf5
+--- /dev/null
++++ b/src/list/useParticipant.test.tsx
+@@ -0,0 +1,91 @@
++/*
++Copyright 2026 Jack
++
++SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
++Please see LICENSE files in the repository root for full details.
++*/
++
++import { test, expect } from "vitest";
++import { renderHook } from "@testing-library/react";
++import { BehaviorSubject } from "rxjs";
++
++import { useParticipant } from "./useParticipant";
++import { GridTileViewModel } from "../state/TileViewModel";
++import { constant } from "../state/Behavior";
++import { type UserMediaViewModel } from "../state/media/UserMediaViewModel";
++import { type RingingMediaViewModel } from "../state/media/RingingMediaViewModel";
++
++function user(
++  speaking = false,
++  micOn = true,
++  local = false,
++): UserMediaViewModel {
++  return {
++    type: "user",
++    id: "a",
++    userId: "@alice:example.org",
++    displayName$: constant("Alice"),
++    speaking$: new BehaviorSubject(speaking),
++    audioEnabled$: constant(micOn),
++    ...(local ? { local: true } : {}),
++  } as unknown as UserMediaViewModel;
++}
++
++const ringing = {
++  type: "ringing",
++  id: "r",
++  userId: "@bob:example.org",
++  displayName$: constant("Bob"),
++} as unknown as RingingMediaViewModel;
++
++test("describes a participant who is speaking", () => {
++  const { result } = renderHook(() =>
++    useParticipant(new GridTileViewModel(constant(user(true))), false),
++  );
++  expect(result.current).toEqual({
++    id: "a",
++    name: "Alice",
++    userId: "@alice:example.org",
++    status: "speaking",
++    local: false,
++    micOn: true,
++    speaking: true,
++  });
++});
++
++test("says muted when the microphone is off", () => {
++  const { result } = renderHook(() =>
++    useParticipant(new GridTileViewModel(constant(user(false, false))), false),
++  );
++  expect(result.current.status).toBe("muted");
++  expect(result.current.micOn).toBe(false);
++});
++
++test("says sharing for someone sharing their screen who is not speaking", () => {
++  const { result } = renderHook(() =>
++    useParticipant(new GridTileViewModel(constant(user())), true),
++  );
++  expect(result.current.status).toBe("sharing");
++});
++
++test("marks the local user", () => {
++  const { result } = renderHook(() =>
++    useParticipant(
++      new GridTileViewModel(constant(user(false, true, true))),
++      false,
++    ),
++  );
++  expect(result.current.local).toBe(true);
++});
++
++test("describes someone who is being rung", () => {
++  const { result } = renderHook(() =>
++    useParticipant(new GridTileViewModel(constant(ringing)), false),
++  );
++  expect(result.current).toMatchObject({
++    userId: "@bob:example.org",
++    status: "ringing",
++    speaking: false,
++    micOn: false,
++  });
++});
+diff --git a/src/list/useParticipant.ts b/src/list/useParticipant.ts
+new file mode 100644
+index 0000000..a7e27a5
+--- /dev/null
++++ b/src/list/useParticipant.ts
+@@ -0,0 +1,55 @@
++/*
++Copyright 2026 Jack
++
++SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
++Please see LICENSE files in the repository root for full details.
++*/
++
++import { constant } from "../state/Behavior";
++import { type GridTileViewModel } from "../state/TileViewModel";
++import {
++  participantStatus,
++  type ParticipantStatus,
++} from "../state/participantStatus";
++import { useBehavior } from "../useBehavior";
++
++/** What a row of the table or stage layout shows about one participant. */
++export interface Participant {
++  id: string;
++  name: string;
++  /** Always shown in full, so people can tell namesakes apart. */
++  userId: string;
++  status: ParticipantStatus;
++  local: boolean;
++  micOn: boolean;
++  speaking: boolean;
++}
++
++/**
++ * Reads everything a participant row needs from the participant's tile.
++ * @param sharing Whether this participant is sharing their screen.
++ */
++export function useParticipant(
++  tile: GridTileViewModel,
++  sharing: boolean,
++): Participant {
++  const media = useBehavior(tile.media$);
++  const name = useBehavior(media.displayName$);
++  const user = media.type === "user" ? media : null;
++  const speaking = useBehavior(user?.speaking$ ?? constant(false));
++  const micOn = useBehavior(user?.audioEnabled$ ?? constant(false));
++  return {
++    id: media.id,
++    name,
++    userId: media.userId,
++    status: participantStatus({
++      speaking,
++      micOn,
++      sharing,
++      ringing: user === null,
++    }),
++    local: user !== null && "local" in user && user.local === true,
++    micOn,
++    speaking,
++  };
++}
+diff --git a/src/list/useSharingUserIds.ts b/src/list/useSharingUserIds.ts
+new file mode 100644
+index 0000000..ab0cea4
+--- /dev/null
++++ b/src/list/useSharingUserIds.ts
+@@ -0,0 +1,16 @@
++/*
++Copyright 2026 Jack
++
++SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
++Please see LICENSE files in the repository root for full details.
++*/
++
++import { type ListLayout } from "../state/layout-types";
++import { constant } from "../state/Behavior";
++import { useBehavior } from "../useBehavior";
++
++/** The Matrix IDs of the people sharing their screen in this layout. */
++export function useSharingUserIds(layout: ListLayout): Set<string> {
++  const media = useBehavior(layout.spotlight?.media$ ?? constant([]));
++  return new Set(media.map((m) => m.userId));
++}
+diff --git a/src/room/LayoutSwitch.test.tsx b/src/room/LayoutSwitch.test.tsx
+new file mode 100644
+index 0000000..4bbe61e
+--- /dev/null
++++ b/src/room/LayoutSwitch.test.tsx
+@@ -0,0 +1,56 @@
++/*
++Copyright 2026 Jack
++
++SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
++Please see LICENSE files in the repository root for full details.
++*/
++
++import { test, expect, vi } from "vitest";
++import { render, screen } from "@testing-library/react";
++import userEvent from "@testing-library/user-event";
++import { TooltipProvider } from "@vector-im/compound-web";
++
++import { LayoutSwitch } from "./LayoutSwitch";
++import { constant } from "../state/Behavior";
++import { type LayoutMode } from "../state/LayoutSwitchViewModel";
++
++function renderSwitch(
++  layout: LayoutMode,
++  focusLayout: "spotlight" | "table" | "stage",
++): ReturnType<typeof vi.fn> {
++  const setLayout = vi.fn();
++  render(
++    <TooltipProvider>
++      <LayoutSwitch
++        vm={{
++          layout$: constant(layout),
++          focusLayout$: constant(focusLayout),
++          setLayout,
++        }}
++      />
++    </TooltipProvider>,
++  );
++  return setLayout;
++}
++
++test.each([
++  ["spotlight", "Spotlight"],
++  ["table", "Table"],
++  ["stage", "Stage"],
++] as const)(
++  "offers %s as the alternative to the grid",
++  async (focus, label) => {
++    const setLayout = renderSwitch(focus, focus);
++    expect(screen.getByRole("radio", { name: label })).toBeChecked();
++    expect(screen.getByRole("radio", { name: "Grid" })).not.toBeChecked();
++    expect(screen.queryAllByRole("radio")).toHaveLength(2);
++    await userEvent.click(screen.getByRole("radio", { name: "Grid" }));
++    expect(setLayout).toHaveBeenCalledWith("grid");
++  },
++);
++
++test("switches back to the layout the host asks for", async () => {
++  const setLayout = renderSwitch("grid", "stage");
++  await userEvent.click(screen.getByRole("radio", { name: "Stage" }));
++  expect(setLayout).toHaveBeenCalledWith("stage");
++});
+diff --git a/src/room/LayoutSwitch.tsx b/src/room/LayoutSwitch.tsx
+index 91ba065..a3f1792 100644
+--- a/src/room/LayoutSwitch.tsx
++++ b/src/room/LayoutSwitch.tsx
+@@ -9,11 +9,17 @@ import { useId, type FC } from "react";
+ import {
+   SpotlightViewIcon,
+   GridIcon,
++  ListBulletedIcon,
++  ListViewIcon,
+ } from "@vector-im/compound-design-tokens/assets/web/icons";
+ 
+-import { type LayoutSwitchViewModel } from "../state/LayoutSwitchViewModel";
++import {
++  type LayoutMode,
++  type LayoutSwitchViewModel,
++} from "../state/LayoutSwitchViewModel";
+ import { useBehavior } from "../useBehavior";
+ import { useTranslation } from "react-i18next";
++import { type TFunction } from "i18next";
+ import { Switch } from "@vector-im/compound-web";
+ 
+ interface Props {
+@@ -21,23 +27,41 @@ interface Props {
+   className?: string;
+ }
+ 
++type FocusLayout = Exclude<LayoutMode, "grid">;
++
++const ICONS = {
++  spotlight: SpotlightViewIcon,
++  table: ListBulletedIcon,
++  stage: ListViewIcon,
++} as const;
++
++// Written out so that the translation strings can be found by the extractor
++const LABELS: Record<FocusLayout, (t: TFunction) => string> = {
++  spotlight: (t) => t("layout_spotlight_label"),
++  table: (t) => t("layout_table_label"),
++  stage: (t) => t("layout_stage_label"),
++};
++
+ export const LayoutSwitch: FC<Props> = ({ vm, className }) => {
+   const { t } = useTranslation();
+   const layout = useBehavior(vm.layout$);
++  // The layout on the left is the host's choice of one that gives the content
++  // pride of place; the one on the right is always the grid
++  const focus: FocusLayout = useBehavior(vm.focusLayout$);
+   const name = useId();
+ 
+   return (
+-    <Switch<"spotlight", "grid">
++    <Switch<FocusLayout, "grid">
+       name={name}
+       aria-label={t("layout_switch_label")}
+-      leftLabel={t("layout_spotlight_label")}
+-      leftValue="spotlight"
+-      leftIcon={SpotlightViewIcon}
++      leftLabel={LABELS[focus](t)}
++      leftValue={focus}
++      leftIcon={ICONS[focus]}
+       rightLabel={t("layout_grid_label")}
+       rightValue="grid"
+       rightIcon={GridIcon}
+       className={className}
+-      value={layout}
++      value={layout === "grid" ? "grid" : focus}
+       onChange={vm.setLayout}
+     />
+   );
+diff --git a/src/stage/StageLayout.module.css b/src/stage/StageLayout.module.css
+new file mode 100644
+index 0000000..fb9bc91
+--- /dev/null
++++ b/src/stage/StageLayout.module.css
+@@ -0,0 +1,96 @@
++/*
++Copyright 2026 Jack
++
++SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
++Please see LICENSE files in the repository root for full details.
++*/
++
++.layout {
++  display: flex;
++  flex-direction: column;
++  flex: 1 1 0;
++  min-block-size: 0;
++  gap: var(--cpd-space-6x);
++  padding: var(--cpd-space-4x) var(--cpd-space-8x);
++  overflow-y: auto;
++}
++
++.band {
++  display: flex;
++  flex-wrap: wrap;
++  align-items: flex-start;
++  gap: var(--cpd-space-8x);
++}
++
++.timer {
++  flex: 0 0 auto;
++  color: var(--cpd-color-text-primary);
++  font-size: 96px;
++  line-height: 1;
++  font-weight: var(--cpd-font-weight-semibold);
++  font-variant-numeric: tabular-nums;
++  letter-spacing: -0.055em;
++}
++
++.people {
++  flex: 1 1 280px;
++  min-inline-size: 0;
++}
++
++.heading {
++  margin: 0;
++  padding-block-end: var(--cpd-space-2x);
++  border-block-end: 2px solid var(--cpd-color-border-interactive-secondary);
++  font: var(--cpd-font-body-sm-semibold);
++  color: var(--cpd-color-text-primary);
++}
++
++.count {
++  font-variant-numeric: tabular-nums;
++  color: var(--cpd-color-text-secondary);
++}
++
++.list {
++  margin: 0;
++  padding: 0;
++  list-style: none;
++}
++
++.item {
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  gap: var(--cpd-space-4x);
++  min-block-size: 40px;
++  border-block-end: 1px solid var(--cpd-color-bg-subtle-secondary);
++}
++
++.who {
++  display: flex;
++  align-items: baseline;
++  flex-wrap: wrap;
++  gap: var(--cpd-space-2x);
++  min-inline-size: 0;
++}
++
++.name {
++  font: var(--cpd-font-body-lg-semibold);
++  font-size: 20px;
++  color: var(--cpd-color-text-primary);
++}
++
++.item[data-speaking="true"] .name {
++  font-weight: var(--cpd-font-weight-bold);
++}
++
++.you {
++  font-size: var(--cpd-font-size-body-sm);
++  font-weight: var(--cpd-font-weight-regular);
++  color: var(--cpd-color-text-secondary);
++}
++
++.id {
++  font: var(--cpd-font-body-sm-regular);
++  color: var(--cpd-color-text-secondary);
++  overflow-wrap: anywhere;
++}
+diff --git a/src/stage/StageLayout.test.tsx b/src/stage/StageLayout.test.tsx
+new file mode 100644
+index 0000000..81c51d4
+--- /dev/null
++++ b/src/stage/StageLayout.test.tsx
+@@ -0,0 +1,77 @@
++/*
++Copyright 2026 Jack
++
++SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
++Please see LICENSE files in the repository root for full details.
++*/
++
++import { test, expect } from "vitest";
++import { render, screen, within } from "@testing-library/react";
++import { axe } from "vitest-axe";
++
++import { StageLayout } from "./StageLayout";
++import { listLayoutOf, shareTile, userTile } from "../list/testMedia";
++import { constant } from "../state/Behavior";
++
++test("shows how long the user has been in the call", () => {
++  render(
++    <StageLayout
++      layout={listLayoutOf("stage", [])}
++      callDuration$={constant(754)}
++      renderSpotlight={() => null}
++    />,
++  );
++  expect(screen.getByRole("timer", { name: "Time in call" })).toHaveTextContent(
++    "12:34",
++  );
++});
++
++test("lists everyone with their name, Matrix ID and state", () => {
++  render(
++    <StageLayout
++      layout={listLayoutOf("stage", [
++        userTile("Alice", "@alice:example.org", { speaking: true }),
++        userTile("Bob", "@bob:example.org", { micOn: false }),
++      ])}
++      callDuration$={constant(0)}
++      renderSpotlight={() => null}
++    />,
++  );
++  const list = screen.getByRole("list", { name: "Participants" });
++  const items = within(list).getAllByRole("listitem");
++  expect(items).toHaveLength(2);
++  expect(within(items[0]).getByText("Alice")).toBeVisible();
++  expect(within(items[0]).getByText("@alice:example.org")).toBeVisible();
++  expect(within(items[0]).getByText("Speaking")).toBeVisible();
++  expect(within(items[1]).getByText("@bob:example.org")).toBeVisible();
++  expect(within(items[1]).getByText("Muted")).toBeVisible();
++});
++
++test("puts the share above the list when there is one", () => {
++  render(
++    <StageLayout
++      layout={listLayoutOf(
++        "stage",
++        [userTile("Bob", "@bob:example.org")],
++        shareTile("@bob:example.org"),
++      )}
++      callDuration$={constant(0)}
++      renderSpotlight={() => <div>the share</div>}
++    />,
++  );
++  expect(screen.getByText("the share")).toBeVisible();
++  expect(screen.getByText("Sharing screen")).toBeVisible();
++});
++
++test("has no axe violations", async () => {
++  const { container } = render(
++    <StageLayout
++      layout={listLayoutOf("stage", [
++        userTile("Alice", "@alice:example.org", { speaking: true }),
++      ])}
++      callDuration$={constant(5)}
++      renderSpotlight={() => null}
++    />,
++  );
++  expect(await axe(container)).toHaveNoViolations();
++});
+diff --git a/src/stage/StageLayout.tsx b/src/stage/StageLayout.tsx
+new file mode 100644
+index 0000000..d979946
+--- /dev/null
++++ b/src/stage/StageLayout.tsx
+@@ -0,0 +1,93 @@
++/*
++Copyright 2026 Jack
++
++SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
++Please see LICENSE files in the repository root for full details.
++*/
++
++import { type FC, type ReactNode } from "react";
++import { useTranslation } from "react-i18next";
++
++import { type ListLayout } from "../state/layout-types";
++import { type Behavior } from "../state/Behavior";
++import { type GridTileViewModel } from "../state/TileViewModel";
++import { formatCallDuration } from "../state/callDuration";
++import { ParticipantState } from "../list/ParticipantState";
++import { ShareArea } from "../list/ShareArea";
++import { useParticipant } from "../list/useParticipant";
++import { useSharingUserIds } from "../list/useSharingUserIds";
++import { useBehavior } from "../useBehavior";
++import styles from "./StageLayout.module.css";
++
++const Item: FC<{ tile: GridTileViewModel; sharing: boolean }> = ({
++  tile,
++  sharing,
++}) => {
++  const { t } = useTranslation();
++  const p = useParticipant(tile, sharing);
++  return (
++    <li className={styles.item} data-speaking={p.speaking}>
++      <span className={styles.who}>
++        <span className={styles.name}>
++          {p.name}
++          {p.local && (
++            <span className={styles.you}> {t("participant_you")}</span>
++          )}
++        </span>
++        <span className={styles.id}>{p.userId}</span>
++      </span>
++      <ParticipantState status={p.status} />
++    </li>
++  );
++};
++
++interface Props {
++  layout: ListLayout;
++  /** Seconds the user has been in the call. */
++  callDuration$: Behavior<number>;
++  /** Renders the screen share in the given amount of room. */
++  renderSpotlight: (width: number, height: number) => ReactNode;
++}
++
++/**
++ * The screen share across the full width, with a large call timer and the
++ * participants set as a list beneath it.
++ */
++export const StageLayout: FC<Props> = ({
++  layout,
++  callDuration$,
++  renderSpotlight,
++}) => {
++  const { t } = useTranslation();
++  const sharing = useSharingUserIds(layout);
++  const seconds = useBehavior(callDuration$);
++  return (
++    <div className={styles.layout}>
++      {layout.spotlight && <ShareArea renderSpotlight={renderSpotlight} />}
++      <div className={styles.band}>
++        <div
++          className={styles.timer}
++          role="timer"
++          aria-label={t("call_timer_label")}
++        >
++          {formatCallDuration(seconds)}
++        </div>
++        <section className={styles.people}>
++          <h2 className={styles.heading} aria-hidden>
++            {t("participant_list_label")}{" "}
++            <span className={styles.count}>{layout.participants.length}</span>
++          </h2>
++          <ul className={styles.list} aria-label={t("participant_list_label")}>
++            {layout.participants.map((tile) => (
++              <Item
++                key={tile.id}
++                tile={tile}
++                sharing={sharing.has(tile.media$.value.userId)}
++              />
++            ))}
++          </ul>
++        </section>
++      </div>
++    </div>
++  );
++};
+diff --git a/src/state/ListLayout.test.ts b/src/state/ListLayout.test.ts
+new file mode 100644
+index 0000000..824d0da
+--- /dev/null
++++ b/src/state/ListLayout.test.ts
+@@ -0,0 +1,90 @@
++/*
++Copyright 2026 Jack
++
++SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
++Please see LICENSE files in the repository root for full details.
++*/
++
++import { describe, expect, test } from "vitest";
++
++import { listLayout } from "./ListLayout";
++import { TileStore } from "./TileStore";
++import { constant } from "./Behavior";
++import { type ListLayoutMedia } from "./layout-types";
++import { type ScreenShareViewModel } from "./media/ScreenShareViewModel";
++import { type UserMediaViewModel } from "./media/UserMediaViewModel";
++
++function user(id: string): UserMediaViewModel {
++  return {
++    type: "user",
++    id,
++    userId: `@${id}:example.org`,
++    local: false,
++    displayName$: constant(id),
++  } as unknown as UserMediaViewModel;
++}
++
++function share(id: string): ScreenShareViewModel {
++  return {
++    type: "screen share",
++    id: `${id}-share`,
++    userId: `@${id}:example.org`,
++    local: false,
++    displayName$: constant(id),
++  } as unknown as ScreenShareViewModel;
++}
++
++function media(
++  type: ListLayoutMedia["type"],
++  participants: UserMediaViewModel[],
++  shares: ScreenShareViewModel[] = [],
++): ListLayoutMedia {
++  return { type, edgeToEdge: false, spotlight: shares, participants };
++}
++
++describe.each(["table", "stage"] as const)("the %s layout", (type) => {
++  test("has a row for each participant, in order, and no screen share", () => {
++    const [layout, tiles] = listLayout(
++      media(type, [user("ming"), user("lena")]),
++      TileStore.empty(),
++    );
++    expect(layout.type).toBe(type);
++    expect(layout.spotlight).toBeUndefined();
++    expect(layout.participants).toHaveLength(2);
++    expect(layout.participants.map((row) => row.media$.value.userId)).toEqual([
++      "@ming:example.org",
++      "@lena:example.org",
++    ]);
++    expect(layout.participants).toEqual(tiles.gridTiles);
++  });
++
++  test("holds the screen shares in its spotlight, apart from the rows", () => {
++    const lena = user("lena");
++    const lenaShare = share("lena");
++    const [layout] = listLayout(
++      media(type, [lena], [lenaShare]),
++      TileStore.empty(),
++    );
++    expect(layout.spotlight?.media$.value).toEqual([lenaShare]);
++    expect(layout.spotlight?.maximised$.value).toBe(true);
++    expect(layout.participants.map((row) => row.media$.value)).toEqual([lena]);
++  });
++
++  test("keeps a participant's row when others come and go", () => {
++    const [ming, lena, kai] = [user("ming"), user("lena"), user("kai")];
++    const [first, tiles] = listLayout(
++      media(type, [ming, lena]),
++      TileStore.empty(),
++    );
++    const [second] = listLayout(media(type, [ming, lena, kai]), tiles);
++    expect(second.participants.slice(0, 2)).toEqual(first.participants);
++    expect(second.participants).toHaveLength(3);
++  });
++
++  test("drops the rows of people who left", () => {
++    const [ming, lena] = [user("ming"), user("lena")];
++    const [, tiles] = listLayout(media(type, [ming, lena]), TileStore.empty());
++    const [after] = listLayout(media(type, [lena]), tiles);
++    expect(after.participants.map((row) => row.media$.value)).toEqual([lena]);
++  });
++});
+diff --git a/src/state/ListLayout.ts b/src/state/ListLayout.ts
+new file mode 100644
+index 0000000..54c2c38
+--- /dev/null
++++ b/src/state/ListLayout.ts
+@@ -0,0 +1,35 @@
++/*
++Copyright 2026 Jack
++
++SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
++Please see LICENSE files in the repository root for full details.
++*/
++
++import { type ListLayout, type ListLayoutMedia } from "./layout-types.ts";
++import { type TileStore } from "./TileStore";
++
++/**
++ * Produces the table or stage layout with the given media: a row for every
++ * participant, and a spotlight for the screen shares if there are any.
++ */
++export function listLayout(
++  media: ListLayoutMedia,
++  prevTiles: TileStore,
++): [ListLayout, TileStore] {
++  // There is no scrolling grid to keep track of, so every row is visible
++  const update = prevTiles.from(Infinity);
++  if (media.spotlight.length > 0)
++    update.registerSpotlight(media.spotlight, true);
++  for (const participant of media.participants)
++    update.registerGridTile(participant);
++  const tiles = update.build();
++
++  return [
++    {
++      type: media.type,
++      spotlight: tiles.spotlightTile,
++      participants: tiles.gridTiles,
++    },
++    tiles,
++  ];
++}
+diff --git a/src/state/callDuration.test.ts b/src/state/callDuration.test.ts
+new file mode 100644
+index 0000000..219d8d3
+--- /dev/null
++++ b/src/state/callDuration.test.ts
+@@ -0,0 +1,46 @@
++/*
++Copyright 2026 Jack
++
++SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
++Please see LICENSE files in the repository root for full details.
++*/
++
++import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
++
++import { createCallDuration$, formatCallDuration } from "./callDuration";
++import { testScope } from "../utils/test";
++
++describe("formatCallDuration", () => {
++  test.each([
++    [0, "0:00"],
++    [4, "0:04"],
++    [59, "0:59"],
++    [60, "1:00"],
++    [724, "12:04"],
++    [3599, "59:59"],
++    [3600, "1:00:00"],
++    [3725, "1:02:05"],
++  ])("writes %i seconds as %s", (seconds, expected) =>
++    expect(formatCallDuration(seconds)).toBe(expected),
++  );
++
++  test("never goes below zero", () =>
++    expect(formatCallDuration(-5)).toBe("0:00"));
++});
++
++describe("createCallDuration$", () => {
++  beforeEach(() => vi.useFakeTimers());
++  afterEach(() => vi.useRealTimers());
++
++  test("counts whole seconds from when it was created", () => {
++    vi.setSystemTime(10_000);
++    const duration$ = createCallDuration$(testScope());
++    expect(duration$.value).toBe(0);
++    vi.advanceTimersByTime(999);
++    expect(duration$.value).toBe(0);
++    vi.advanceTimersByTime(1);
++    expect(duration$.value).toBe(1);
++    vi.advanceTimersByTime(61_000);
++    expect(duration$.value).toBe(62);
++  });
++});
+diff --git a/src/state/callDuration.ts b/src/state/callDuration.ts
+new file mode 100644
+index 0000000..3820992
+--- /dev/null
++++ b/src/state/callDuration.ts
+@@ -0,0 +1,36 @@
++/*
++Copyright 2026 Jack
++
++SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
++Please see LICENSE files in the repository root for full details.
++*/
++
++import { interval, map, startWith } from "rxjs";
++
++import { type Behavior } from "./Behavior";
++import { type ObservableScope } from "./ObservableScope";
++
++/**
++ * The whole seconds that have passed since this was created, which is about
++ * how long the user has been in the call.
++ */
++export function createCallDuration$(scope: ObservableScope): Behavior<number> {
++  const startedAt = Date.now();
++  return scope.behavior(
++    interval(1000).pipe(
++      startWith(0),
++      map(() => Math.floor((Date.now() - startedAt) / 1000)),
++    ),
++  );
++}
++
++/** Writes a number of seconds as 12:04, or 1:02:05 once it passes the hour. */
++export function formatCallDuration(seconds: number): string {
++  const total = Math.max(0, Math.floor(seconds));
++  const hours = Math.floor(total / 3600);
++  const minutes = Math.floor((total % 3600) / 60);
++  const rest = String(total % 60).padStart(2, "0");
++  return hours > 0
++    ? `${hours}:${String(minutes).padStart(2, "0")}:${rest}`
++    : `${minutes}:${rest}`;
++}
+diff --git a/src/state/layout-types.ts b/src/state/layout-types.ts
+index be86f2a..95f57f2 100644
+--- a/src/state/layout-types.ts
++++ b/src/state/layout-types.ts
+@@ -10,6 +10,7 @@ import { type BehaviorSubject } from "rxjs";
+ import { type LocalUserMediaViewModel } from "./media/LocalUserMediaViewModel.ts";
+ import { type MediaViewModel } from "./media/MediaViewModel.ts";
+ import { type RingingMediaViewModel } from "./media/RingingMediaViewModel.ts";
++import { type ScreenShareViewModel } from "./media/ScreenShareViewModel.ts";
+ import { type UserMediaViewModel } from "./media/UserMediaViewModel.ts";
+ import {
+   type GridTileViewModel,
+@@ -66,7 +67,19 @@ export interface PipLayoutMedia {
+   spotlight: MediaViewModel[];
+ }
+ 
++/**
++ * The media of the table and stage layouts: every participant gets a row, and
++ * any screen shares are shown large beside or above the rows.
++ */
++export interface ListLayoutMedia {
++  type: "table" | "stage";
++  edgeToEdge: false;
++  spotlight: ScreenShareViewModel[];
++  participants: (UserMediaViewModel | RingingMediaViewModel)[];
++}
++
+ export type LayoutMedia =
++  | ListLayoutMedia
+   | GridLayoutMedia
+   | SpotlightLandscapeLayoutMedia
+   | SpotlightPortraitLayoutMedia
+@@ -129,11 +142,18 @@ export interface PipLayout {
+   spotlight: SpotlightTileViewModel;
+ }
+ 
++export interface ListLayout {
++  type: "table" | "stage";
++  spotlight?: SpotlightTileViewModel;
++  participants: GridTileViewModel[];
++}
++
+ /**
+  * A layout defining the media tiles present on screen and their visual
+  * arrangement.
+  */
+ export type Layout =
++  | ListLayout
+   | GridLayout
+   | SpotlightLandscapeLayout
+   | SpotlightPortraitLayout
+diff --git a/src/state/participantStatus.test.ts b/src/state/participantStatus.test.ts
+new file mode 100644
+index 0000000..53be1dc
+--- /dev/null
++++ b/src/state/participantStatus.test.ts
+@@ -0,0 +1,40 @@
++/*
++Copyright 2026 Jack
++
++SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
++Please see LICENSE files in the repository root for full details.
++*/
++
++import { describe, expect, test } from "vitest";
++
++import { participantStatus } from "./participantStatus";
++
++const quiet = { speaking: false, micOn: true, sharing: false, ringing: false };
++
++describe("participantStatus", () => {
++  test("says a person with an open microphone who is quiet has it on", () =>
++    expect(participantStatus(quiet)).toBe("mic_on"));
++
++  test("says who is speaking", () =>
++    expect(participantStatus({ ...quiet, speaking: true })).toBe("speaking"));
++
++  test("says who is muted", () =>
++    expect(participantStatus({ ...quiet, micOn: false })).toBe("muted"));
++
++  test("says who is sharing their screen", () =>
++    expect(participantStatus({ ...quiet, sharing: true })).toBe("sharing"));
++
++  test("puts speaking before sharing before muted", () => {
++    expect(participantStatus({ ...quiet, speaking: true, sharing: true })).toBe(
++      "speaking",
++    );
++    expect(participantStatus({ ...quiet, sharing: true, micOn: false })).toBe(
++      "sharing",
++    );
++  });
++
++  test("says who is being rung, whatever else is true of them", () =>
++    expect(participantStatus({ ...quiet, ringing: true, micOn: false })).toBe(
++      "ringing",
++    ));
++});
+diff --git a/src/state/participantStatus.ts b/src/state/participantStatus.ts
+new file mode 100644
+index 0000000..01e30e8
+--- /dev/null
++++ b/src/state/participantStatus.ts
+@@ -0,0 +1,35 @@
++/*
++Copyright 2026 Jack
++
++SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
++Please see LICENSE files in the repository root for full details.
++*/
++
++export type ParticipantStatus =
++  | "speaking"
++  | "sharing"
++  | "muted"
++  | "mic_on"
++  | "ringing";
++
++/**
++ * The one thing to say about a participant in a list of them. Muted and
++ * sharing also have icons of their own in the list, so nothing is lost when
++ * one of them is outranked here.
++ */
++export function participantStatus({
++  speaking,
++  micOn,
++  sharing,
++  ringing,
++}: {
++  speaking: boolean;
++  micOn: boolean;
++  sharing: boolean;
++  ringing: boolean;
++}): ParticipantStatus {
++  if (ringing) return "ringing";
++  if (speaking) return "speaking";
++  if (sharing) return "sharing";
++  return micOn ? "mic_on" : "muted";
++}
+diff --git a/src/table/TableLayout.module.css b/src/table/TableLayout.module.css
+new file mode 100644
+index 0000000..7c73b5e
+--- /dev/null
++++ b/src/table/TableLayout.module.css
+@@ -0,0 +1,126 @@
++/*
++Copyright 2026 Jack
++
++SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
++Please see LICENSE files in the repository root for full details.
++*/
++
++.layout {
++  display: flex;
++  flex-direction: column;
++  flex: 1 1 0;
++  min-block-size: 0;
++  gap: var(--cpd-space-4x);
++  padding: var(--cpd-space-4x) var(--cpd-space-6x);
++}
++
++.scroll {
++  flex: 0 1 auto;
++  min-block-size: 0;
++  overflow-y: auto;
++}
++
++.table {
++  inline-size: 100%;
++  border-collapse: collapse;
++  font: var(--cpd-font-body-md-regular);
++  text-align: start;
++}
++
++.table thead th {
++  position: sticky;
++  inset-block-start: 0;
++  padding: var(--cpd-space-2x) var(--cpd-space-3x);
++  background: var(--cpd-color-bg-canvas-default);
++  border-block-end: 1px solid var(--cpd-color-border-interactive-secondary);
++  color: var(--cpd-color-text-secondary);
++  font: var(--cpd-font-body-sm-medium);
++  text-align: start;
++}
++
++.row > * {
++  block-size: 36px;
++  padding: 0 var(--cpd-space-3x);
++  border-block-end: 1px solid var(--cpd-color-bg-subtle-secondary);
++  text-align: start;
++  font-weight: inherit;
++}
++
++.row[data-speaking="true"] > * {
++  background: var(--cpd-color-bg-subtle-secondary);
++}
++
++.name {
++  color: var(--cpd-color-text-primary);
++}
++
++.row[data-speaking="true"] .name {
++  font-weight: var(--cpd-font-weight-semibold);
++}
++
++.you {
++  color: var(--cpd-color-text-secondary);
++  font-weight: var(--cpd-font-weight-regular);
++}
++
++.id {
++  font-family: var(--cpd-font-family-mono);
++  font-size: var(--cpd-font-size-body-sm);
++  color: var(--cpd-color-text-secondary);
++  overflow-wrap: anywhere;
++}
++
++.level {
++  inline-size: 56px;
++}
++
++.meter {
++  display: inline-flex;
++  align-items: flex-end;
++  gap: 2px;
++  block-size: 16px;
++}
++
++.meter > i {
++  display: block;
++  inline-size: 4px;
++  block-size: 4px;
++  background: var(--cpd-color-border-interactive-secondary);
++}
++
++.meter[data-active="true"] > i {
++  background: var(--cpd-color-icon-accent-primary);
++  animation: level 900ms steps(4, end) infinite alternate;
++}
++
++.meter > i:nth-child(1) {
++  animation-delay: 0ms;
++}
++.meter > i:nth-child(2) {
++  animation-delay: -300ms;
++}
++.meter > i:nth-child(3) {
++  animation-delay: -600ms;
++}
++.meter > i:nth-child(4) {
++  animation-delay: -150ms;
++}
++.meter > i:nth-child(5) {
++  animation-delay: -450ms;
++}
++
++@keyframes level {
++  from {
++    block-size: 4px;
++  }
++  to {
++    block-size: 16px;
++  }
++}
++
++@media (prefers-reduced-motion: reduce) {
++  .meter[data-active="true"] > i {
++    animation: none;
++    block-size: 12px;
++  }
++}
+diff --git a/src/table/TableLayout.test.tsx b/src/table/TableLayout.test.tsx
+new file mode 100644
+index 0000000..a131c7a
+--- /dev/null
++++ b/src/table/TableLayout.test.tsx
+@@ -0,0 +1,75 @@
++/*
++Copyright 2026 Jack
++
++SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
++Please see LICENSE files in the repository root for full details.
++*/
++
++import { test, expect } from "vitest";
++import { render, screen, within } from "@testing-library/react";
++import { axe } from "vitest-axe";
++
++import { TableLayout } from "./TableLayout";
++import { listLayoutOf, shareTile, userTile } from "../list/testMedia";
++
++const alice = (): ReturnType<typeof userTile> =>
++  userTile("Alice", "@alice:example.org", { speaking: true });
++const bob = (): ReturnType<typeof userTile> =>
++  userTile("Bob", "@bob:example.org", { micOn: false });
++
++test("lists everyone with their name, Matrix ID and state", () => {
++  render(
++    <TableLayout
++      layout={listLayoutOf("table", [alice(), bob()])}
++      renderSpotlight={() => null}
++    />,
++  );
++  const table = screen.getByRole("table", { name: "Participants" });
++  expect(
++    within(table)
++      .getAllByRole("columnheader")
++      .map((h) => h.textContent),
++  ).toEqual(["Level", "Participant", "Matrix ID", "Status"]);
++  const rows = within(table).getAllByRole("row").slice(1);
++  expect(rows).toHaveLength(2);
++  expect(within(rows[0]).getByText("Alice")).toBeVisible();
++  expect(within(rows[0]).getByText("@alice:example.org")).toBeVisible();
++  expect(within(rows[0]).getByText("Speaking")).toBeVisible();
++  expect(within(rows[1]).getByText("@bob:example.org")).toBeVisible();
++  expect(within(rows[1]).getByText("Muted")).toBeVisible();
++});
++
++test("says in words who is sharing", () => {
++  render(
++    <TableLayout
++      layout={listLayoutOf(
++        "table",
++        [userTile("Bob", "@bob:example.org")],
++        shareTile("@bob:example.org"),
++      )}
++      renderSpotlight={() => <div>the share</div>}
++    />,
++  );
++  expect(screen.getByText("the share")).toBeVisible();
++  expect(screen.getByText("Sharing screen")).toBeVisible();
++});
++
++test("shows no share area when nobody is sharing", () => {
++  render(
++    <TableLayout
++      layout={listLayoutOf("table", [alice()])}
++      renderSpotlight={() => <div>the share</div>}
++    />,
++  );
++  expect(screen.queryByText("the share")).toBeNull();
++});
++
++test("has no axe violations", async () => {
++  const { container } = render(
++    <TableLayout
++      layout={listLayoutOf("table", [alice(), bob()])}
++      renderSpotlight={() => null}
++    />,
++  );
++  expect(await axe(container)).toHaveNoViolations();
++});
+diff --git a/src/table/TableLayout.tsx b/src/table/TableLayout.tsx
+new file mode 100644
+index 0000000..62ec046
+--- /dev/null
++++ b/src/table/TableLayout.tsx
+@@ -0,0 +1,88 @@
++/*
++Copyright 2026 Jack
++
++SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
++Please see LICENSE files in the repository root for full details.
++*/
++
++import { type FC, type ReactNode } from "react";
++import { useTranslation } from "react-i18next";
++
++import { type ListLayout } from "../state/layout-types";
++import { type GridTileViewModel } from "../state/TileViewModel";
++import { ParticipantState } from "../list/ParticipantState";
++import { ShareArea } from "../list/ShareArea";
++import { useParticipant } from "../list/useParticipant";
++import { useSharingUserIds } from "../list/useSharingUserIds";
++import styles from "./TableLayout.module.css";
++
++const Row: FC<{ tile: GridTileViewModel; sharing: boolean }> = ({
++  tile,
++  sharing,
++}) => {
++  const { t } = useTranslation();
++  const p = useParticipant(tile, sharing);
++  return (
++    <tr className={styles.row} data-speaking={p.speaking}>
++      <td className={styles.level}>
++        {/* Decorative: the state column says the same in words. It is a
++        stepped meter that moves while the person speaks, since Element Call
++        only knows whether someone is speaking, not how loudly. */}
++        <span className={styles.meter} aria-hidden data-active={p.speaking}>
++          <i /> <i /> <i /> <i /> <i />
++        </span>
++      </td>
++      <th scope="row" className={styles.name}>
++        {p.name}
++        {p.local && <span className={styles.you}> {t("participant_you")}</span>}
++      </th>
++      <td className={styles.id}>{p.userId}</td>
++      <td>
++        <ParticipantState status={p.status} />
++      </td>
++    </tr>
++  );
++};
++
++interface Props {
++  layout: ListLayout;
++  /** Renders the screen share in the given amount of room. */
++  renderSpotlight: (width: number, height: number) => ReactNode;
++}
++
++/**
++ * Every participant on a row of a table, with the screen share, if any, above.
++ */
++export const TableLayout: FC<Props> = ({ layout, renderSpotlight }) => {
++  const { t } = useTranslation();
++  const sharing = useSharingUserIds(layout);
++  return (
++    <div className={styles.layout}>
++      {layout.spotlight && <ShareArea renderSpotlight={renderSpotlight} />}
++      <div className={styles.scroll}>
++        <table
++          className={styles.table}
++          aria-label={t("participant_list_label")}
++        >
++          <thead>
++            <tr>
++              <th scope="col">{t("participant_column_level")}</th>
++              <th scope="col">{t("participant_column_participant")}</th>
++              <th scope="col">{t("participant_column_id")}</th>
++              <th scope="col">{t("participant_column_status")}</th>
++            </tr>
++          </thead>
++          <tbody>
++            {layout.participants.map((tile) => (
++              <Row
++                key={tile.id}
++                tile={tile}
++                sharing={sharing.has(tile.media$.value.userId)}
++              />
++            ))}
++          </tbody>
++        </table>
++      </div>
++    </div>
++  );
++};
