@@ -102,7 +102,7 @@ Please see LICENSE files in the repository root for full details.
         height: var(--cpd-space-12x);
         padding-block: 0;
         padding-inline: var(--cpd-space-8x) var(--cpd-space-4x);
-        border-bottom: 1px solid var(--roomlist-separator-color);
+        border-bottom: 1px solid var(--roomlist-separator-color, var(--cpd-color-separator-secondary));
         background-color: transparent;
         animation: mx_signal_fade 160ms linear 40ms both;
 
@@ -182,11 +182,11 @@ Please see LICENSE files in the repository root for full details.
         }
 
         .mx_MessageTimestamp {
-            font-family: var(--font-family-monospace);
+            font-family: var(--font-family-monospace, var(--cpd-font-family-mono));
             font-size: 12px;
             line-height: 20px;
             font-variant-numeric: tabular-nums;
-            color: var(--tertiary-content);
+            color: var(--tertiary-content, var(--cpd-color-text-secondary));
         }
 
         .mx_DisambiguatedProfile {
@@ -222,26 +222,26 @@ Please see LICENSE files in the repository root for full details.
             visibility: visible;
             padding-inline: 0;
             margin: 0;
-            font-family: var(--font-family-monospace);
+            font-family: var(--font-family-monospace, var(--cpd-font-family-mono));
             font-size: 12px;
-            color: var(--tertiary-content);
+            color: var(--tertiary-content, var(--cpd-color-text-secondary));
         }
     }
 
     /* Day labels sit in the time column, with a hairline running on from them. */
     .mx_TimelineSeparator {
         margin-block: var(--cpd-space-4x) var(--cpd-space-1x);
-        font-family: var(--font-family-monospace);
+        font-family: var(--font-family-monospace, var(--cpd-font-family-mono));
         font-size: 12px;
         line-height: 20px;
-        color: var(--tertiary-content);
+        color: var(--tertiary-content, var(--cpd-color-text-secondary));
 
         > hr:first-of-type {
             display: none;
         }
 
         > hr {
-            border-color: var(--roomlist-separator-color);
+            border-color: var(--roomlist-separator-color, var(--cpd-color-separator-secondary));
         }
 
         /* The label's own box is padded by 25px so that it sits between the rules; here it hangs from the edge. */
@@ -306,9 +306,9 @@ Please see LICENSE files in the repository root for full details.
     }
 
     .mx_MemberListHeaderView_label {
-        font-family: var(--font-family-monospace);
+        font-family: var(--font-family-monospace, var(--cpd-font-family-mono));
         font-size: 12px;
-        color: var(--tertiary-content);
+        color: var(--tertiary-content, var(--cpd-color-text-secondary));
     }
 
     /* ---- Motion: panes fade in once, linear, from the left; hover has no transition ---- */
