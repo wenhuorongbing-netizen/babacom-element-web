@@ -93,7 +93,8 @@
                 "name": "Ink",
                 "is_dark": false,
                 "babacom": {
-                    "id": "ink"
+                    "id": "ink",
+                    "callLayout": "stage"
                 },
                 "colors": {
                     "accent-color": "#141412",
@@ -144,7 +145,8 @@
                 "name": "Signal",
                 "is_dark": true,
                 "babacom": {
-                    "id": "signal"
+                    "id": "signal",
+                    "callLayout": "table"
                 },
                 "colors": {
                     "accent-color": "#56751A",

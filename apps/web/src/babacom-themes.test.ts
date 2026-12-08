@@ -11,7 +11,7 @@ import config from "../config.babacom.json";
 
 interface BabaComTheme {
     name: string;
-    babacom?: { id: string };
+    babacom?: { id: string; callLayout?: string };
     colors?: Record<string, string>;
     compound?: Record<string, string>;
 }

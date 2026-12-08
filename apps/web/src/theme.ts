@@ -82,7 +82,7 @@ export type CustomTheme = {
         /** Stable id put on `<body data-babacom-theme>`, so theme stylesheets can scope rules to one theme. */
         id: string;
         /** The layout a call opens in for this theme; absent keeps Element Call's own default. */
-        callLayout?: "spotlight" | "grid";
+        callLayout?: "spotlight" | "grid" | "table" | "stage";
     };
 };
 
