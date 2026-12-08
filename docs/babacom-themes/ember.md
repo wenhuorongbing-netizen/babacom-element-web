@@ -43,6 +43,7 @@ Inter 400/500/600/700 (bundled) + Noto Sans SC / Microsoft YaHei from the system
 - **Messages:** Element **Modern (`group`)** layout with avatars hidden. Timestamps are always shown in a fixed **56px left gutter** with a 16px gap. Day separators (`昨天`, `今天`) sit in the same gutter as 12px labels instead of a full-width rule. The sender line shows the display name. Only when a display name collides in the room (two "Ming"s) is the localpart added in tertiary (`Ming @ming_mod`), which is Element's own disambiguation, restyled. The composer aligns to the text column.
 - **Member panel:** names only. A Matrix ID is shown under a name only where names collide (both Mings); everyone else shows it in a tooltip.
 - **Voice:** room list stays. Main area: header (40px name + `通话中 12:04 · 4 人 · 连接良好`), then **stage left** (fluid, letterboxed 16:9 share, caption and fullscreen in the letterbox band) and **speaker list right** (264). The speaking person's row becomes the orange field (name 28px, bars, `正在说话`, Matrix ID). The call toolbar sits under the speakers, bottom-aligned with the stage: mic / **camera** / share / headphones (56px squares), then `离开通话` full width.
+- Calls open in Element Call's **spotlight** layout (`babacom.callLayout: "spotlight"`), the closest to stage plus speaker list; the user's own layout switch wins.
 - In the room list, an active voice room shows its timer and nested participants. On the voice screen itself the nested list is hidden, because the speaker list shows the same people.
 
 ## Density, radii, borders
