@@ -1,0 +1,277 @@
+/*
+Copyright 2026 Jack
+
+SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
+Please see LICENSE files in the repository root for full details.
+*/
+
+/*
+ * 纸墨 Ink: layout, density, radii and motion. Spec: docs/babacom-themes/ink.md.
+ * Colours and fonts come from the theme's tokens in config.babacom.json; this file only places things.
+ * Everything hangs from [data-babacom-theme="ink"] on <body>, so no other theme sees any of it.
+ * The message layout is Modern (group). The right panel is closed until the user opens it, which is Element's own
+ * default for a room, so nothing here has to close it.
+ */
+
+[data-babacom-theme="ink"] {
+    /* One centred reading column: the content is 680px wide and the page never has less than 48px at either side.
+       The header, the timeline and the composer all take their side padding from this, so they share one edge. */
+    --babacom-ink-column-padding: max(var(--cpd-space-12x), calc((100% - 680px) / 2));
+
+    /* Song-style display face for the title. Chinese fonts are not bundled (CLAUDE.md), so this is whatever is installed. */
+    --babacom-ink-display-font: "Noto Serif SC", "Songti SC", "SimSun", serif;
+
+    /* ---- Radii: square everywhere. Compound's own radius tokens drive buttons, pills and fields. ---- */
+    --cpd-radius-pill-effect: 0px;
+
+    /* ---- Room list: 256px, 40px rows, no avatars, no fill ---- */
+    /* The room list sits in a resizable panel whose wrapper has its size written inline (including
+       max-width: 100%), so only !important can hold the column at the designed width. The wrapper has no class. */
+    div:has(> .mx_LeftPanel_panel > .mx_LeftPanel_outerWrapper) {
+        max-width: 256px !important;
+    }
+
+    .mx_RoomListItemView {
+        --padding-top: 0;
+        --padding-bottom: 0;
+
+        .mx_BaseAvatar {
+            display: none;
+        }
+
+        /* The row is the item's only child; its module class is hashed, so go by position. */
+        > div {
+            min-height: var(--cpd-space-10x);
+            padding-inline: var(--cpd-space-3x);
+            border-radius: 0;
+
+            /* The active row is shown by its fill alone: no bar on its left. */
+            &::before {
+                display: none;
+            }
+        }
+
+        &:hover > div {
+            background-color: var(--cpd-color-bg-subtle-secondary);
+        }
+
+        &.mx_RoomListItemView_selected > div {
+            background-color: var(--cpd-color-bg-subtle-primary);
+        }
+    }
+
+    /* ---- Room header: no bar, the name as a 64px serif title over a 2px ink rule ---- */
+    .mx_RoomHeader {
+        box-sizing: border-box;
+        height: auto;
+        min-height: 112px;
+        padding: var(--cpd-space-10x) var(--babacom-ink-column-padding) var(--cpd-space-4x);
+        border-bottom: none;
+        background-color: transparent;
+        animation: mx_ink_rise 560ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+        /* The 2px rule under the title is as wide as the text column, not the whole header. */
+        position: relative;
+
+        &::after {
+            content: "";
+            position: absolute;
+            inset-inline: var(--babacom-ink-column-padding);
+            bottom: 0;
+            border-bottom: 2px solid var(--cpd-color-text-primary);
+        }
+
+        &:hover {
+            background-color: transparent;
+        }
+
+        /* The title is the room's identity; the avatar next to it would be a second one. */
+        > .mx_BaseAvatar {
+            display: none;
+        }
+    }
+
+    .mx_RoomHeader_heading {
+        font-family: var(--babacom-ink-display-font);
+        font-size: 64px;
+        line-height: 72px;
+        font-weight: 900;
+        letter-spacing: -0.02em;
+    }
+
+    /* ---- Timeline: one column, 32px between messages, the time at the column's right edge, no avatars ---- */
+    .mx_RoomView_MessageList {
+        padding-inline: var(--babacom-ink-column-padding);
+    }
+
+    .mx_EventTile {
+        /* The text starts at the column edge: there is no avatar and no time gutter. */
+        --event-tile-group-gutter: 0px;
+        --event-tile-group-timestamp-width: auto;
+        --event-tile-thread-spacing-inline-start: 0px;
+    }
+
+    /* A tile that starts a new sender gets the 32px message gap. */
+    .mx_EventTile:has(.mx_DisambiguatedProfile) {
+        padding-top: var(--cpd-space-8x);
+    }
+
+    /* The slot wrapper has only a hashed class name, so match on its stable part. */
+    .mx_EventTile > [class*="_slotAvatar_"] {
+        display: none;
+    }
+
+    .mx_EventTile .mx_EventTile_line {
+        padding-inline-start: 0;
+    }
+
+    /* A block of exactly one line, so the time can be lifted by a known amount to share the sender's row. */
+    .mx_EventTile .mx_DisambiguatedProfile {
+        display: block;
+        width: fit-content;
+        font: var(--cpd-font-body-md-semibold);
+        font-weight: 700;
+        line-height: 20px;
+    }
+
+    .mx_EventTile .mx_DisambiguatedProfile_displayName {
+        font: inherit;
+        color: var(--cpd-color-text-primary);
+    }
+
+    .mx_EventTile .mx_DisambiguatedProfile_mxid {
+        font-weight: 400;
+        color: var(--cpd-color-text-secondary);
+    }
+
+    /* Message text is 16/28. */
+    .mx_EventTile .mx_EventTile_body {
+        font-size: 16px;
+        line-height: 28px;
+    }
+
+    /* The time belongs to the sender line: lift it by that line's height and pin it to the column's right edge. The line
+       keeps 80px free on its right for read receipts (a fixed value in the base layout), so reach past it. */
+    .mx_EventTile [class*="_slotTimestamp_"] {
+        inset-inline: auto -80px;
+        justify-content: flex-end;
+        text-align: end;
+    }
+
+    .mx_EventTile:has(.mx_DisambiguatedProfile) [class*="_slotTimestamp_"] {
+        inset-block-start: -24px;
+    }
+
+    .mx_EventTile .mx_MessageTimestamp {
+        font: var(--cpd-font-body-sm-regular);
+        line-height: 20px;
+        font-variant-numeric: tabular-nums;
+        color: var(--cpd-color-text-secondary);
+    }
+
+    /* Day labels are a small kicker over the day's messages, not a rule across the timeline. */
+    .mx_TimelineSeparator {
+        justify-content: flex-start;
+        font: var(--cpd-font-body-xs-medium);
+        font-size: 12px;
+        line-height: 16px;
+        letter-spacing: 0.08em;
+        color: var(--cpd-color-text-secondary);
+
+        > hr {
+            display: none;
+        }
+
+        > [class*="_content_"] {
+            padding: 0;
+        }
+    }
+
+    /* ---- Composer: a 2px ink rule on top, a borderless field ---- */
+    .mx_MessageComposer_wrapper {
+        padding: 0 var(--babacom-ink-column-padding) var(--cpd-space-6x);
+        border-top: none;
+    }
+
+    .mx_MessageComposer_row {
+        position: relative;
+        box-sizing: border-box;
+        min-height: var(--cpd-space-12x);
+        /* Room for the encryption icon, which sits at the field's left edge. */
+        padding: 0 0 0 var(--cpd-space-7x);
+        border: none;
+        border-top: 2px solid var(--cpd-color-text-primary);
+        border-radius: 0;
+        background-color: transparent;
+    }
+
+    .mx_MessageComposer_e2eIconWrapper {
+        left: 0;
+        top: 50%;
+        translate: 0 -50%;
+    }
+
+    /* ---- Right panel: 300px, a 2px ink rule on its left, the paper ground ---- */
+    /* The resizer writes width, min-width and max-width inline on this wrapper, so only !important sets the column. */
+    .mx_RightPanel_ResizeWrapper {
+        min-width: 300px !important;
+        max-width: 300px !important;
+    }
+
+    .mx_RightPanel {
+        border-left: 2px solid var(--cpd-color-text-primary);
+        background-color: var(--cpd-color-bg-canvas-default);
+        animation: mx_ink_slide 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    .mx_MemberTileView {
+        border-bottom: none;
+        border-radius: 0;
+
+        .mx_MemberTileView_avatar {
+            display: none;
+        }
+    }
+
+    /* ---- Motion: room content rises in once ---- */
+    .mx_RoomView_timeline {
+        animation: mx_ink_rise 560ms cubic-bezier(0.2, 0.8, 0.2, 1) 80ms both;
+    }
+
+    .mx_MessageComposer {
+        animation: mx_ink_rise 560ms cubic-bezier(0.2, 0.8, 0.2, 1) 160ms both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .mx_RoomHeader,
+        .mx_RoomView_timeline,
+        .mx_MessageComposer,
+        .mx_RightPanel {
+            animation: none;
+        }
+    }
+}
+
+@keyframes mx_ink_rise {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes mx_ink_slide {
+    from {
+        opacity: 0;
+        transform: translateX(16px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
