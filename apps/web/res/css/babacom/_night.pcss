@@ -1,0 +1,425 @@
+/*
+Copyright 2026 Jack
+
+SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
+Please see LICENSE files in the repository root for full details.
+*/
+
+/*
+ * 夜航 Night: layout, density, radii and motion. Spec: docs/babacom-themes/night.md.
+ * Colours and fonts come from the theme's tokens in config.babacom.json; this file only places things, and it
+ * reads tokens without ever setting one. The one literal colour is the own-bubble fill, which the spec lists as
+ * "none": it is not a Compound token, so it is set on Element's own bubble variable.
+ * Everything hangs from [data-babacom-theme="night"] on <body>, so no other theme sees any of it. Night uses the
+ * bubble message layout; the tile rules only match tiles that carry the bubble layout's class.
+ */
+
+[data-babacom-theme="night"] {
+    /* ---- Space bar: 14px tiles ---- */
+    .mx_SpaceButton_selectionWrapper {
+        border-radius: 14px;
+    }
+
+    /* ---- Room list: 240px, 40px rows with 12px corners, no avatars ---- */
+    /* The room list sits in a resizable panel whose wrapper has its size written inline (including
+       max-width: 100%), so only !important can hold the column at the designed width. The timeline panel next to
+       it takes the rest. The wrapper has no class of its own. */
+    div:has(> .mx_LeftPanel_panel > .mx_LeftPanel_outerWrapper) {
+        max-width: 240px !important;
+    }
+
+    /* The row is the item's only child; its module class is hashed, so go by position. The 2px between rows
+       comes from the item's own padding variables. */
+    .mx_RoomListItemView {
+        --padding-top: 1px;
+        --padding-bottom: 1px;
+
+        .mx_BaseAvatar {
+            display: none;
+        }
+
+        > div {
+            box-sizing: border-box;
+            height: var(--cpd-space-10x);
+            padding-inline: var(--cpd-space-3x);
+            border-radius: var(--cpd-space-3x);
+            transition: background-color 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+
+            /* Mint means live; the selection marker would be a second mint mark on the screen. */
+            &::before {
+                display: none;
+            }
+        }
+
+        /* Hover and selection use the same raised layer: depth, not lines. */
+        &:hover > div,
+        &.mx_RoomListItemView_selected > div {
+            background-color: var(--cpd-color-bg-subtle-primary);
+        }
+    }
+
+    /* Toasts live at the top of the room list; the base rule lets their buttons wrap to fit, which at 240px breaks
+       "Dismiss" mid-word. Two short buttons fit on one line. */
+    .mx_LeftPanel_outerWrapper > .mx_ToastContainer .mx_Toast_body button {
+        white-space: nowrap;
+    }
+
+    /* ---- The sheet: header, timeline and composer float as one rounded layer on the ground ---- */
+    .mx_MainSplit {
+        background-color: var(--cpd-color-bg-subtle-secondary);
+    }
+
+    .mx_RoomView_body {
+        margin: var(--cpd-space-2x);
+        margin-inline-start: 0;
+        border-radius: var(--cpd-space-5x);
+        background-color: var(--cpd-color-bg-canvas-default);
+        overflow: hidden;
+        animation: mx_night_sheet 560ms cubic-bezier(0.2, 0.8, 0.2, 1) 80ms both;
+    }
+
+    /* ---- Room header: no bar, a 48px name on the sheet ---- */
+    .mx_RoomHeader {
+        box-sizing: border-box;
+        height: auto;
+        min-height: 108px;
+        padding: var(--cpd-space-8x) var(--cpd-space-5x) var(--cpd-space-5x) var(--cpd-space-9x);
+        border-bottom: none;
+        background-color: transparent;
+
+        /* The header's own hover tint draws the bar back. */
+        &:hover {
+            background-color: transparent;
+        }
+
+        /* The big name is the room's identity; the avatar next to it would be a second one. */
+        > .mx_BaseAvatar {
+            display: none;
+        }
+    }
+
+    .mx_RoomHeader_infoWrapper {
+        height: auto;
+    }
+
+    .mx_RoomHeader_heading {
+        font-size: 48px;
+        line-height: 56px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+    }
+
+    /* ---- Timeline: a 36px inset, bubbles on both sides ---- */
+    .mx_RoomView {
+        --RoomView_MessageList-padding: var(--cpd-space-9x);
+    }
+
+    /* The day label is centred mono type with no rule across the timeline. */
+    .mx_TimelineSeparator {
+        justify-content: center;
+        margin: 0;
+
+        > hr {
+            display: none;
+        }
+
+        > [class*="_content_"] {
+            padding: 0;
+
+            h2 {
+                margin: 0;
+                font-family: $monospace-font-family;
+                font-size: 12px;
+                font-weight: 400;
+                line-height: 16px;
+                letter-spacing: 0.04em;
+                color: var(--tertiary-content, var(--cpd-color-text-secondary));
+            }
+        }
+    }
+
+    /* The summary of membership changes keeps the same inset as the tiles, and carries no avatars. */
+    .mx_GenericEventListSummary[data-layout="bubble"] {
+        --EventTile_bubble-margin-inline-start: 0px;
+        --EventTile_bubble-margin-inline-end: 0px;
+
+        .mx_GenericEventListSummary_avatars {
+            display: none;
+        }
+    }
+
+    .mx_EventTile[class*="_layoutBubble_"] {
+        --event-tile-bubble-corner-radius: 20px;
+        --event-tile-bubble-line-max-width: 72%;
+        --event-tile-bubble-line-height: 26px;
+        /* The insets come from the list's padding; the avatar gutter is gone with the avatars. */
+        --event-tile-bubble-margin-inline-start: 0px;
+        --event-tile-bubble-margin-inline-end: 0px;
+        --event-tile-bubble-line-margin-inline-start: 0px;
+        --event-tile-bubble-line-margin-inline-end: 0px;
+        --event-tile-bubble-other-background: var(--cpd-color-bg-subtle-primary);
+        --event-tile-bubble-self-background: #212c3a;
+        --event-tile-bubble-hover-background: transparent;
+
+        /* 24px between groups of messages. Informational rows keep their own spacing. */
+        &:not([class*="_stateInfo_"]):not([class*="_stateBubbleContainer_"]) {
+            margin-block: var(--cpd-space-6x) 0;
+        }
+
+        &[class*="_stateContinuation_"] {
+            margin-block-start: var(--cpd-space-1x);
+        }
+
+        /* Large names, no initial circles. The slot wrapper has only a hashed class name. */
+        > [class*="_slotAvatar_"] {
+            display: none;
+        }
+
+        /* Others' bubbles: 20px corners and a 6px tail at the bottom left. */
+        > .mx_EventTile_line {
+            padding: 10px 17px;
+            border-radius: 20px 20px 20px 6px;
+            color: color-mix(in srgb, var(--cpd-color-text-primary) 94%, var(--cpd-color-bg-subtle-primary));
+            animation: mx_night_in 440ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+        }
+
+        .mx_EventTile_body {
+            font-size: 16px;
+            line-height: 26px;
+        }
+
+        /* Own bubbles: the tail moves to the bottom right. */
+        &[class*="_stateOwnEvent_"] > .mx_EventTile_line {
+            border-radius: 20px 20px 6px 20px;
+            color: var(--cpd-color-text-primary);
+            animation-name: mx_night_out;
+        }
+
+        /* A message that continues a group has no sender line to hold its time, so the time stays in the
+           bubble's corner, where the base layout puts it. */
+        &[class*="_stateContinuation_"] > .mx_EventTile_line {
+            padding-inline-end: 60px;
+        }
+
+        /* ---- Sender line: the time and the name above the bubble, on one row ---- */
+        [class*="_slotSender_"] {
+            inset: 0;
+            margin-block-end: var(--cpd-space-1-5x);
+            /* The time takes the first 48px of the row, so the name starts after it. */
+            padding-inline-start: 48px;
+            line-height: 18px;
+        }
+
+        .mx_DisambiguatedProfile {
+            display: flex;
+            align-items: baseline;
+            gap: var(--cpd-space-2x);
+            line-height: 18px;
+        }
+
+        .mx_DisambiguatedProfile_displayName {
+            font-size: 13px;
+            font-weight: 600;
+            line-height: inherit;
+            color: var(--cpd-color-text-secondary);
+        }
+
+        /* The localpart shown beside a name that collides with another one. */
+        .mx_DisambiguatedProfile_mxid {
+            font-family: $monospace-font-family;
+            font-size: 11px;
+            font-weight: 400;
+            line-height: inherit;
+            color: var(--tertiary-content, var(--cpd-color-text-secondary));
+        }
+
+        .mx_MessageTimestamp {
+            font-family: $monospace-font-family;
+            font-size: 11px;
+            line-height: 18px;
+            font-variant-numeric: tabular-nums;
+            color: var(--tertiary-content, var(--cpd-color-text-secondary));
+        }
+
+        /* The time sits in the row above the bubble: at its left edge for others, at its right edge for own
+           messages, which carry no name. The bubble is the positioning box, so offset by the row's height. */
+        &:not([class*="_stateContinuation_"]) [class*="_slotTimestamp_"] > * {
+            inset-block: calc(-1 * var(--cpd-space-6x)) auto;
+            inset-inline: var(--cpd-space-1-5x) auto;
+            height: 18px;
+            padding: 0;
+        }
+
+        &[class*="_stateOwnEvent_"]:not([class*="_stateContinuation_"]) {
+            > .mx_EventTile_line {
+                margin-block-start: var(--cpd-space-6x);
+            }
+
+            [class*="_slotTimestamp_"] > * {
+                inset-inline: auto var(--cpd-space-1-5x);
+            }
+        }
+
+        /* Read receipts sit in the list's 36px inset, to the right of the bubble. */
+        > [class*="_slotReceipt_"] {
+            inset-inline-end: calc(-1 * var(--cpd-space-7x));
+        }
+
+        &[class*="_stateLastInSection_"] {
+            margin-block-end: 0;
+        }
+    }
+
+    /* ---- Composer: a 56px field with a 16px radius ---- */
+    .mx_RoomView .mx_MessageComposer {
+        margin-right: 0;
+        padding-bottom: 0;
+        animation: mx_night_up 440ms cubic-bezier(0.2, 0.8, 0.2, 1) 460ms both;
+    }
+
+    .mx_MessageComposer_wrapper {
+        border-top: none;
+        padding: 0 var(--cpd-space-9x) var(--cpd-space-7x);
+    }
+
+    .mx_MessageComposer_row {
+        position: relative;
+        box-sizing: border-box;
+        min-height: var(--cpd-space-14x);
+        padding: 0 var(--cpd-space-2x) 0 var(--cpd-space-10x);
+        border: 1px solid var(--cpd-color-border-interactive-secondary);
+        border-radius: var(--cpd-space-4x);
+        background-color: transparent;
+        transition: border-color 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+
+        &:focus-within {
+            border-color: var(--cpd-color-border-focused);
+        }
+    }
+
+    /* Element gives the input area a 55px minimum for its own bar; the field here is 56px with its 1px borders. */
+    .mx_SendMessageComposer .mx_BasicMessageComposer {
+        min-height: 54px;
+    }
+
+    .mx_MessageComposer_e2eIconWrapper {
+        left: var(--cpd-space-3x);
+        top: 50%;
+        translate: 0 -50%;
+    }
+
+    /* ---- Right panel: a 168px rail of names on the ground ---- */
+    /* The resizer writes width, min-width and max-width inline on this wrapper, so only !important sets the column. */
+    .mx_RightPanel_ResizeWrapper {
+        min-width: 168px !important;
+        max-width: 168px !important;
+    }
+
+    .mx_RightPanel {
+        border-left: none;
+        background-color: var(--cpd-color-bg-subtle-secondary);
+        animation: mx_night_fade 400ms cubic-bezier(0.2, 0.8, 0.2, 1) 200ms both;
+    }
+
+    .mx_MemberTileView {
+        height: var(--cpd-space-10x);
+        padding-block: 0;
+        border-bottom: none;
+        border-radius: var(--cpd-space-3x);
+        align-items: center;
+        transition: background-color 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+
+        &:hover {
+            background-color: var(--cpd-color-bg-subtle-primary);
+        }
+
+        .mx_MemberTileView_avatar {
+            display: none;
+        }
+    }
+
+    .mx_MemberListHeaderView_label {
+        font: var(--cpd-font-body-xs-medium);
+        font-size: 12px;
+        letter-spacing: 0.06em;
+        color: var(--tertiary-content, var(--cpd-color-text-secondary));
+    }
+
+    .mx_RoomListPanel {
+        animation: mx_night_fade 400ms cubic-bezier(0.2, 0.8, 0.2, 1) 40ms both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .mx_RoomView_body,
+        .mx_RoomView .mx_MessageComposer,
+        .mx_RightPanel,
+        .mx_RoomListPanel,
+        .mx_EventTile[class*="_layoutBubble_"] > .mx_EventTile_line {
+            animation: none;
+        }
+
+        .mx_RoomListItemView > div,
+        .mx_MemberTileView,
+        .mx_MessageComposer_row {
+            transition: none;
+        }
+    }
+}
+
+@keyframes mx_night_fade {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes mx_night_sheet {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes mx_night_up {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes mx_night_in {
+    from {
+        opacity: 0;
+        transform: translateX(-12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes mx_night_out {
+    from {
+        opacity: 0;
+        transform: translateX(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
