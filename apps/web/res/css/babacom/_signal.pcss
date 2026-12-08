@@ -1,0 +1,361 @@
+/*
+Copyright 2026 Jack
+
+SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
+Please see LICENSE files in the repository root for full details.
+*/
+
+/*
+ * 信号 Signal: layout, density, radii and motion. Spec: docs/babacom-themes/signal.md.
+ * Colours and fonts come from the theme's tokens in config.babacom.json; this file only places things.
+ * Everything hangs from [data-babacom-theme="signal"] on <body>, so no other theme sees any of it.
+ *
+ * Signal's message layout is Element's IRC layout, which the user's `layout` setting selects. The timeline rules
+ * below hang from .mx_IRCLayout so that they only apply while that layout is on.
+ */
+
+[data-babacom-theme="signal"] {
+    /* ---- Radii: 2px on controls, nothing pill-shaped or round ---- */
+    /* Compound's buttons and chips are squared by --cpd-radius-pill-effect, set in the theme's compound block. */
+    /* Element's older buttons carry their own pill radius. */
+    .mx_AccessibleButton_hasKind {
+        border-radius: 2px;
+    }
+
+    .mx_BaseAvatar,
+    .mx_UserMenu [data-type="round"] {
+        border-radius: 2px;
+    }
+
+    /* ---- Space bar: square tiles, the open space marked by a signal bar on the bar's edge ---- */
+    .mx_SpaceButton_selectionWrapper {
+        border-radius: 2px;
+    }
+
+    .mx_SpaceButton.mx_SpaceButton_active.mx_SpaceButton_narrow .mx_SpaceButton_selectionWrapper {
+        border-color: transparent;
+
+        &::before {
+            content: "";
+            position: absolute;
+            inset-block: var(--cpd-space-1-5x);
+            inset-inline-start: calc(-1 * var(--cpd-space-4x));
+            width: var(--cpd-space-0-5x);
+            background-color: var(--cpd-color-bg-accent-rest);
+        }
+    }
+
+    /* ---- Room list: 208px, 32px rows with 2px corners, no avatars ---- */
+    /* The room list sits in a resizable panel whose wrapper has its size written inline (including
+       max-width: 100%), so only !important can hold the column at the designed width. The wrapper has no class of
+       its own. */
+    div:has(> .mx_LeftPanel_panel > .mx_LeftPanel_outerWrapper) {
+        max-width: 208px !important;
+    }
+
+    /* The row is the item's only child; its module class is hashed, so go by position. The item's own padding
+       variables are the gap between rows, and Signal has none. */
+    .mx_RoomListItemView {
+        --padding-top: 0px;
+        --padding-bottom: 0px;
+        min-height: var(--cpd-space-8x);
+
+        .mx_BaseAvatar {
+            display: none;
+        }
+
+        > div {
+            box-sizing: border-box;
+            height: var(--cpd-space-8x);
+            margin-inline: var(--cpd-space-2x);
+            padding-inline: var(--cpd-space-2x);
+            border-radius: 2px;
+
+            /* The marker bar would be a second lime mark; the open room is already the raised row. */
+            &::before {
+                display: none;
+            }
+        }
+
+        &:hover > div {
+            background-color: var(--cpd-color-bg-action-tertiary-hovered);
+        }
+
+        &.mx_RoomListItemView_selected > div {
+            background-color: var(--cpd-color-bg-subtle-primary);
+        }
+    }
+
+    /* The "Ctrl K" hint leaves the search label too little room at this width. */
+    .mx_RoomListPanel kbd {
+        display: none;
+    }
+
+    /* Toasts live at the top of the room list; at 208px their buttons would break mid-word. */
+    .mx_LeftPanel_outerWrapper > .mx_ToastContainer .mx_Toast_body button {
+        white-space: nowrap;
+    }
+
+    /* ---- Room header: 48px, one hairline under it ---- */
+    .mx_RoomHeader {
+        box-sizing: border-box;
+        height: var(--cpd-space-12x);
+        padding-block: 0;
+        padding-inline: var(--cpd-space-8x) var(--cpd-space-4x);
+        border-bottom: 1px solid var(--roomlist-separator-color);
+        background-color: transparent;
+        animation: mx_signal_fade 160ms linear 40ms both;
+
+        /* The header's own hover tint draws a bar back. */
+        &:hover {
+            background-color: transparent;
+        }
+
+        /* No avatars anywhere in Signal. */
+        > .mx_BaseAvatar {
+            display: none;
+        }
+    }
+
+    .mx_RoomHeader_heading {
+        font: var(--cpd-font-body-lg-semibold);
+        font-size: 15px;
+    }
+
+    /* ---- Timeline: IRC, time 44 / name 72 / text, gap 12, rows of 28px ---- */
+    .mx_RoomView {
+        --RoomView_MessageList-padding: var(--cpd-space-8x);
+    }
+
+    .mx_IRCLayout {
+        /* Element reads these as the widths of its IRC columns; the avatar column is gone, so its width is 0. The name
+           width is written inline by the layout from the ircDisplayNameWidth setting, whose levels leave no room for a
+           config default, so only !important sets the spec's fixed 72px. Signal's grid is fixed, so the drag handle
+           that would change it is removed. */
+        --name-width: 72px !important;
+        --MessageTimestamp-width: 44px;
+        --right-padding: var(--cpd-space-3x);
+        --icon-width: 0px;
+        --irc-line-height: 20px;
+        font-feature-settings: "tnum";
+    }
+
+    .mx_IRCLayout .mx_ProfileResizer {
+        display: none;
+    }
+
+    /* The tile's module class defines these on the tile itself, so the layout's own values would not reach it. */
+    .mx_IRCLayout .mx_EventTile {
+        --event-tile-irc-right-padding: var(--cpd-space-3x);
+        --event-tile-irc-icon-width: 0px;
+        --event-tile-irc-line-height: 20px;
+        --event-tile-irc-slot-height: 20px;
+        padding-block: var(--cpd-space-1x);
+        animation: mx_signal_rise 220ms cubic-bezier(0.2, 0.8, 0.2, 1) 60ms both;
+
+        /* Rows rise top to bottom: the last four tiles are staggered by 20ms. */
+        &:nth-last-child(3) {
+            animation-delay: 80ms;
+        }
+
+        &:nth-last-child(2) {
+            animation-delay: 100ms;
+        }
+
+        &:nth-last-child(1) {
+            animation-delay: 120ms;
+        }
+
+        /* The slot wrappers have only hashed class names, so match on their stable part. */
+        > [class*="_slotAvatar_"] {
+            display: none;
+        }
+
+        > [class*="_slotSender_"] {
+            margin-inline-end: var(--right-padding);
+        }
+
+        /* The time hangs from the column's left edge. */
+        > [class*="_slotTimestamp_"] {
+            justify-content: flex-start;
+            text-align: start;
+        }
+
+        .mx_MessageTimestamp {
+            font-family: var(--font-family-monospace);
+            font-size: 12px;
+            line-height: 20px;
+            font-variant-numeric: tabular-nums;
+            color: var(--tertiary-content);
+        }
+
+        .mx_DisambiguatedProfile {
+            padding-block: 0;
+            line-height: 20px;
+            text-align: end;
+        }
+
+        /* Names are secondary grey, flush right against the text; Element's per-user name colours would be a
+           palette of their own. */
+        .mx_DisambiguatedProfile_displayName {
+            color: var(--cpd-color-text-secondary);
+            font-weight: 600;
+            text-align: end;
+        }
+
+        /* A name another member shares: the Matrix ID is what tells them apart, so it stays visible beside the name,
+           in mono. This one row's name column grows to hold it. */
+        > [class*="_slotSender_"]:has(.mx_DisambiguatedProfile_mxid) {
+            width: auto;
+            min-width: var(--name-width);
+        }
+
+        .mx_DisambiguatedProfile:has(.mx_DisambiguatedProfile_mxid) {
+            display: flex;
+            width: auto;
+            justify-content: flex-end;
+            gap: var(--cpd-space-2x);
+            overflow: visible;
+        }
+
+        .mx_DisambiguatedProfile_mxid {
+            visibility: visible;
+            padding-inline: 0;
+            margin: 0;
+            font-family: var(--font-family-monospace);
+            font-size: 12px;
+            color: var(--tertiary-content);
+        }
+    }
+
+    /* Day labels sit in the time column, with a hairline running on from them. */
+    .mx_TimelineSeparator {
+        margin-block: var(--cpd-space-4x) var(--cpd-space-1x);
+        font-family: var(--font-family-monospace);
+        font-size: 12px;
+        line-height: 20px;
+        color: var(--tertiary-content);
+
+        > hr:first-of-type {
+            display: none;
+        }
+
+        > hr {
+            border-color: var(--roomlist-separator-color);
+        }
+
+        /* The label's own box is padded by 25px so that it sits between the rules; here it hangs from the edge. */
+        > [class*="_content_"] {
+            padding: 0 var(--cpd-space-3x) 0 0;
+        }
+    }
+
+    /* ---- Composer: a bordered box with 2px corners ---- */
+    .mx_MessageComposer_wrapper {
+        border-top: none;
+        padding: 0 var(--cpd-space-8x) var(--cpd-space-6x);
+    }
+
+    .mx_MessageComposer_row {
+        position: relative;
+        box-sizing: border-box;
+        min-height: var(--cpd-space-12x);
+        padding: 0 var(--cpd-space-2x) 0 var(--cpd-space-10x);
+        border: 1px solid var(--cpd-color-border-interactive-secondary);
+        border-radius: 2px;
+        background-color: transparent;
+
+        &:focus-within {
+            border-color: var(--cpd-color-border-focused);
+        }
+    }
+
+    .mx_MessageComposer_e2eIconWrapper {
+        left: var(--cpd-space-3x);
+        top: 50%;
+        translate: 0 -50%;
+    }
+
+    /* ---- Right panel: 248px, square rows, no avatars ---- */
+    /* The resizer writes width, min-width and max-width inline on this wrapper, so only !important sets the column. */
+    .mx_RightPanel_ResizeWrapper {
+        min-width: 248px !important;
+        max-width: 248px !important;
+    }
+
+    .mx_RightPanel {
+        border-left: none;
+        background-color: var(--cpd-color-bg-subtle-secondary);
+        animation: mx_signal_fade 160ms linear 60ms both;
+    }
+
+    .mx_MemberTileView {
+        height: var(--cpd-space-9x);
+        padding-block: 0;
+        border-bottom: none;
+        border-radius: 2px;
+        align-items: center;
+
+        &:hover {
+            background-color: var(--cpd-color-bg-action-tertiary-hovered);
+        }
+
+        .mx_MemberTileView_avatar {
+            display: none;
+        }
+    }
+
+    .mx_MemberListHeaderView_label {
+        font-family: var(--font-family-monospace);
+        font-size: 12px;
+        color: var(--tertiary-content);
+    }
+
+    /* ---- Motion: panes fade in once, linear, from the left; hover has no transition ---- */
+    .mx_SpacePanel {
+        animation: mx_signal_fade 160ms linear both;
+    }
+
+    .mx_RoomListPanel {
+        animation: mx_signal_fade 160ms linear 30ms both;
+    }
+
+    .mx_RoomView_timeline,
+    .mx_MessageComposer {
+        animation: mx_signal_fade 160ms linear 40ms both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .mx_SpacePanel,
+        .mx_RoomListPanel,
+        .mx_RoomHeader,
+        .mx_RoomView_timeline,
+        .mx_MessageComposer,
+        .mx_RightPanel,
+        .mx_IRCLayout .mx_EventTile {
+            animation: none;
+        }
+    }
+}
+
+@keyframes mx_signal_fade {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes mx_signal_rise {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
