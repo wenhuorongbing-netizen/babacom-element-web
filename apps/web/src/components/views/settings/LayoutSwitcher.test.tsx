@@ -44,62 +44,6 @@ describe("<LayoutSwitcher />", () => {
         vi.mocked(matrixClient).getProfileInfo.mockResolvedValue(profileInfo);
     });
 
-    describe("following the theme", () => {
-        const followSwitch = (): HTMLElement => screen.getByRole("switch", { name: "Follow the theme" });
-
-        beforeEach(async () => {
-            await SettingsStore.setValue("theme", null, SettingLevel.DEVICE, "custom-Signal");
-            await SettingsStore.setValue("babacom.layoutFollowsTheme", null, SettingLevel.DEVICE, true);
-            // A BabaCom theme with a layout, the way config.babacom.json defines it.
-            SdkConfig.put({
-                setting_defaults: {
-                    custom_themes: [{ name: "Signal", babacom: { id: "signal", layout: "irc", compact: true } }],
-                },
-            });
-        });
-
-        afterEach(async () => {
-            await SettingsStore.setValue("theme", null, SettingLevel.DEVICE, "light");
-            SdkConfig.reset();
-        });
-
-        it("is hidden for a theme without a layout", async () => {
-            await SettingsStore.setValue("theme", null, SettingLevel.DEVICE, "light");
-            await renderLayoutSwitcher();
-            expect(screen.queryByRole("switch", { name: "Follow the theme" })).not.toBeInTheDocument();
-        });
-
-        it("is on by default", async () => {
-            await renderLayoutSwitcher();
-            expect(followSwitch()).toBeChecked();
-        });
-
-        it("turns off when a layout is picked by hand, and keeps that layout", async () => {
-            await renderLayoutSwitcher();
-            act(() => screen.getByRole("radio", { name: "Message bubbles" }).click());
-
-            await waitFor(() => expect(SettingsStore.getValue("babacom.layoutFollowsTheme")).toBe(false));
-            await waitFor(() => expect(followSwitch()).not.toBeChecked());
-            expect(SettingsStore.getValue("layout")).toBe(Layout.Bubble);
-        });
-
-        it("turns off when the compact switch is flipped", async () => {
-            await renderLayoutSwitcher();
-            act(() => screen.getByRole("switch", { name: "Show compact text and messages" }).click());
-
-            await waitFor(() => expect(SettingsStore.getValue("babacom.layoutFollowsTheme")).toBe(false));
-        });
-
-        it("applies the theme's layout when turned back on", async () => {
-            await SettingsStore.setValue("babacom.layoutFollowsTheme", null, SettingLevel.DEVICE, false);
-            await renderLayoutSwitcher();
-            act(() => followSwitch().click());
-
-            await waitFor(() => expect(SettingsStore.getValue("layout")).toBe(Layout.IRC));
-            expect(SettingsStore.getValue("babacom.layoutFollowsTheme")).toBe(true);
-        });
-    });
-
     it("should render", async () => {
         const { asFragment } = await renderLayoutSwitcher();
         expect(asFragment()).toMatchSnapshot();
@@ -154,6 +98,65 @@ describe("<LayoutSwitcher />", () => {
                 '[data-testid="event-tile-slot-sender"] [data-event-layout="group"]',
             );
             expect(groupPreviewSender).toHaveAttribute("data-event-density", "default");
+        });
+    });
+
+    describe("following the theme", () => {
+        const followSwitch = (): HTMLElement => screen.getByRole("switch", { name: "Follow the theme" });
+
+        beforeEach(async () => {
+            await SettingsStore.setValue("theme", null, SettingLevel.DEVICE, "custom-Signal");
+            await SettingsStore.setValue("babacom.layoutFollowsTheme", null, SettingLevel.DEVICE, true);
+            // A BabaCom theme with a layout, the way config.babacom.json defines it.
+            SdkConfig.put({
+                setting_defaults: {
+                    custom_themes: [{ name: "Signal", babacom: { id: "signal", layout: "irc", compact: true } }],
+                },
+            });
+        });
+
+        // Put back every setting these tests write, so later tests start from the defaults.
+        afterEach(async () => {
+            await SettingsStore.setValue("theme", null, SettingLevel.DEVICE, "light");
+            await SettingsStore.setValue("babacom.layoutFollowsTheme", null, SettingLevel.DEVICE, null);
+            await SettingsStore.setValue("useCompactLayout", null, SettingLevel.DEVICE, null);
+            SdkConfig.reset();
+        });
+
+        it("is hidden for a theme without a layout", async () => {
+            await SettingsStore.setValue("theme", null, SettingLevel.DEVICE, "light");
+            await renderLayoutSwitcher();
+            expect(screen.queryByRole("switch", { name: "Follow the theme" })).not.toBeInTheDocument();
+        });
+
+        it("is on by default", async () => {
+            await renderLayoutSwitcher();
+            expect(followSwitch()).toBeChecked();
+        });
+
+        it("turns off when a layout is picked by hand, and keeps that layout", async () => {
+            await renderLayoutSwitcher();
+            act(() => screen.getByRole("radio", { name: "Message bubbles" }).click());
+
+            await waitFor(() => expect(SettingsStore.getValue("babacom.layoutFollowsTheme")).toBe(false));
+            await waitFor(() => expect(followSwitch()).not.toBeChecked());
+            expect(SettingsStore.getValue("layout")).toBe(Layout.Bubble);
+        });
+
+        it("turns off when the compact switch is flipped", async () => {
+            await renderLayoutSwitcher();
+            act(() => screen.getByRole("switch", { name: "Show compact text and messages" }).click());
+
+            await waitFor(() => expect(SettingsStore.getValue("babacom.layoutFollowsTheme")).toBe(false));
+        });
+
+        it("applies the theme's layout when turned back on", async () => {
+            await SettingsStore.setValue("babacom.layoutFollowsTheme", null, SettingLevel.DEVICE, false);
+            await renderLayoutSwitcher();
+            act(() => followSwitch().click());
+
+            await waitFor(() => expect(SettingsStore.getValue("layout")).toBe(Layout.IRC));
+            expect(SettingsStore.getValue("babacom.layoutFollowsTheme")).toBe(true);
         });
     });
 });
