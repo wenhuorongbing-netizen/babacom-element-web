@@ -8,15 +8,12 @@ Please see LICENSE files in the repository root for full details.
 
 // @vitest-environment happy-dom
 
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect } from "vitest";
 
 import SettingsStore from "../SettingsStore";
 import ThemeWatcher from "./ThemeWatcher";
-import { applyThemeLayout } from "../../themeLayout";
 import { type SettingLevel } from "../SettingLevel";
 import { type SettingKey, type Settings } from "../Settings.tsx";
-
-vi.mock("../../themeLayout", () => ({ applyThemeLayout: vi.fn().mockResolvedValue(undefined) }));
 
 function makeMatchMedia(values: any) {
     class FakeMediaQueryList {
@@ -211,28 +208,5 @@ describe("ThemeWatcher", function () {
         const themeWatcher = new ThemeWatcher();
         expect(themeWatcher.getEffectiveTheme()).toBe("custom-darkula");
         expect(themeWatcher.isUserOnDarkTheme()).toBe(true);
-    });
-
-    describe("message layout", () => {
-        it("applies the new theme's layout when the theme changes", () => {
-            global.matchMedia = makeMatchMedia({});
-            SettingsStore.getValueAt = makeGetValueAt({ theme: "light" });
-            const themeWatcher = new ThemeWatcher();
-
-            themeWatcher.recheck("custom-Signal");
-
-            expect(applyThemeLayout).toHaveBeenCalledExactlyOnceWith("custom-Signal");
-        });
-
-        it("leaves the layout alone when the theme stays the same", () => {
-            vi.mocked(applyThemeLayout).mockClear();
-            global.matchMedia = makeMatchMedia({});
-            SettingsStore.getValueAt = makeGetValueAt({ theme: "light" });
-            const themeWatcher = new ThemeWatcher();
-
-            themeWatcher.recheck("light");
-
-            expect(applyThemeLayout).not.toHaveBeenCalled();
-        });
     });
 });

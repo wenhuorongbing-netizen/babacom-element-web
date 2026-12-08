@@ -5,6 +5,8 @@ SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
 Please see LICENSE files in the repository root for full details.
 */
 
+import { logger } from "matrix-js-sdk/src/logger";
+
 import SettingsStore from "./settings/SettingsStore";
 import { SettingLevel } from "./settings/SettingLevel";
 import type { Layout } from "./settings/enums/Layout";
@@ -24,6 +26,14 @@ export async function applyThemeLayout(themeId: string): Promise<void> {
     await SettingsStore.setValue("layout", null, SettingLevel.DEVICE, themeLayout.layout as Layout);
     // Written even where the layout hides it (see IncompatibleController), so Modern shows it again later.
     await SettingsStore.setValue("useCompactLayout", null, SettingLevel.DEVICE, themeLayout.compact);
+}
+
+/**
+ * Listener for the app's ThemeWatcher change event: applies the new theme's layout. A failed write is logged, not
+ * thrown, so it never blocks the theme change itself.
+ */
+export function onThemeChange(themeId: string): void {
+    applyThemeLayout(themeId).catch((e) => logger.warn("Could not apply the theme's layout", e));
 }
 
 /** Turn following on or off. Turning it on applies the current theme's layout straight away. */

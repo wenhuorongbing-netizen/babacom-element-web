@@ -9,10 +9,12 @@ Please see LICENSE files in the repository root for full details.
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { logger } from "matrix-js-sdk/src/logger";
+
 import SettingsStore from "./settings/SettingsStore";
 import { SettingLevel } from "./settings/SettingLevel";
 import { Layout } from "./settings/enums/Layout";
-import { applyThemeLayout, setCompactByHand, setFollowingTheme, setLayoutByHand } from "./themeLayout";
+import { applyThemeLayout, onThemeChange, setCompactByHand, setFollowingTheme, setLayoutByHand } from "./themeLayout";
 import { getBabacomLayout } from "./theme";
 
 vi.mock("./theme", () => ({ getBabacomLayout: vi.fn() }));
@@ -103,6 +105,24 @@ describe("themeLayout", () => {
             await setCompactByHand(true);
             expect(SettingsStore.getValue("babacom.layoutFollowsTheme")).toBe(false);
             expect(SettingsStore.getValue("useCompactLayout")).toBe(true);
+        });
+    });
+
+    describe("onThemeChange", () => {
+        it("applies the new theme's layout", async () => {
+            onThemeChange("custom-Signal");
+            await vi.waitFor(() => expect(SettingsStore.getValue("layout")).toBe(Layout.IRC));
+        });
+
+        it("logs rather than throws when the layout cannot be written", async () => {
+            const warn = vi.spyOn(logger, "warn").mockImplementation(() => {});
+            vi.spyOn(SettingsStore, "setValue").mockRejectedValueOnce(new Error("read-only"));
+
+            expect(() => onThemeChange("custom-Signal")).not.toThrow();
+            await vi.waitFor(() =>
+                expect(warn).toHaveBeenCalledWith("Could not apply the theme's layout", expect.any(Error)),
+            );
+            vi.restoreAllMocks();
         });
     });
 });
