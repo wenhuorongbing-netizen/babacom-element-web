@@ -169,6 +169,7 @@
                     "monospace": "\"Geist Mono\", var(--emoji-font-family), \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Courier\", monospace, \"Noto Color Emoji\""
                 },
                 "compound": {
+                    "--cpd-radius-pill-effect": "2px",
                     "--cpd-color-theme-bg": "#111417",
                     "--cpd-color-bg-canvas-default": "#111417",
                     "--cpd-color-bg-subtle-secondary": "#0C0F11",
