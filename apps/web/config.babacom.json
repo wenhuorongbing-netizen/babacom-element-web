@@ -40,7 +40,8 @@
                 "name": "Ember Den",
                 "is_dark": true,
                 "babacom": {
-                    "id": "ember"
+                    "id": "ember",
+                    "callLayout": "spotlight"
                 },
                 "colors": {
                     "accent-color": "#B35A1B",
@@ -195,7 +196,8 @@
                 "name": "Night",
                 "is_dark": true,
                 "babacom": {
-                    "id": "night"
+                    "id": "night",
+                    "callLayout": "grid"
                 },
                 "colors": {
                     "accent-color": "#0E7A5C",
