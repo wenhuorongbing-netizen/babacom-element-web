@@ -8,8 +8,8 @@ Please see LICENSE files in the repository root for full details.
 /*
  * 夜航 Night: layout, density, radii and motion. Spec: docs/babacom-themes/night.md.
  * Colours and fonts come from the theme's tokens in config.babacom.json; this file only places things, and it
- * reads tokens without ever setting one. The one literal colour is the own-bubble fill, which the spec lists as
- * "none": it is not a Compound token, so it is set on Element's own bubble variable.
+ * reads tokens without ever setting one. The own-bubble fill has no Compound token, so it comes from the theme's
+ * colors.own-bubble-background (set on <body> as --own-bubble-background) through Element's bubble variable.
  * Everything hangs from [data-babacom-theme="night"] on <body>, so no other theme sees any of it. Night uses the
  * bubble message layout; the tile rules only match tiles that carry the bubble layout's class.
  */
@@ -158,7 +158,7 @@ Please see LICENSE files in the repository root for full details.
         --event-tile-bubble-line-margin-inline-start: 0px;
         --event-tile-bubble-line-margin-inline-end: 0px;
         --event-tile-bubble-other-background: var(--cpd-color-bg-subtle-primary);
-        --event-tile-bubble-self-background: #212c3a;
+        --event-tile-bubble-self-background: var(--own-bubble-background, var(--cpd-color-bg-subtle-primary));
         --event-tile-bubble-hover-background: transparent;
 
         /* 24px between groups of messages. Informational rows keep their own spacing. */

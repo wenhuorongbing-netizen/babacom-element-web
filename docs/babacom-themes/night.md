@@ -11,7 +11,7 @@ Artboards: `C-Main` (text channel) and `C-Voice` (voice channel) on the [design 
 | Window ground (space bar, room list, member rail)                          | `#08090B`                          | `--cpd-color-bg-subtle-secondary`                                         |
 | Timeline sheet (floating)                                                  | `#0E1014`                          | `--cpd-color-bg-canvas-default`                                           |
 | Raised layer: others' bubbles, call event, tiles, selected room row, hover | `#171A20`                          | `--cpd-color-bg-subtle-primary`                                           |
-| Own bubble                                                                 | `#212C3A`                          | none (bubble-layout own-bubble variable)                                  |
+| Own bubble                                                                 | `#212C3A`                          | `colors.own-bubble-background`, read by the bubble layout                 |
 | Dimmed tile (muted participant)                                            | `#13161B`                          | none                                                                      |
 | Tooltip, space tile, kbd                                                   | `#232831` / `#2A303A`              | none                                                                      |
 | Text primary                                                               | `#F1F2F5`                          | `--cpd-color-text-primary`                                                |
