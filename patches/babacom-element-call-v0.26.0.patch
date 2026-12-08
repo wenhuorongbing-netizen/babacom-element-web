@@ -1,5 +1,5 @@
 diff --git a/locales/en/app.json b/locales/en/app.json
-index f3d568b..1c43204 100644
+index f3d568b..4457342 100644
 --- a/locales/en/app.json
 +++ b/locales/en/app.json
 @@ -4,6 +4,7 @@
@@ -95,7 +95,15 @@ index f3d568b..1c43204 100644
    "screenshare_button_label": "Share screen",
    "settings": {
      "advanced_camera_description": "Configure resolution, framerate, bitrate, and codec for camera video. Changes apply on next call join.",
-@@ -272,8 +312,13 @@
+@@ -249,6 +289,7 @@
+     "resolution_label": "Resolution",
+     "screen_share_header": "Screen sharing"
+   },
++  "stage_share_caption": "{{name}} is sharing their screen",
+   "star_rating_input_label_one": "{{count}} star",
+   "star_rating_input_label_other": "{{count}} stars",
+   "start_new_call": "Start new call",
+@@ -272,8 +313,13 @@
      "expand": "Expand",
      "mute_for_me": "Mute for me",
      "muted_for_me": "Muted for me",
@@ -17882,7 +17890,7 @@ index 5ebd2ce..89ade19 100644
 +    }, [] as T[]);
  }
 diff --git a/locales/zh-Hans/app.json b/locales/zh-Hans/app.json
-index 55684bc..669b997 100644
+index 55684bc..afbad16 100644
 --- a/locales/zh-Hans/app.json
 +++ b/locales/zh-Hans/app.json
 @@ -3,6 +3,7 @@
@@ -17974,7 +17982,15 @@ index 55684bc..669b997 100644
    "screenshare_button_label": "屏幕共享",
    "settings": {
      "audio_tab": {
-@@ -248,8 +287,13 @@
+@@ -227,6 +266,7 @@
+       "show_hand_raised_timer_label": "显示举手持续时间"
+     }
+   },
++  "stage_share_caption": "{{name}} 正在共享屏幕",
+   "star_rating_input_label_other": "{{count}} 个星",
+   "start_new_call": "开始新通话",
+   "start_video_button_label": "开始视频",
+@@ -248,8 +288,13 @@
      "expand": "展开",
      "mute_for_me": "为我静音",
      "muted_for_me": "为我静音",
@@ -20205,10 +20221,10 @@ index 0000000..65e32e5
 +};
 diff --git a/src/list/ShareArea.module.css b/src/list/ShareArea.module.css
 new file mode 100644
-index 0000000..1b8611d
+index 0000000..e13505d
 --- /dev/null
 +++ b/src/list/ShareArea.module.css
-@@ -0,0 +1,14 @@
+@@ -0,0 +1,22 @@
 +/*
 +Copyright 2026 Jack
 +
@@ -20222,6 +20238,14 @@ index 0000000..1b8611d
 +  min-block-size: 0;
 +  min-inline-size: 0;
 +  overflow: hidden;
++  display: flex;
++  flex-direction: column;
++}
++
++/* The share tile fills the area it is given */
++.area > * {
++  flex: 1 1 0;
++  min-block-size: 0;
 +}
 diff --git a/src/list/ShareArea.tsx b/src/list/ShareArea.tsx
 new file mode 100644
@@ -20261,10 +20285,10 @@ index 0000000..47e74e7
 +};
 diff --git a/src/list/testMedia.ts b/src/list/testMedia.ts
 new file mode 100644
-index 0000000..48ddabc
+index 0000000..0e19dab
 --- /dev/null
 +++ b/src/list/testMedia.ts
-@@ -0,0 +1,61 @@
+@@ -0,0 +1,64 @@
 +/*
 +Copyright 2026 Jack
 +
@@ -20304,14 +20328,17 @@ index 0000000..48ddabc
 +  );
 +}
 +
-+export function shareTile(userId: string): SpotlightTileViewModel {
++export function shareTile(
++  userId: string,
++  name = "share",
++): SpotlightTileViewModel {
 +  return new SpotlightTileViewModel(
 +    constant([
 +      {
 +        type: "screen share",
 +        id: "share-" + userId,
 +        userId,
-+        displayName$: constant("share"),
++        displayName$: constant(name),
 +      } as unknown as MediaViewModel,
 +    ]),
 +    constant(false),
@@ -20640,10 +20667,10 @@ index 91ba065..a3f1792 100644
    );
 diff --git a/src/stage/StageLayout.module.css b/src/stage/StageLayout.module.css
 new file mode 100644
-index 0000000..fb9bc91
+index 0000000..4bbf780
 --- /dev/null
 +++ b/src/stage/StageLayout.module.css
-@@ -0,0 +1,96 @@
+@@ -0,0 +1,100 @@
 +/*
 +Copyright 2026 Jack
 +
@@ -20652,35 +20679,33 @@ index 0000000..fb9bc91
 +*/
 +
 +.layout {
-+  display: flex;
-+  flex-direction: column;
++  display: grid;
++  grid-template-columns: minmax(0, 1fr);
++  grid-template-rows: minmax(0, 1fr);
 +  flex: 1 1 0;
 +  min-block-size: 0;
-+  gap: var(--cpd-space-6x);
++  gap: var(--cpd-space-8x);
 +  padding: var(--cpd-space-4x) var(--cpd-space-8x);
 +  overflow-y: auto;
 +}
 +
-+.band {
-+  display: flex;
-+  flex-wrap: wrap;
-+  align-items: flex-start;
-+  gap: var(--cpd-space-8x);
++/* With a share, the aside is a column of its own */
++.layout[data-sharing="true"] {
++  grid-template-columns: minmax(240px, 360px) minmax(0, 1fr);
++}
++
++.aside {
++  min-inline-size: 0;
 +}
 +
 +.timer {
-+  flex: 0 0 auto;
 +  color: var(--cpd-color-text-primary);
-+  font-size: 96px;
++  font-size: clamp(64px, 9vw, 136px);
 +  line-height: 1;
 +  font-weight: var(--cpd-font-weight-semibold);
 +  font-variant-numeric: tabular-nums;
 +  letter-spacing: -0.055em;
-+}
-+
-+.people {
-+  flex: 1 1 280px;
-+  min-inline-size: 0;
++  margin-block-end: var(--cpd-space-6x);
 +}
 +
 +.heading {
@@ -20704,19 +20729,11 @@ index 0000000..fb9bc91
 +
 +.item {
 +  display: flex;
-+  align-items: center;
-+  justify-content: space-between;
-+  gap: var(--cpd-space-4x);
++  flex-direction: column;
++  gap: var(--cpd-space-1x);
++  padding-block: var(--cpd-space-2x);
 +  min-block-size: 40px;
 +  border-block-end: 1px solid var(--cpd-color-bg-subtle-secondary);
-+}
-+
-+.who {
-+  display: flex;
-+  align-items: baseline;
-+  flex-wrap: wrap;
-+  gap: var(--cpd-space-2x);
-+  min-inline-size: 0;
 +}
 +
 +.name {
@@ -20740,12 +20757,26 @@ index 0000000..fb9bc91
 +  color: var(--cpd-color-text-secondary);
 +  overflow-wrap: anywhere;
 +}
++
++.share {
++  display: flex;
++  flex-direction: column;
++  gap: var(--cpd-space-2x);
++  margin: 0;
++  min-inline-size: 0;
++  min-block-size: 0;
++}
++
++.caption {
++  font: var(--cpd-font-body-sm-regular);
++  color: var(--cpd-color-text-secondary);
++}
 diff --git a/src/stage/StageLayout.test.tsx b/src/stage/StageLayout.test.tsx
 new file mode 100644
-index 0000000..81c51d4
+index 0000000..cb40cf5
 --- /dev/null
 +++ b/src/stage/StageLayout.test.tsx
-@@ -0,0 +1,77 @@
+@@ -0,0 +1,130 @@
 +/*
 +Copyright 2026 Jack
 +
@@ -20823,12 +20854,65 @@ index 0000000..81c51d4
 +  );
 +  expect(await axe(container)).toHaveNoViolations();
 +});
++
++test("puts the timer and the participants in an aside beside the share", () => {
++  render(
++    <StageLayout
++      layout={listLayoutOf(
++        "stage",
++        [userTile("Bob", "@bob:example.org")],
++        shareTile("@bob:example.org"),
++      )}
++      callDuration$={constant(0)}
++      renderSpotlight={() => <div>the share</div>}
++    />,
++  );
++  const aside = screen.getByRole("complementary");
++  expect(within(aside).getByRole("timer")).toBeVisible();
++  expect(
++    within(aside).getByRole("list", { name: "Participants" }),
++  ).toBeVisible();
++  const share = screen.getByRole("figure");
++  expect(within(share).getByText("the share")).toBeVisible();
++  // The aside comes first, so it is the left column
++  expect(
++    aside.compareDocumentPosition(share) & Node.DOCUMENT_POSITION_FOLLOWING,
++  ).toBeTruthy();
++});
++
++test("says in a caption under the share who is sharing", () => {
++  render(
++    <StageLayout
++      layout={listLayoutOf(
++        "stage",
++        [userTile("Bob", "@bob:example.org")],
++        shareTile("@bob:example.org", "Bob"),
++      )}
++      callDuration$={constant(0)}
++      renderSpotlight={() => <div>the share</div>}
++    />,
++  );
++  expect(screen.getByRole("figure")).toHaveAccessibleName(
++    "Bob is sharing their screen",
++  );
++});
++
++test("has no share figure when nobody is sharing", () => {
++  render(
++    <StageLayout
++      layout={listLayoutOf("stage", [])}
++      callDuration$={constant(0)}
++      renderSpotlight={() => null}
++    />,
++  );
++  expect(screen.queryByRole("figure")).toBeNull();
++});
 diff --git a/src/stage/StageLayout.tsx b/src/stage/StageLayout.tsx
 new file mode 100644
-index 0000000..d979946
+index 0000000..c3d5f3a
 --- /dev/null
 +++ b/src/stage/StageLayout.tsx
-@@ -0,0 +1,93 @@
+@@ -0,0 +1,109 @@
 +/*
 +Copyright 2026 Jack
 +
@@ -20840,7 +20924,7 @@ index 0000000..d979946
 +import { useTranslation } from "react-i18next";
 +
 +import { type ListLayout } from "../state/layout-types";
-+import { type Behavior } from "../state/Behavior";
++import { constant, type Behavior } from "../state/Behavior";
 +import { type GridTileViewModel } from "../state/TileViewModel";
 +import { formatCallDuration } from "../state/callDuration";
 +import { ParticipantState } from "../list/ParticipantState";
@@ -20858,17 +20942,30 @@ index 0000000..d979946
 +  const p = useParticipant(tile, sharing);
 +  return (
 +    <li className={styles.item} data-speaking={p.speaking}>
-+      <span className={styles.who}>
-+        <span className={styles.name}>
-+          {p.name}
-+          {p.local && (
-+            <span className={styles.you}> {t("participant_you")}</span>
-+          )}
-+        </span>
-+        <span className={styles.id}>{p.userId}</span>
++      <span className={styles.name}>
++        {p.name}
++        {p.local && <span className={styles.you}> {t("participant_you")}</span>}
 +      </span>
++      <span className={styles.id}>{p.userId}</span>
 +      <ParticipantState status={p.status} />
 +    </li>
++  );
++};
++
++/** The share with a caption saying whose it is. */
++const Share: FC<{
++  layout: ListLayout;
++  renderSpotlight: (width: number, height: number) => ReactNode;
++}> = ({ layout, renderSpotlight }) => {
++  const { t } = useTranslation();
++  const media = useBehavior(layout.spotlight?.media$ ?? constant([]));
++  const name = useBehavior(media[0]?.displayName$ ?? constant(""));
++  const caption = t("stage_share_caption", { name });
++  return (
++    <figure className={styles.share} aria-label={caption}>
++      <ShareArea renderSpotlight={renderSpotlight} />
++      <figcaption className={styles.caption}>{caption}</figcaption>
++    </figure>
 +  );
 +};
 +
@@ -20881,8 +20978,8 @@ index 0000000..d979946
 +}
 +
 +/**
-+ * The screen share across the full width, with a large call timer and the
-+ * participants set as a list beneath it.
++ * Two columns: an aside with a large call timer and the participants set as a
++ * list, and the screen share, if there is one, filling the rest.
 + */
 +export const StageLayout: FC<Props> = ({
 +  layout,
@@ -20893,9 +20990,11 @@ index 0000000..d979946
 +  const sharing = useSharingUserIds(layout);
 +  const seconds = useBehavior(callDuration$);
 +  return (
-+    <div className={styles.layout}>
-+      {layout.spotlight && <ShareArea renderSpotlight={renderSpotlight} />}
-+      <div className={styles.band}>
++    <div
++      className={styles.layout}
++      data-sharing={layout.spotlight !== undefined}
++    >
++      <aside className={styles.aside}>
 +        <div
 +          className={styles.timer}
 +          role="timer"
@@ -20903,22 +21002,23 @@ index 0000000..d979946
 +        >
 +          {formatCallDuration(seconds)}
 +        </div>
-+        <section className={styles.people}>
-+          <h2 className={styles.heading} aria-hidden>
-+            {t("participant_list_label")}{" "}
-+            <span className={styles.count}>{layout.participants.length}</span>
-+          </h2>
-+          <ul className={styles.list} aria-label={t("participant_list_label")}>
-+            {layout.participants.map((tile) => (
-+              <Item
-+                key={tile.id}
-+                tile={tile}
-+                sharing={sharing.has(tile.media$.value.userId)}
-+              />
-+            ))}
-+          </ul>
-+        </section>
-+      </div>
++        <h2 className={styles.heading} aria-hidden>
++          {t("participant_list_label")}{" "}
++          <span className={styles.count}>{layout.participants.length}</span>
++        </h2>
++        <ul className={styles.list} aria-label={t("participant_list_label")}>
++          {layout.participants.map((tile) => (
++            <Item
++              key={tile.id}
++              tile={tile}
++              sharing={sharing.has(tile.media$.value.userId)}
++            />
++          ))}
++        </ul>
++      </aside>
++      {layout.spotlight && (
++        <Share layout={layout} renderSpotlight={renderSpotlight} />
++      )}
 +    </div>
 +  );
 +};
