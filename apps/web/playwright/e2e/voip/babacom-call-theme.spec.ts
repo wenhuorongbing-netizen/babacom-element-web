@@ -61,7 +61,8 @@ test.describe("BabaCom call theme", () => {
             await page.getByRole("menuitem", { name: "Element Call" }).click();
             await expect(callFrame(page).getByTestId("lobby_joinCall")).toBeVisible({ timeout: 60_000 });
             await callFrame(page).getByTestId("lobby_joinCall").click();
-            await expect(callFrame(page).getByTestId("videoTile")).toHaveCount(1, { timeout: 30_000 });
+            // Ember opens in spotlight, which shows the one participant twice: in the spotlight and in the strip.
+            await expect(callFrame(page).getByTestId("videoTile").first()).toBeVisible({ timeout: 30_000 });
 
             const widgetBody = callFrame(page).locator("body");
             const ember = themes.find((theme) => theme.babacom.id === "ember")!;
