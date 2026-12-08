@@ -79,6 +79,7 @@ describe("BabaCom themes in config.babacom.json", () => {
         const night = themes.find((t) => t.babacom?.id === "night")!;
         const bubble = night.colors?.["own-bubble-background"];
         expect(bubble).toMatch(/^#[0-9A-F]{6}$/i);
-        expect(contrast(night.compound!["--cpd-color-text-primary"], bubble!)).toBeGreaterThanOrEqual(4.5);
+        const text = night.compound?.["--cpd-color-text-primary"];
+        expect(contrast(text!, bubble!)).toBeGreaterThanOrEqual(4.5);
     });
 });
