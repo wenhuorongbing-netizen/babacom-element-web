@@ -35,6 +35,7 @@
         "UIFeature.thirdPartyId": false,
         "UIFeature.passwordReset": false,
         "use_system_theme": false,
+        "alwaysShowTimestamps": true,
         "custom_themes": [
             {
                 "name": "Ember Den",
