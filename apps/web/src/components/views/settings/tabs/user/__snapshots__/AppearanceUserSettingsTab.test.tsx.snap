@@ -36,6 +36,7 @@ exports[`AppearanceUserSettingsTab > should render 1`] = `
               >
                 <div
                   class="_inline-field_1o4d9_33 mx_ThemeChoicePanel_themeSelector mx_ThemeChoicePanel_themeSelector_disabled cpd-theme-light"
+                  data-theme-preview=""
                 >
                   <div
                     class="_inline-field-control_1o4d9_45"
@@ -70,6 +71,7 @@ exports[`AppearanceUserSettingsTab > should render 1`] = `
                 </div>
                 <div
                   class="_inline-field_1o4d9_33 mx_ThemeChoicePanel_themeSelector mx_ThemeChoicePanel_themeSelector_disabled cpd-theme-dark"
+                  data-theme-preview=""
                 >
                   <div
                     class="_inline-field-control_1o4d9_45"
@@ -104,6 +106,7 @@ exports[`AppearanceUserSettingsTab > should render 1`] = `
                 </div>
                 <div
                   class="_inline-field_1o4d9_33 mx_ThemeChoicePanel_themeSelector mx_ThemeChoicePanel_themeSelector_disabled cpd-theme-light"
+                  data-theme-preview=""
                 >
                   <div
                     class="_inline-field-control_1o4d9_45"
