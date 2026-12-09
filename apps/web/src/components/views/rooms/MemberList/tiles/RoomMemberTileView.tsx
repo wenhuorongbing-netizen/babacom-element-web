@@ -70,10 +70,11 @@ export function RoomMemberTileView(props: IProps): JSX.Element {
         disambiguatedProfileVM.setUserStatus(userStatus);
     }, [disambiguatedProfileVM, userStatus]);
     const nameJSX = <DisambiguatedProfileView vm={disambiguatedProfileVM} className="mx_DisambiguatedProfile" />;
-    // Name the tile the way it reads: with the Matrix ID whenever the profile shows one.
-    const { displayIdentifier } = useViewModel(disambiguatedProfileVM);
+    // Name the tile the way it reads: the profile's own display name, with the Matrix ID whenever the profile shows
+    // one. `name` can't be used here, as the SDK has already appended the ID to it for a colliding name.
+    const { displayName, displayIdentifier } = useViewModel(disambiguatedProfileVM);
     const ariaLabel = displayIdentifier
-        ? _t("timeline|disambiguated_profile", { displayName: name, matrixId: displayIdentifier })
+        ? _t("timeline|disambiguated_profile", { displayName, matrixId: displayIdentifier })
         : name;
 
     const presenceState = member.presenceState;
