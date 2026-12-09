@@ -1,0 +1,77 @@
+/*
+Copyright 2026 Jack
+
+SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
+Please see LICENSE files in the repository root for full details.
+*/
+
+import { describe, expect, it } from "vitest";
+
+import config from "../config.babacom.json";
+
+interface BabaComTheme {
+    name: string;
+    babacom?: { id: string };
+    colors?: Record<string, string>;
+    compound?: Record<string, string>;
+}
+
+const themes = config.setting_defaults.custom_themes as BabaComTheme[];
+
+/** WCAG relative luminance of a `#RRGGBB` colour. */
+function luminance(hex: string): number {
+    const [r, g, b] = [1, 3, 5].map((i) => {
+        const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+        return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrast(a: string, b: string): number {
+    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+}
+
+// Every surface a BabaCom theme sets, and the colours drawn on them.
+const SURFACES = ["bg-canvas-default", "bg-subtle-secondary", "bg-subtle-primary"];
+const TEXT = ["text-primary", "text-secondary", "text-placeholder", "text-critical-primary", "text-action-accent"];
+const BOUNDARIES = ["border-interactive-secondary", "border-focused"];
+const SOLIDS = ["bg-action-primary-rest", "bg-action-primary-hovered", "bg-action-primary-pressed"];
+
+describe("BabaCom themes in config.babacom.json", () => {
+    it("ships the four themes with their ids, Ember Den first as the default", () => {
+        expect(themes.map((t) => [t.name, t.babacom?.id])).toEqual([
+            ["Ember Den", "ember"],
+            ["Ink", "ink"],
+            ["Signal", "signal"],
+            ["Night", "night"],
+        ]);
+        expect(config.default_theme).toBe("custom-Ember Den");
+    });
+
+    describe.each(themes.map((t) => [t.name, t] as const))("%s", (_name, theme) => {
+        const token = (name: string): string => {
+            const value = theme.compound?.[`--cpd-color-${name}`];
+            // Keyed by token name, so a missing token names itself in the failure.
+            expect({ [name]: value }).toEqual({ [name]: expect.stringMatching(/^#[0-9A-F]{6}$/i) });
+            return value!;
+        };
+
+        it.each(SURFACES.flatMap((bg) => TEXT.map((fg) => [fg, bg])))("%s on %s reaches 4.5:1", (fg, bg) => {
+            expect(contrast(token(fg), token(bg))).toBeGreaterThanOrEqual(4.5);
+        });
+
+        it.each(SURFACES.flatMap((bg) => BOUNDARIES.map((fg) => [fg, bg])))("%s on %s reaches 3:1", (fg, bg) => {
+            expect(contrast(token(fg), token(bg))).toBeGreaterThanOrEqual(3);
+        });
+
+        it.each(SOLIDS)("text-on-solid-primary on %s reaches 4.5:1", (bg) => {
+            expect(contrast(token("text-on-solid-primary"), token(bg))).toBeGreaterThanOrEqual(4.5);
+        });
+
+        it("has a legacy accent colour that carries white text", () => {
+            // Element's older components always put white text on accent-color.
+            expect(contrast(theme.colors!["accent-color"], "#FFFFFF")).toBeGreaterThanOrEqual(4.5);
+        });
+    });
+});

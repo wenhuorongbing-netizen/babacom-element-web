@@ -158,4 +158,38 @@ describe("<ThemeChoicePanel />", () => {
             expect(asFragment()).toMatchSnapshot();
         });
     });
+
+    describe("theme previews", () => {
+        const inkTheme = {
+            name: "Ink",
+            is_dark: false,
+            compound: { "--cpd-color-bg-canvas-default": "#f4efe6", "not-a-token": "red" },
+        };
+
+        beforeEach(async () => {
+            await SettingsStore.setValue("custom_themes", null, SettingLevel.DEVICE, [inkTheme]);
+        });
+
+        afterEach(() => {
+            SettingsStore.reset();
+        });
+
+        function previewOf(themeName: string): HTMLElement {
+            return screen.getByRole("radio", { name: themeName }).closest<HTMLElement>("[data-theme-preview]")!;
+        }
+
+        it("shows each custom theme in its own colours, whichever theme is active", () => {
+            render(<ThemeChoicePanel />);
+
+            const ink = previewOf(inkTheme.name);
+            expect(ink.style.getPropertyValue("--cpd-color-bg-canvas-default")).toBe("#f4efe6");
+            expect(ink.style.getPropertyValue("not-a-token")).toBe("");
+        });
+
+        it("marks built-in themes as previews without overriding their colours", () => {
+            render(<ThemeChoicePanel />);
+
+            expect(previewOf("Light").style.getPropertyValue("--cpd-color-bg-canvas-default")).toBe("");
+        });
+    });
 });

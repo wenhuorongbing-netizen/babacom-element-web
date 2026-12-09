@@ -21,6 +21,7 @@ import { Action } from "../../../dispatcher/actions";
 import { useTheme } from "../../../hooks/useTheme";
 import {
     findHighContrastTheme,
+    getCompoundTokens,
     getOrderedThemes,
     type CustomTheme as CustomThemeType,
     type ITheme,
@@ -127,6 +128,9 @@ function ThemeSelectors({ theme, disabled }: ThemeSelectorProps): JSX.Element {
                             "cpd-theme-light": !_theme.isDark,
                             "cpd-theme-dark": _theme.isDark,
                         })}
+                        // Each option previews its own theme, so it keeps that theme's tokens rather than the active one's.
+                        data-theme-preview=""
+                        style={_theme.tokens}
                         name="themeSelector"
                         key={_theme.id}
                         control={
@@ -149,7 +153,7 @@ function ThemeSelectors({ theme, disabled }: ThemeSelectorProps): JSX.Element {
 /**
  * Return all the available themes
  */
-function useThemes(): Array<ITheme & { isDark: boolean }> {
+function useThemes(): Array<ITheme & { isDark: boolean; tokens?: Record<string, string> }> {
     const customThemes = useSettingValue("custom_themes");
     return useMemo(() => {
         // Put the custom theme into a map
@@ -175,7 +179,8 @@ function useThemes(): Array<ITheme & { isDark: boolean }> {
         return allThemes.map((theme) => {
             const customTheme = customThemeMap.get(theme.name);
             const isDark = (customTheme ? customTheme.is_dark : theme.id.includes("dark")) || false;
-            return { ...theme, isDark };
+            const tokens = customTheme?.compound ? getCompoundTokens(customTheme.compound) : undefined;
+            return { ...theme, isDark, tokens };
         });
     }, [customThemes]);
 }
