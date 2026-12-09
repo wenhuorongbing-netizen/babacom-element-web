@@ -1,0 +1,63 @@
+# BabaCom's copy of matrix-org/matrix-web-i18n's i18n check (pinned at 6eda383 in static_analysis.yaml before this).
+# Same checks, with one difference: a PR may also edit zh_Hans.json. Upstream forbids hand edits to any file but
+# en_EN.json to protect its Weblate/Localazy sync; this fork has no such sync and writes its own Chinese strings.
+name: BabaCom i18n Check
+on:
+    workflow_call:
+        inputs:
+            hardcoded-words:
+                type: string
+                required: false
+                description: "Hardcoded words to disallow, e.g. 'Element'."
+            allowed-hardcoded-keys:
+                type: string
+                required: false
+                description: "i18n keys which ignore the forbidden word check."
+            path:
+                type: string
+                required: false
+                description: "Path to root of project to check"
+                default: "."
+permissions: {}
+jobs:
+    check:
+        runs-on: ubuntu-24.04
+        permissions:
+            contents: read
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  persist-credentials: false
+                  # The PR merge commit and its first parent, the base branch, to list the files the PR changed.
+                  fetch-depth: 2
+
+            - name: "Assert only en_EN and zh_Hans were modified"
+              if: github.event_name == 'pull_request'
+              env:
+                  STRINGS: ${{ inputs.path }}/src/i18n/strings/
+              run: |
+                  others=$(git diff --name-only HEAD^1 HEAD -- "$STRINGS" | grep -v -e '/en_EN\.json$' -e '/zh_Hans\.json$' || true)
+                  if [ -n "$others" ]; then
+                      echo "Only en_EN.json (via 'pnpm i18n') and BabaCom's zh_Hans.json may be edited here:"
+                      echo "$others"
+                      exit 1
+                  fi
+
+            - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+            - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+              with:
+                  cache: "pnpm"
+                  node-version-file: package.json
+
+            - name: Install Deps
+              working-directory: ${{ inputs.path }}
+              run: "pnpm install --frozen-lockfile"
+
+            - name: "Run i18n"
+              working-directory: ${{ inputs.path }}
+              env:
+                  HARDCODED_WORDS: ${{ inputs.hardcoded-words }}
+                  ALLOWED_HARDCODED_KEYS: ${{ inputs.allowed-hardcoded-keys }}
+              run: pnpm run i18n
+
+            - run: git diff --exit-code
