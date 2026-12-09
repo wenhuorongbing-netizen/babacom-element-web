@@ -212,20 +212,30 @@ Please see LICENSE files in the repository root for full details.
 
         .mx_DisambiguatedProfile {
             display: flex;
-            align-items: baseline;
+            align-items: center;
             gap: var(--cpd-space-2x);
+            min-width: 0;
             line-height: 18px;
         }
 
         .mx_DisambiguatedProfile_displayName {
+            flex: none;
+            margin-inline-end: 0;
+            max-width: 100%;
             font-size: 13px;
             font-weight: 600;
             line-height: inherit;
             color: var(--cpd-color-text-secondary);
         }
 
-        /* The localpart shown beside a name that collides with another one. */
+        /* The Matrix ID shown beside a name that collides with another one. The line is one row: the ID gives way
+           first and ends in an ellipsis (the base bubble layout lets the line wrap, which a long ID would use). */
         .mx_DisambiguatedProfile_mxid {
+            flex: 0 1 auto;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
             font-family: $monospace-font-family;
             font-size: 11px;
             font-weight: 400;
