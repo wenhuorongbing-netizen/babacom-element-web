@@ -10,6 +10,7 @@ import { type Locator, type Page } from "@playwright/test";
 import babacomConfig from "../../../config.babacom.json" with { type: "json" };
 import { expect, test } from "../../element-web-test";
 import { SettingLevel } from "../../../src/settings/SettingLevel";
+import { Bot } from "../../pages/bot";
 import { openTextChannel, settle, type TextChannel } from "./text-channel";
 
 /**
@@ -27,6 +28,7 @@ test.use({
 
 const INK = "rgb(20, 20, 18)";
 const SELECTED_ROW = "rgb(228, 227, 219)";
+const SECONDARY_TEXT = "rgb(94, 93, 87)";
 
 let channel: TextChannel;
 
@@ -120,6 +122,46 @@ test.describe("Ink layout", () => {
         const fieldBox = (await composerField(page).boundingBox())!;
         expect(Math.abs(timeBox.x + timeBox.width - (fieldBox.x + fieldBox.width))).toBeLessThan(2);
         expect(Math.abs(timeBox.y + timeBox.height / 2 - (senderBox.y + senderBox.height / 2))).toBeLessThan(4);
+    });
+
+    test("sets a colliding name's Matrix ID after the bold name and cuts it off before it reaches the time", async ({
+        page,
+        homeserver,
+        app,
+    }) => {
+        // A second "Ming" with a localpart far wider than the column, so that the ID has to truncate.
+        const namesake = new Bot(page, homeserver, { displayName: "Ming", userIdPrefix: `ming_${"long_".repeat(24)}` });
+        const namesakeId = await (await namesake.prepareClient()).evaluate((client) => client.getSafeUserId());
+        await app.client.inviteUser(channel.roomId, namesakeId);
+        await namesake.awaitRoomMembership(channel.roomId);
+        await namesake.sendMessage(channel.roomId, "我也叫 Ming，别搞混了");
+
+        const tile = tileOf(page, "我也叫 Ming，别搞混了");
+        const name = tile.getByText("Ming", { exact: true });
+        const time = tile.getByRole("link").first();
+        // Only the class tells the ID's span from the name's: both are plain spans.
+        const id = tile.locator(".mx_DisambiguatedProfile_mxid");
+        await expect(id).toHaveText(namesakeId);
+
+        await expect(name).toHaveCSS("font-weight", "700");
+        await expect(id).toHaveCSS("color", SECONDARY_TEXT);
+        await expect(id).toHaveCSS("text-overflow", "ellipsis");
+        await expect(id).toHaveCSS("white-space", "nowrap");
+        // The sender line is the span's parent, and it stays one 20px line however long the ID is.
+        const line = id.locator("..");
+        await expect(line).toHaveJSProperty("offsetHeight", 20);
+
+        const nameBox = (await name.boundingBox())!;
+        const idBox = (await id.boundingBox())!;
+        const timeBox = (await time.boundingBox())!;
+        const fieldBox = (await composerField(page).boundingBox())!;
+        // 8px between the name and the ID, on one row.
+        expect(idBox.x - (nameBox.x + nameBox.width)).toBe(8);
+        expect(Math.abs(idBox.y - nameBox.y)).toBeLessThan(2);
+        // The ID is cut off with room to spare before the time, and the time stays at the column's edge.
+        expect(await id.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+        expect(idBox.x + idBox.width).toBeLessThanOrEqual(timeBox.x - 8);
+        expect(Math.abs(timeBox.x + timeBox.width - (fieldBox.x + fieldBox.width))).toBeLessThan(2);
     });
 
     test("puts 32px between messages from different people", async ({ page }) => {
