@@ -107,12 +107,12 @@ test.describe("Signal layout", () => {
         const timeBox = (await time.boundingBox())!;
         const bodyBox = (await body.boundingBox())!;
         const senderBox = (await sender.boundingBox())!;
-        // 44 + 12 time column, 72 + 12 name column: the text starts 140px from the time's left edge.
-        expect(bodyBox.x - timeBox.x).toBe(140);
+        // 44 + 12 time column, 192 + 12 name column: the text starts 260px from the time's left edge.
+        expect(bodyBox.x - timeBox.x).toBe(260);
         // The name sits flush right in its column, which ends 12px before the text.
         expect(Math.abs(bodyBox.x - 12 - (senderBox.x + senderBox.width))).toBeLessThan(1);
         // The name column is the sender slot around the name, which has only a test id.
-        await expect(tile.getByTestId("event-tile-slot-sender")).toHaveJSProperty("offsetWidth", 72);
+        await expect(tile.getByTestId("event-tile-slot-sender")).toHaveJSProperty("offsetWidth", 192);
     });
 
     test("writes times in mono meta grey and names in secondary grey", async ({ page }) => {
@@ -144,7 +144,7 @@ test.describe("Signal layout", () => {
         await expect(tileOf(page, "第二个 Ming").getByText(secondId)).toBeVisible();
     });
 
-    test("widens the name column for every row in a room where names collide, truncating the ID on one 28px row", async ({
+    test("keeps the name column 192px for every row in a room where names collide, truncating the ID on one 28px row", async ({
         page,
         app,
         homeserver,

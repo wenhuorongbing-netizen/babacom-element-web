@@ -122,7 +122,7 @@ Please see LICENSE files in the repository root for full details.
         font-size: 15px;
     }
 
-    /* ---- Timeline: IRC, time 44 / name 72 / text, gap 12, rows of 28px ---- */
+    /* ---- Timeline: IRC, time 44 / name 192 / text, gap 12, rows of 28px ---- */
     .mx_RoomView {
         --RoomView_MessageList-padding: var(--cpd-space-8x);
     }
@@ -130,21 +130,16 @@ Please see LICENSE files in the repository root for full details.
     .mx_IRCLayout {
         /* Element reads these as the widths of its IRC columns; the avatar column is gone, so its width is 0. The name
            width is written inline by the layout from the ircDisplayNameWidth setting, whose levels leave no room for a
-           config default, so only !important sets the spec's fixed 72px. Signal's grid is fixed, so the drag handle
-           that would change it is removed. */
-        --name-width: 72px !important;
+           config default, and the layout writes it onto the element itself (setProperty in IRCTimelineProfileResizer),
+           which beats any stylesheet rule that is not !important. So only !important sets the spec's fixed 192px:
+           the name and the Matrix ID that follows it share one row. Signal's grid is fixed, so the drag handle that
+           would change it is removed. */
+        --name-width: 192px !important;
         --MessageTimestamp-width: 44px;
         --right-padding: var(--cpd-space-3x);
         --icon-width: 0px;
         --irc-line-height: 20px;
         font-feature-settings: "tnum";
-    }
-
-    /* A room where two members share a name shows the Matrix ID after that name, which 72px cannot hold. The whole
-       column widens to 192px for every row, so the text column stays on one line down the timeline. Rooms without a
-       collision keep the 72px grid. */
-    .mx_IRCLayout:has(.mx_DisambiguatedProfile_mxid) {
-        --name-width: 192px !important;
     }
 
     .mx_IRCLayout .mx_ProfileResizer {
@@ -214,9 +209,8 @@ Please see LICENSE files in the repository root for full details.
             max-width: 100%;
         }
 
-        /* A name another member shares: the Matrix ID is what tells them apart, so it stays visible after the name, in
-           mono, on the same 20px line. The column is wide enough for it (see --name-width above); the ID gives way
-           first and ends in an ellipsis. */
+        /* The Matrix ID follows the name (CLAUDE.md's identity rule), in mono, on the same 20px line. The column is
+           wide enough for it (see --name-width above); the ID gives way first and ends in an ellipsis. */
         .mx_DisambiguatedProfile:has(.mx_DisambiguatedProfile_mxid) {
             display: flex;
             justify-content: flex-end;
