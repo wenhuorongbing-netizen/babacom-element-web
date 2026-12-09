@@ -140,6 +140,13 @@ Please see LICENSE files in the repository root for full details.
         font-feature-settings: "tnum";
     }
 
+    /* A room where two members share a name shows the Matrix ID after that name, which 72px cannot hold. The whole
+       column widens to 192px for every row, so the text column stays on one line down the timeline. Rooms without a
+       collision keep the 72px grid. */
+    .mx_IRCLayout:has(.mx_DisambiguatedProfile_mxid) {
+        --name-width: 192px !important;
+    }
+
     .mx_IRCLayout .mx_ProfileResizer {
         display: none;
     }
@@ -201,27 +208,31 @@ Please see LICENSE files in the repository root for full details.
             color: var(--cpd-color-text-secondary);
             font-weight: 600;
             text-align: end;
-        }
-
-        /* A name another member shares: the Matrix ID is what tells them apart, so it stays visible beside the name,
-           in mono. This one row's name column grows to hold it. */
-        > [class*="_slotSender_"]:has(.mx_DisambiguatedProfile_mxid) {
+            flex: none;
+            /* Element's IRC layout makes the name fill the column, which would squeeze the ID out. */
             width: auto;
-            min-width: var(--name-width);
+            max-width: 100%;
         }
 
+        /* A name another member shares: the Matrix ID is what tells them apart, so it stays visible after the name, in
+           mono, on the same 20px line. The column is wide enough for it (see --name-width above); the ID gives way
+           first and ends in an ellipsis. */
         .mx_DisambiguatedProfile:has(.mx_DisambiguatedProfile_mxid) {
             display: flex;
-            width: auto;
             justify-content: flex-end;
             gap: var(--cpd-space-2x);
-            overflow: visible;
+            overflow: hidden;
         }
 
         .mx_DisambiguatedProfile_mxid {
             visibility: visible;
+            flex: 0 1 auto;
+            min-width: 0;
             padding-inline: 0;
             margin: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
             font-family: var(--font-family-monospace, var(--cpd-font-family-mono));
             font-size: 12px;
             color: var(--tertiary-content, var(--cpd-color-text-secondary));
