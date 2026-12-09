@@ -9,6 +9,7 @@ import { type Locator, type Page } from "@playwright/test";
 
 import babacomConfig from "../../../config.babacom.json" with { type: "json" };
 import { expect, test } from "../../element-web-test";
+import { Bot } from "../../pages/bot";
 import { chooseThemeAndLayout, openTextChannel, settle, type TextChannel } from "./text-channel";
 
 /**
@@ -36,6 +37,7 @@ const SHEET = "rgb(14, 16, 20)";
 const RAISED = "rgb(23, 26, 32)";
 const OWN_BUBBLE = "rgb(33, 44, 58)";
 const SECONDARY_TEXT = "rgb(163, 169, 181)";
+const TERTIARY_TEXT = "rgb(139, 145, 158)";
 const BOUNDARY = "rgb(102, 109, 122)";
 const MINT = "rgb(98, 242, 196)";
 
@@ -192,6 +194,46 @@ test.describe("Night layout", () => {
         // They do not overlap, and the row starts at the bubble's edge.
         expect(timeBox.x + timeBox.width <= senderBox.x || senderBox.x + senderBox.width <= timeBox.x).toBe(true);
         expect(Math.min(timeBox.x, senderBox.x) - bubbleBox.x).toBeLessThanOrEqual(8);
+    });
+
+    test("sets a colliding name's Matrix ID in muted mono on the sender line, cut off before it wraps", async ({
+        page,
+        homeserver,
+        app,
+    }) => {
+        // A second "Ming" with a localpart far wider than a bubble, so that the ID has to truncate.
+        const namesake = new Bot(page, homeserver, { displayName: "Ming", userIdPrefix: `ming_${"long_".repeat(24)}` });
+        const namesakeId = await (await namesake.prepareClient()).evaluate((client) => client.getSafeUserId());
+        await app.client.inviteUser(channel.roomId, namesakeId);
+        await namesake.awaitRoomMembership(channel.roomId);
+        await namesake.sendMessage(channel.roomId, "我也叫 Ming，别搞混了");
+
+        const tile = tileOf(page, "我也叫 Ming，别搞混了");
+        const name = tile.getByText("Ming", { exact: true });
+        const time = tile.getByRole("link").first();
+        // Only the class tells the ID's span from the name's: both are plain spans.
+        const id = tile.locator(".mx_DisambiguatedProfile_mxid");
+        await expect(id).toHaveText(namesakeId);
+        await expect(id).toBeVisible();
+
+        await expect(id).toHaveCSS("color", TERTIARY_TEXT);
+        await expect(id).toHaveCSS("font-family", /IBM Plex Mono/);
+        await expect(id).toHaveCSS("text-overflow", "ellipsis");
+        await expect(id).toHaveCSS("white-space", "nowrap");
+        // The sender line is the span's parent, and it stays one 18px line however long the ID is.
+        const line = id.locator("..");
+        await expect(line).toHaveJSProperty("offsetHeight", 18);
+
+        const nameBox = (await name.boundingBox())!;
+        const idBox = (await id.boundingBox())!;
+        const timeBox = (await time.boundingBox())!;
+        const tileBox = (await tile.boundingBox())!;
+        // 8px between the name and the ID, on one row, with the time before them and nothing past the tile.
+        expect(idBox.x - (nameBox.x + nameBox.width)).toBe(8);
+        expect(Math.abs(idBox.y + idBox.height / 2 - (nameBox.y + nameBox.height / 2))).toBeLessThan(4);
+        expect(timeBox.x + timeBox.width).toBeLessThanOrEqual(nameBox.x);
+        expect(idBox.x + idBox.width).toBeLessThanOrEqual(tileBox.x + tileBox.width);
+        expect(await id.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
     });
 
     test("puts only the time above an own bubble, at its right edge", async ({ page }) => {
