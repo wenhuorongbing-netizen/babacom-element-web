@@ -170,7 +170,8 @@ export function getOrderedThemes(): ITheme[] {
 export function getBabacomLayout(
     themeId: string,
 ): { layout: NonNullable<BabacomTheme["layout"]>; compact: boolean } | undefined {
-    if (!themeId.startsWith("custom-")) return undefined;
+    // The "theme" setting is not always a string (unset, or answered by a test double).
+    if (typeof themeId !== "string" || !themeId.startsWith("custom-")) return undefined;
     const theme = (SettingsStore.getValue("custom_themes") || []).find(
         (t: CustomTheme) => t.name === themeId.slice("custom-".length),
     );

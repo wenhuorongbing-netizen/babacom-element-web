@@ -319,6 +319,11 @@ describe("theme", () => {
         it.each(["custom-Plain", "custom-Missing", "light"])("has no layout for %s", (id) => {
             expect(getBabacomLayout(id)).toBeUndefined();
         });
+
+        // The setting can come back unset, or as a non-string when a test double answers every setting alike.
+        it.each([false, null, undefined])("has no layout when the theme setting is %s", (id) => {
+            expect(getBabacomLayout(id as unknown as string)).toBeUndefined();
+        });
     });
 
     describe("clearCustomTheme", () => {
