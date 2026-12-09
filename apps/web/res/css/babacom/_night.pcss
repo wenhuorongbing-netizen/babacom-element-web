@@ -195,18 +195,30 @@ Please see LICENSE files in the repository root for full details.
             animation-name: mx_night_out;
         }
 
+        /* A bubble under a sender line that carries an ID is at least as wide as the row's limit, so the time (at the
+           bubble's right edge) always comes after the ID, even above a one-word message. */
+        --night-sender-row-max-width: 352px;
+
+        &:has(.mx_DisambiguatedProfile_mxid) > .mx_EventTile_line {
+            min-width: min(100%, var(--night-sender-row-max-width));
+        }
+
         /* A message that continues a group has no sender line to hold its time, so the time stays in the
            bubble's corner, where the base layout puts it. */
         &[class*="_stateContinuation_"] > .mx_EventTile_line {
             padding-inline-end: 60px;
         }
 
-        /* ---- Sender line: the time and the name above the bubble, on one row ---- */
+        /* ---- Sender line: the name, the Matrix ID and the time above the bubble, on one row ---- */
         [class*="_slotSender_"] {
             inset: 0;
             margin-block-end: var(--cpd-space-1-5x);
-            /* The time takes the first 48px of the row, so the name starts after it. */
-            padding-inline-start: 48px;
+            /* The name starts at the bubble's edge. The row's last 56px belong to the time, so a long ID is cut off
+               before it reaches the time. */
+            padding-inline: var(--cpd-space-1-5x) var(--cpd-space-14x);
+            box-sizing: border-box;
+            /* The row is never wider than a bubble can be, so the ID is cut off inside the bubble's width. */
+            max-width: min(var(--event-tile-bubble-line-max-width), var(--night-sender-row-max-width));
             line-height: 18px;
         }
 
@@ -251,11 +263,13 @@ Please see LICENSE files in the repository root for full details.
             color: var(--tertiary-content, var(--cpd-color-text-secondary));
         }
 
-        /* The time sits in the row above the bubble: at its left edge for others, at its right edge for own
-           messages, which carry no name. The bubble is the positioning box, so offset by the row's height. */
+        /* The time sits in the row above the bubble, at its right edge, after the name and the Matrix ID. Element puts
+           it inside the bubble while the name is in the row above, so the time is only placed against the edge; the
+           name and ID come first because they start at the left. Own messages carry no name. The bubble is the
+           positioning box, so offset by the row's height. */
         &:not([class*="_stateContinuation_"]) [class*="_slotTimestamp_"] > * {
             inset-block: calc(-1 * var(--cpd-space-6x)) auto;
-            inset-inline: var(--cpd-space-1-5x) auto;
+            inset-inline: auto var(--cpd-space-1-5x);
             height: 18px;
             padding: 0;
         }

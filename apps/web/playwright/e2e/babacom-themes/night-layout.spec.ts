@@ -191,9 +191,10 @@ test.describe("Night layout", () => {
         expect(Math.abs(timeBox.y + timeBox.height / 2 - (senderBox.y + senderBox.height / 2))).toBeLessThan(2);
         expect(senderBox.y + senderBox.height).toBeLessThanOrEqual(bubbleBox.y);
         expect(timeBox.y + timeBox.height).toBeLessThanOrEqual(bubbleBox.y);
-        // They do not overlap, and the row starts at the bubble's edge.
-        expect(timeBox.x + timeBox.width <= senderBox.x || senderBox.x + senderBox.width <= timeBox.x).toBe(true);
-        expect(Math.min(timeBox.x, senderBox.x) - bubbleBox.x).toBeLessThanOrEqual(8);
+        // The name comes first, at the bubble's left edge, and the time after it, at the bubble's right edge.
+        expect(senderBox.x - bubbleBox.x).toBeLessThanOrEqual(8);
+        expect(senderBox.x + senderBox.width).toBeLessThanOrEqual(timeBox.x);
+        expect(bubbleBox.x + bubbleBox.width - (timeBox.x + timeBox.width)).toBeLessThanOrEqual(8);
     });
 
     test("sets a colliding name's Matrix ID in muted mono on the sender line, cut off before it wraps", async ({
@@ -228,11 +229,13 @@ test.describe("Night layout", () => {
         const idBox = (await id.boundingBox())!;
         const timeBox = (await time.boundingBox())!;
         const tileBox = (await tile.boundingBox())!;
-        // 8px between the name and the ID, on one row, with the time before them and nothing past the tile.
+        // Left to right: name, 8px, Matrix ID, time, all on one row and nothing past the tile.
         expect(idBox.x - (nameBox.x + nameBox.width)).toBe(8);
+        expect(nameBox.x + nameBox.width).toBeLessThanOrEqual(idBox.x);
+        expect(idBox.x + idBox.width).toBeLessThanOrEqual(timeBox.x);
+        expect(Math.abs(timeBox.y + timeBox.height / 2 - (nameBox.y + nameBox.height / 2))).toBeLessThan(2);
+        expect(timeBox.x + timeBox.width).toBeLessThanOrEqual(tileBox.x + tileBox.width);
         expect(Math.abs(idBox.y + idBox.height / 2 - (nameBox.y + nameBox.height / 2))).toBeLessThan(4);
-        expect(timeBox.x + timeBox.width).toBeLessThanOrEqual(nameBox.x);
-        expect(idBox.x + idBox.width).toBeLessThanOrEqual(tileBox.x + tileBox.width);
         expect(await id.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
     });
 
