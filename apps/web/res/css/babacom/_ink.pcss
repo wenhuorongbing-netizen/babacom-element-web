@@ -123,20 +123,34 @@ Please see LICENSE files in the repository root for full details.
     }
 
     /* A block of exactly one line, so the time can be lifted by a known amount to share the sender's row. */
+    /* The time sits over the line's right end, so the line stops 80px short of the column's edge. That is room for
+       a time with am/pm, and the Matrix ID is what gives way when the line is full. */
     .mx_EventTile .mx_DisambiguatedProfile {
-        display: block;
+        display: flex;
+        gap: var(--cpd-space-2x);
         width: fit-content;
+        max-width: calc(100% - var(--cpd-space-20x));
         font: var(--cpd-font-body-md-semibold);
         font-weight: 700;
         line-height: 20px;
     }
 
     .mx_EventTile .mx_DisambiguatedProfile_displayName {
+        flex: none;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
         font: inherit;
         color: var(--cpd-color-text-primary);
     }
 
     .mx_EventTile .mx_DisambiguatedProfile_mxid {
+        flex: 0 1 auto;
+        min-width: 0;
+        margin-inline-start: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
         font-weight: 400;
         color: var(--cpd-color-text-secondary);
     }
