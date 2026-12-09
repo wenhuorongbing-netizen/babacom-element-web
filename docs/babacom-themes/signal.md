@@ -38,7 +38,7 @@ Lime is used only for: the unread count, the current-room glyph, active-voice gl
 
 ## Layout and density
 
-- **Message layout: IRC (`irc`).** One line per message in three columns: mono time (44px), name right-aligned (72px, the IRC name width), then text. Rows are 28px (20px line + 4px padding top and bottom). Long text wraps under the text column.
+- **Message layout: IRC (`irc`).** One line per message in three columns: mono time (44px), name right-aligned (72px, the IRC name width), then text. Rows are 28px (20px line + 4px padding top and bottom). Long text wraps under the text column. The sender always shows the Matrix ID beside the name, whether or not the name is shared; the Signal layout PR tunes how it fits the 72px name column.
 - **The same grid carries the other row types.** Day separators put their label on the text column. The pinned bar puts its icon in the time column and "置顶" in the name column. The live call band puts the meter in the time column and the timer in the name column. The composer prompt shows `>` and the sender in the first two columns.
 - **State events** (topic change and the like) are 13px meta rows with a mono `*` in the name column.
 - **Room list:** compact, 208px wide, 32px rows. The voice room lists its participants in 26px rows, each with a 5-segment meter when that person is speaking.
@@ -83,6 +83,6 @@ Lime is used only for: the unread count, the current-room glyph, active-voice gl
 ## Notes for engineers
 
 - Use Element's IRC layout with `--name-width: 72px`. Right-align the display name and drop the avatar column.
-- For ambiguous display names, Element's disambiguation (`Ming (@ming:…)`) should be shortened to the localpart in the name tooltip and in the member table.
+- For ambiguous display names, Element's disambiguation (`Ming (@ming:…)`) should be shortened to the localpart in the member table. The timeline sender line always shows the ID, so it needs no disambiguation there.
 - Room-list rows are 32px (desktop density). Primary controls (join, toolbar, send, settings, space buttons) stay at 44px or more.
 - The composer is a bordered box (`border-interactive-secondary`). On focus-within the border turns `border-focused`.
