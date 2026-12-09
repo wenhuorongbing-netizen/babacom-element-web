@@ -85,6 +85,11 @@ exports[`<LayoutSwitcher /> > should render 1`] = `
                     >
                       Alice
                     </span>
+                    <span
+                      class="mx_DisambiguatedProfile_mxid _disambiguatedProfile_mxid_1q5ax_26"
+                    >
+                      @userId:matrix.org
+                    </span>
                   </div>
                 </div>
                 <div
@@ -192,6 +197,11 @@ exports[`<LayoutSwitcher /> > should render 1`] = `
                       dir="auto"
                     >
                       Alice
+                    </span>
+                    <span
+                      class="mx_DisambiguatedProfile_mxid _disambiguatedProfile_mxid_1q5ax_26"
+                    >
+                      @userId:matrix.org
                     </span>
                   </div>
                 </div>
@@ -324,6 +334,11 @@ exports[`<LayoutSwitcher /> > should render 1`] = `
                       dir="auto"
                     >
                       Alice
+                    </span>
+                    <span
+                      class="mx_DisambiguatedProfile_mxid _disambiguatedProfile_mxid_1q5ax_26"
+                    >
+                      @userId:matrix.org
                     </span>
                   </div>
                 </div>
