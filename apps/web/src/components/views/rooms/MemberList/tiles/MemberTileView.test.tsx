@@ -133,6 +133,27 @@ describe("MemberTileView", () => {
             expect(screen.getByRole("option", { name: `Ming (${named.userId})` })).toBeInTheDocument();
         });
 
+        it("names a member whose display name collides with the Matrix ID once", () => {
+            // For a colliding name the SDK's `name` already has the Matrix ID appended.
+            const colliding = {
+                ...member,
+                name: `Ming (${member.userId})`,
+                rawDisplayName: "Ming",
+                disambiguate: true,
+            };
+            render(
+                <RoomMemberTileView
+                    item={{ member: colliding }}
+                    member={colliding}
+                    index={0}
+                    memberCount={1}
+                    onFocus={vi.fn()}
+                />,
+            );
+
+            expect(screen.getByRole("option", { name: `Ming (${member.userId})` })).toBeInTheDocument();
+        });
+
         it("names a member without a display name by the Matrix ID once", () => {
             const unnamed = { ...member, name: member.userId, rawDisplayName: undefined, disambiguate: false };
             render(
