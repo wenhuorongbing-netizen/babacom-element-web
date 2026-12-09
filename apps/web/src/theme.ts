@@ -21,6 +21,20 @@ import "@fontsource/fira-code/latin-400.css";
 import "@fontsource/fira-code/latin-ext-700.css";
 import "@fontsource/fira-code/latin-700.css";
 
+// BabaCom theme fonts (see CLAUDE.md). Latin only: Chinese text falls back to system fonts, and a browser downloads
+// a face only when a theme uses it.
+import "@fontsource/inter-tight/latin-400.css";
+import "@fontsource/inter-tight/latin-500.css";
+import "@fontsource/inter-tight/latin-600.css";
+import "@fontsource/inter-tight/latin-700.css";
+import "@fontsource/geist/latin-400.css";
+import "@fontsource/geist/latin-500.css";
+import "@fontsource/geist/latin-600.css";
+import "@fontsource/geist-mono/latin-400.css";
+import "@fontsource/geist-mono/latin-500.css";
+import "@fontsource/ibm-plex-mono/latin-400.css";
+import "@fontsource/ibm-plex-mono/latin-500.css";
+
 import { logger } from "matrix-js-sdk/src/logger";
 
 import { _t } from "./languageHandler";
@@ -63,6 +77,11 @@ export type CustomTheme = {
         monospace: string;
     };
     compound?: CompoundTheme;
+    /** BabaCom: what a BabaCom theme sets beyond colours and fonts. */
+    babacom?: {
+        /** Stable id put on `<body data-babacom-theme>`, so theme stylesheets can scope rules to one theme. */
+        id: string;
+    };
 };
 
 /**
@@ -147,8 +166,8 @@ function clearCustomTheme(): void {
     }
 
     // remove the custom style sheets
-    document.querySelector("head > style[title='custom-theme-font-faces']")?.remove();
-    document.querySelector("head > style[title='custom-theme-compound']")?.remove();
+    document.head.querySelectorAll(":scope > style[data-custom-theme]").forEach((style) => style.remove());
+    delete document.body.dataset.babacomTheme;
 }
 
 const allowedFontFaceProps = [
@@ -209,14 +228,24 @@ const COMPOUND_TOKEN = /^--cpd-[a-z0-9-]+$/;
  * the given theme.
  */
 function generateCustomCompoundCSS(theme: CompoundTheme): string {
-    const properties: string[] = [];
-    for (const [token, value] of Object.entries(theme))
-        if (COMPOUND_TOKEN.test(token)) properties.push(`${token}: ${value};`);
-        else logger.warn(`'${token}' is not a valid Compound token`);
+    const properties = Object.entries(getCompoundTokens(theme)).map(([token, value]) => `${token}: ${value};`);
     // Insert the design token overrides into the existing Compound tokens
     // layer so custom themes win over the imported default tokens by source
     // order without creating a lower-priority nested layer.
-    return `@layer compound-tokens { :root, [class*="cpd-theme-"] { ${properties.join(" ")} } }`;
+    // Elements such as tooltips and badges set a cpd-theme-* class as a variant of the active theme, so they take its
+    // tokens too. A theme preview (`data-theme-preview`) shows another theme and keeps that theme's tokens.
+    return `@layer compound-tokens { :root, [class*="cpd-theme-"]:not([data-theme-preview]) { ${properties.join(" ")} } }`;
+}
+
+/**
+ * Returns the valid Compound design tokens of a custom theme, logging and skipping any other keys.
+ */
+export function getCompoundTokens(theme: CompoundTheme): Record<string, string> {
+    const tokens: Record<string, string> = {};
+    for (const [token, value] of Object.entries(theme))
+        if (COMPOUND_TOKEN.test(token)) tokens[token] = value;
+        else logger.warn(`'${token}' is not a valid Compound token`);
+    return tokens;
 }
 
 /**
@@ -281,7 +310,9 @@ function setCustomThemeVars(customTheme: CustomTheme): void {
         if (fonts.faces) {
             const css = generateCustomFontFaceCSS(fonts.faces);
             const style = document.createElement("style");
-            style.setAttribute("title", "custom-theme-font-faces");
+            // Marked with a data attribute, not `title`: browsers treat a titled <style> as an alternate style
+            // sheet and leave it unapplied.
+            style.dataset.customTheme = "font-faces";
             style.setAttribute("type", "text/css");
             style.appendChild(document.createTextNode(css));
             document.head.appendChild(style);
@@ -296,7 +327,7 @@ function setCustomThemeVars(customTheme: CustomTheme): void {
     if (customTheme.compound) {
         const css = generateCustomCompoundCSS(customTheme.compound);
         const style = document.createElement("style");
-        style.setAttribute("title", "custom-theme-compound");
+        style.dataset.customTheme = "compound";
         style.setAttribute("type", "text/css");
         style.appendChild(document.createTextNode(css));
         document.head.appendChild(style);
@@ -335,6 +366,7 @@ export async function setTheme(theme?: string): Promise<void> {
         const customTheme = getCustomTheme(theme.slice(7));
         stylesheetName = customTheme.is_dark ? "dark-custom" : "light-custom";
         setCustomThemeVars(customTheme);
+        if (customTheme.babacom?.id) document.body.dataset.babacomTheme = customTheme.babacom.id;
     }
 
     // look for the stylesheet elements.
