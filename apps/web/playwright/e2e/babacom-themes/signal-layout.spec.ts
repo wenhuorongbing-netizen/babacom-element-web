@@ -144,6 +144,51 @@ test.describe("Signal layout", () => {
         await expect(tileOf(page, "第二个 Ming").getByText(secondId)).toBeVisible();
     });
 
+    test("widens the name column for every row in a room where names collide, truncating the ID on one 28px row", async ({
+        page,
+        app,
+        homeserver,
+    }) => {
+        const first = new Bot(page, homeserver, { displayName: "Ming", userIdPrefix: "ming_a_" });
+        // A localpart far wider than the name column, so that the ID has to truncate.
+        const second = new Bot(page, homeserver, { displayName: "Ming", userIdPrefix: `ming_${"long_".repeat(24)}` });
+        const firstId = await (await first.prepareClient()).evaluate((client) => client.getSafeUserId());
+        const secondId = await (await second.prepareClient()).evaluate((client) => client.getSafeUserId());
+        const roomId = await app.client.createRoom({ name: "同名", invite: [firstId, secondId] });
+        await first.awaitRoomMembership(roomId);
+        await second.awaitRoomMembership(roomId);
+        await first.sendMessage(roomId, "第一个 Ming");
+        await second.sendMessage(roomId, "第二个 Ming");
+        await app.client.sendMessage(roomId, { body: "我是 Jack", msgtype: "m.text" });
+        await page.goto(`/#/room/${roomId}`);
+
+        const tile = tileOf(page, "第二个 Ming");
+        // Only the class tells the ID's span from the name's: both are plain spans.
+        const id = tile.locator(".mx_DisambiguatedProfile_mxid");
+        await expect(id).toHaveText(secondId);
+        await expect(id).toBeVisible();
+        expect((await id.boundingBox())!.width).toBeGreaterThan(80);
+        await expect(id).toHaveCSS("color", META_TEXT);
+        await expect(id).toHaveCSS("font-family", /Geist Mono/);
+        await expect(id).toHaveCSS("text-overflow", "ellipsis");
+        await expect(id).toHaveCSS("white-space", "nowrap");
+        expect(await id.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+
+        // The ID shares the name's 20px line and the row stays 28px tall.
+        await expect(id.locator("..")).toHaveJSProperty("offsetHeight", 20);
+        await expect(tile).toHaveJSProperty("offsetHeight", 28);
+        await expect(tileOf(page, "第一个 Ming")).toHaveJSProperty("offsetHeight", 28);
+
+        // The name column is one width for every row, so the text column stays on one line down the timeline.
+        const bodyX = async (text: string): Promise<number> =>
+            (await tileOf(page, text).getByText(text).boundingBox())!.x;
+        const textX = await bodyX("第二个 Ming");
+        expect(await bodyX("第一个 Ming")).toBe(textX);
+        expect(await bodyX("我是 Jack")).toBe(textX);
+        // Time 44 + gap 12 + name column 192 + gap 12.
+        expect(textX - (await tile.boundingBox())!.x).toBe(260);
+    });
+
     test("puts a day label in the time column with a hairline after it", async ({ page }) => {
         // The test room only has today's messages, so there is no day change to show. Draw Element's separator
         // (a flex row of rules around a label; see TimelineSeparator) in front of the first message instead.
