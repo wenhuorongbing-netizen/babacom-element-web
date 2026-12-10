@@ -90,6 +90,14 @@ describe("BabaCom themes in config.babacom.json", () => {
             expect(contrast(theme.colors!["accent-color"], "#FFFFFF")).toBeGreaterThanOrEqual(4.5);
         });
     });
+
+    it("sets Night's own-message bubble in the config, readable under body text", () => {
+        const night = themes.find((t) => t.babacom?.id === "night")!;
+        const bubble = night.colors?.["own-bubble-background"];
+        expect(bubble).toMatch(/^#[0-9A-F]{6}$/i);
+        const text = night.compound?.["--cpd-color-text-primary"];
+        expect(contrast(text!, bubble!)).toBeGreaterThanOrEqual(4.5);
+    });
 });
 
 describe("BabaCom theme stylesheets", () => {
