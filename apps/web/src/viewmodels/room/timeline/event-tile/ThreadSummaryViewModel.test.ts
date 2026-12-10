@@ -480,6 +480,45 @@ describe("ThreadMessagePreviewViewModel", () => {
         expect(vm.getSnapshot().previewContent).toBe("First reply");
     });
 
+    it("carries the latest reply sender's Matrix ID even when their display name is unique", async () => {
+        const { vm } = makePreviewVm({ showDisplayName: true });
+
+        await waitFor(() => expect(vm.getSnapshot().isVisible).toBe(true));
+
+        expect(vm.getSnapshot().senderName).toBe("Alice");
+        expect(vm.getSnapshot().senderMatrixId).toBe(userId);
+    });
+
+    it("keeps the Matrix ID out of a colliding sender's name so it is shown only once", async () => {
+        const mxEvent = makeEvent("Colliding reply");
+        mxEvent.sender = {
+            ...makeMember(`Alice (${userId})`),
+            rawDisplayName: "Alice",
+        } as unknown as RoomMember;
+        const { vm } = makePreviewVm({
+            showDisplayName: true,
+            thread: Object.assign(new TestThread(new TestRoom() as TestRoom & Room), {
+                replyToEvent: mxEvent,
+            }) as TestThread & Thread,
+        });
+
+        await waitFor(() => expect(vm.getSnapshot().isVisible).toBe(true));
+
+        expect(vm.getSnapshot().senderName).toBe("Alice");
+        expect(vm.getSnapshot().senderMatrixId).toBe(userId);
+    });
+
+    it("clears the Matrix ID when the preview is hidden", async () => {
+        const { vm, thread } = makePreviewVm({ showDisplayName: true });
+        await waitFor(() => expect(vm.getSnapshot().senderMatrixId).toBe(userId));
+
+        delete (thread as TestThread).replyToEvent;
+        thread.emit(ThreadEvent.Update, thread);
+
+        await waitFor(() => expect(vm.getSnapshot().isVisible).toBe(false));
+        expect(vm.getSnapshot().senderMatrixId).toBeUndefined();
+    });
+
     it("skips preview recomputation when guarded setters receive unchanged values", async () => {
         const { vm, thread, room, cli } = makePreviewVm();
         await waitFor(() => expect(vm.getSnapshot().isVisible).toBe(true));
@@ -901,6 +940,8 @@ describe("ThreadMessagePreviewViewModel", () => {
         });
 
         await waitFor(() => expect(vm.getSnapshot().senderName).toBe("@fallback:example.org"));
+        // The name already is the Matrix ID, so it is not repeated beside it.
+        expect(vm.getSnapshot().senderMatrixId).toBeUndefined();
 
         expect(vm.getSnapshot().avatar).toEqual(
             expect.objectContaining({
