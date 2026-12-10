@@ -61,6 +61,11 @@ export interface ThreadMessagePreviewViewSnapshot {
      */
     senderName?: string;
     /**
+     * Sender Matrix ID, shown after the display name so a name never stands in for identity.
+     * Left out when the display name already is the Matrix ID.
+     */
+    senderMatrixId?: string;
+    /**
      * Rendered preview content.
      */
     previewContent?: ReactNode;
@@ -123,7 +128,8 @@ interface ThreadMessagePreviewViewProps {
 }
 
 export function ThreadMessagePreviewView({ vm }: Readonly<ThreadMessagePreviewViewProps>): JSX.Element {
-    const { isVisible, avatar, showDisplayName, senderName, previewContent, previewTooltip } = useViewModel(vm);
+    const { isVisible, avatar, showDisplayName, senderName, senderMatrixId, previewContent, previewTooltip } =
+        useViewModel(vm);
 
     if (!isVisible || !previewContent) {
         return <></>;
@@ -147,6 +153,9 @@ export function ThreadMessagePreviewView({ vm }: Readonly<ThreadMessagePreviewVi
                 />
             )}
             {showDisplayName && senderName && <div className={styles.sender}>{senderName}</div>}
+            {showDisplayName && senderName && senderMatrixId && (
+                <div className={styles.senderMatrixId}>{senderMatrixId}</div>
+            )}
             {previewTooltip ? <Tooltip description={previewTooltip}>{content}</Tooltip> : content}
         </>
     );
