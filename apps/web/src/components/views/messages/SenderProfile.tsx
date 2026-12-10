@@ -49,6 +49,7 @@ export default function SenderProfile(props: IProps): JSX.Element {
                 colored: true,
                 emphasizeDisplayName: true,
                 withTooltip,
+                alwaysShowMatrixId: true,
                 userStatus,
             }),
     );

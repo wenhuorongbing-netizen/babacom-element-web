@@ -107,10 +107,12 @@ test.describe("Signal layout", () => {
         const timeBox = (await time.boundingBox())!;
         const bodyBox = (await body.boundingBox())!;
         const senderBox = (await sender.boundingBox())!;
+        const idBox = (await tile.getByText(channel.mingId, { exact: true }).boundingBox())!;
         // 44 + 12 time column, 192 + 12 name column: the text starts 260px from the time's left edge.
         expect(bodyBox.x - timeBox.x).toBe(260);
-        // The name sits flush right in its column, which ends 12px before the text.
-        expect(Math.abs(bodyBox.x - 12 - (senderBox.x + senderBox.width))).toBeLessThan(1);
+        // Name, then Matrix ID, flush right in the name column, which ends 12px before the text.
+        expect(Math.abs(bodyBox.x - 12 - (idBox.x + idBox.width))).toBeLessThan(1);
+        expect(senderBox.x + senderBox.width).toBeLessThan(idBox.x);
         // The name column is the sender slot around the name, which has only a test id.
         await expect(tile.getByTestId("event-tile-slot-sender")).toHaveJSProperty("offsetWidth", 192);
     });

@@ -27,8 +27,13 @@ interface Member {
     accessToken: string;
 }
 
-async function createMember(page: Page, homeserver: HomeserverInstance, userIdPrefix: string): Promise<Member> {
-    const bot = new Bot(page, homeserver, { displayName: "Ming", userIdPrefix });
+async function createMember(
+    page: Page,
+    homeserver: HomeserverInstance,
+    userIdPrefix: string,
+    displayName = "Ming",
+): Promise<Member> {
+    const bot = new Bot(page, homeserver, { displayName, userIdPrefix });
     const client = await bot.prepareClient();
     const { userId, accessToken } = await client.evaluate((cli) => ({
         userId: cli.getSafeUserId(),
@@ -158,6 +163,17 @@ test.describe("BabaCom stable identity", () => {
         expect(content["m.mentions"]).toEqual({ user_ids: [member.userId] });
         expect(content.formatted_body).toContain(`https://matrix.to/#/${member.userId}`);
         expect(content.formatted_body).not.toContain(moderator.userId);
+    });
+
+    test("the timeline shows the Matrix ID beside a name that no one else uses", async ({ page, app, homeserver }) => {
+        const quincy = await createMember(page, homeserver, "quincy_", "Quincy");
+        await app.client.inviteUser(roomId, quincy.userId);
+        await quincy.bot.awaitRoomMembership(roomId);
+        await quincy.bot.sendMessage(roomId, "from a unique name");
+        await page.goto(`/#/room/${roomId}`);
+
+        // The sender line reads "Quincy" followed by the Matrix ID, although no one else is called Quincy.
+        await expect(page.getByRole("button", { name: `Quincy${quincy.userId}` })).toBeVisible();
     });
 
     test("the member list shows every member's Matrix ID, whether or not their name is shared", async ({

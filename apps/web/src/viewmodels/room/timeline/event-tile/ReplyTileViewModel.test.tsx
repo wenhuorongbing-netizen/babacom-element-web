@@ -8,7 +8,7 @@
 // @vitest-environment happy-dom
 
 import React from "react";
-import { EventType, type MatrixClient, MatrixEvent, MsgType } from "matrix-js-sdk/src/matrix";
+import { EventType, type MatrixClient, MatrixEvent, MsgType, RoomMember } from "matrix-js-sdk/src/matrix";
 import { vi, describe, it, expect, beforeEach } from "vitest";
 import { stubClient } from "test-utils";
 
@@ -180,6 +180,21 @@ describe("ReplyTileViewModel", () => {
         new ReplyTileViewModel({ mxEvent: voiceEvent, cli });
 
         expect(getReplyTileOverrides().overrideBodyTypes[MsgType.Audio]).toBe(MVoiceMessageBody);
+    });
+
+    it("shows the sender's Matrix ID even when their display name is unique", () => {
+        const mxEvent = createEvent();
+        const sender = new RoomMember("!room:server", "@alice:server");
+        sender.rawDisplayName = "Alice";
+        sender.disambiguate = false;
+        mxEvent.sender = sender;
+
+        const vm = new ReplyTileViewModel({ mxEvent, cli });
+
+        expect(vm.getSnapshot().sender?.profileViewModel?.getSnapshot()).toMatchObject({
+            displayName: "Alice",
+            displayIdentifier: "@alice:server",
+        });
     });
 
     it("marks emote replies as inline and omits the sender profile", () => {
