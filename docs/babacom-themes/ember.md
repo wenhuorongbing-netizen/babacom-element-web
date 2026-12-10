@@ -10,25 +10,25 @@ Quiet warm dark where nothing is boxed; each screen has exactly **one solid oran
 
 ## Palette
 
-| Role                                                 | Hex                                        | Compound token                                                                     |
-| ---------------------------------------------------- | ------------------------------------------ | ---------------------------------------------------------------------------------- |
-| Timeline / main canvas                               | `#1C1712`                                  | `--cpd-color-bg-canvas-default`                                                    |
-| Room list + member panel                             | `#15110D`                                  | `--cpd-color-bg-subtle-secondary`                                                  |
-| Space bar                                            | `#110D0A`                                  | (space panel background override)                                                  |
-| Selected row (room, space)                           | `#3A2C20`                                  | `--cpd-color-bg-subtle-primary`                                                    |
-| Hover row / ghost-button hover                       | `#261F19`                                  | `--cpd-color-bg-action-secondary-hovered`                                          |
-| Composer fill, stage inner frame                     | `#211A14`                                  | (composer background)                                                              |
-| Stage (screen-share letterbox)                       | `#0D0A08`                                  | (call view background)                                                             |
-| Text primary                                         | `#F3EDE4`                                  | `--cpd-color-text-primary`                                                         |
-| Text secondary (topic, sender name, status)          | `#B8AA99`                                  | `--cpd-color-text-secondary`                                                       |
-| Text tertiary (timestamps, Matrix IDs, group labels) | `#968878`                                  | legacy `tertiary-content`                                                          |
-| Placeholder (also drawn on the selected-row fill)    | `#A39584`                                  | `--cpd-color-text-placeholder`                                                     |
-| Accent / the orange field                            | `#E8833A`                                  | `--cpd-color-bg-action-primary-rest`                                               |
-| Accent hovered / pressed                             | `#F0965A` / `#D4722C`                      | `--cpd-color-bg-action-primary-hovered` / `-pressed`                               |
-| Text on the orange field                             | `#1C1712` (secondary `#3B2614`)            | `--cpd-color-text-on-solid-primary`                                                |
-| Control boundary (composer, call controls)           | `#8F8170`                                  | `--cpd-color-border-interactive-secondary`                                         |
-| Focus ring                                           | `#E8833A` (on the orange field: `#1C1712`) | `--cpd-color-border-focused`                                                       |
-| Critical text / leave border / leave hover fill      | `#F07A6A` / `#D9604F` / `#B8432F`          | `--cpd-color-text-critical-primary` (and `bg-critical-primary` for the hover fill) |
+| Role                                                 | Hex                                        | Compound token                                                                                                  |
+| ---------------------------------------------------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| Timeline / main canvas                               | `#1C1712`                                  | `--cpd-color-bg-canvas-default`                                                                                 |
+| Room list + member panel                             | `#15110D`                                  | `--cpd-color-bg-subtle-secondary`                                                                               |
+| Space bar                                            | `#110D0A`                                  | (space panel background override)                                                                               |
+| Selected row (room, space)                           | `#3A2C20`                                  | `--cpd-color-bg-subtle-primary`                                                                                 |
+| Hover row / ghost-button hover                       | `#261F19`                                  | `--cpd-color-bg-action-secondary-hovered`                                                                       |
+| Composer fill, stage inner frame                     | `#211A14`                                  | (composer background); the layout uses `--cpd-color-bg-action-secondary-hovered` (`#261F19`), the nearest token |
+| Stage (screen-share letterbox)                       | `#0D0A08`                                  | (call view background)                                                                                          |
+| Text primary                                         | `#F3EDE4`                                  | `--cpd-color-text-primary`                                                                                      |
+| Text secondary (topic, sender name, status)          | `#B8AA99`                                  | `--cpd-color-text-secondary`                                                                                    |
+| Text tertiary (timestamps, Matrix IDs, group labels) | `#968878`                                  | legacy `tertiary-content`                                                                                       |
+| Placeholder (also drawn on the selected-row fill)    | `#A39584`                                  | `--cpd-color-text-placeholder`                                                                                  |
+| Accent / the orange field                            | `#E8833A`                                  | `--cpd-color-bg-action-primary-rest`                                                                            |
+| Accent hovered / pressed                             | `#F0965A` / `#D4722C`                      | `--cpd-color-bg-action-primary-hovered` / `-pressed`                                                            |
+| Text on the orange field                             | `#1C1712` (secondary `#3B2614`)            | `--cpd-color-text-on-solid-primary`                                                                             |
+| Control boundary (composer, call controls)           | `#8F8170`                                  | `--cpd-color-border-interactive-secondary`                                                                      |
+| Focus ring                                           | `#E8833A` (on the orange field: `#1C1712`) | `--cpd-color-border-focused`                                                                                    |
+| Critical text / leave border / leave hover fill      | `#F07A6A` / `#D9604F` / `#B8432F`          | `--cpd-color-text-critical-primary` (and `bg-critical-primary` for the hover fill)                              |
 
 Orange is used as a **fill only once per screen**. Elsewhere it appears only as small text or glyphs: unread count, @mention, speaking bars, focus ring.
 
@@ -40,9 +40,10 @@ Inter 400/500/600/700 (bundled) + Noto Sans SC / Microsoft YaHei from the system
 
 - **Text channel, three columns:** space bar 64 | room list 240 | timeline (fluid) | member panel 240, open by default and toggled by the member-count button in the room header (`aria-pressed`).
 - **Room header:** no bar and no divider. A 40px room name with the topic under it, on the canvas.
-- **Messages:** Element **Modern (`group`)** layout with avatars hidden. Timestamps are always shown in a fixed **56px left gutter** with a 16px gap. Day separators (`昨天`, `今天`) sit in the same gutter as 12px labels instead of a full-width rule. The sender line always shows the display name followed by the full Matrix ID in tertiary (`Ming @ming_mod:localhost`), whether or not the name is shared. The Ember layout PR tunes how it looks. The composer aligns to the text column.
+- **Messages:** Element **Modern (`group`)** layout with avatars hidden. Timestamps are always shown (`alwaysShowTimestamps` is on in `setting_defaults`; Element otherwise shows them on hover) in a fixed **56px left gutter** with a 16px gap. Day separators (`昨天`, `今天`) sit in the same gutter as 12px labels instead of a full-width rule. The sender line shows the display name followed by the Matrix ID in tertiary text, 8px from the name (`Ming @ming_mod:server`), for every sender, as CLAUDE.md's identity rule requires. The line stays one 20px row: the ID is what shrinks, ending in an ellipsis, and the name keeps its width. The composer aligns to the text column.
 - **Member panel:** every row shows the full Matrix ID under the name, in tertiary, so the two Mings are told apart.
 - **Voice:** room list stays. Main area: header (40px name + `通话中 12:04 · 4 人 · 连接良好`), then **stage left** (fluid, letterboxed 16:9 share, caption and fullscreen in the letterbox band) and **speaker list right** (264). The speaking person's row becomes the orange field (name 28px, bars, `正在说话`, Matrix ID). The call toolbar sits under the speakers, bottom-aligned with the stage: mic / **camera** / share / headphones (56px squares), then `离开通话` full width.
+- Calls open in Element Call's **spotlight** layout (`babacom.callLayout: "spotlight"`), the closest to stage plus speaker list; the user's own layout switch wins.
 - In the room list, an active voice room shows its timer and nested participants. On the voice screen itself the nested list is hidden, because the speaker list shows the same people.
 
 ## Density, radii, borders
