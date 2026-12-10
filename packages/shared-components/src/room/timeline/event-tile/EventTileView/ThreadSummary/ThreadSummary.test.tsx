@@ -7,7 +7,7 @@
 
 import React from "react";
 import { composeStories } from "@storybook/react-vite";
-import { render, screen } from "@test-utils";
+import { render, screen, within } from "@test-utils";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
@@ -21,7 +21,7 @@ import {
 } from "./ThreadSummaryView";
 import * as stories from "./ThreadSummary.stories";
 
-const { Default, Narrow, WithNotification, DecryptionFailure, Hidden } = composeStories(stories);
+const { Default, Narrow, WithNotification, DecryptionFailure, Hidden, WithMatrixId } = composeStories(stories);
 
 describe("ThreadSummaryView", () => {
     it("renders the default thread summary", () => {
@@ -42,6 +42,22 @@ describe("ThreadSummaryView", () => {
     it("renders a decryption failure preview", () => {
         const { container } = render(<DecryptionFailure />);
         expect(container).toMatchSnapshot();
+    });
+
+    it("renders the sender's Matrix ID after their name", () => {
+        render(<WithMatrixId />);
+
+        const button = screen.getByRole("button", { name: "Open thread" });
+        const name = within(button).getByText("Alice");
+        const mxid = within(button).getByText("@alice:example.org");
+        expect(name.compareDocumentPosition(mxid) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        expect(within(button).getByText("Can you review the draft?")).toBeInTheDocument();
+    });
+
+    it("does not render a Matrix ID the snapshot does not carry", () => {
+        render(<Default />);
+
+        expect(screen.queryByText("@alice:example.org")).not.toBeInTheDocument();
     });
 
     it("does not render when hidden", () => {

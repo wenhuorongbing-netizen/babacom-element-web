@@ -45,6 +45,7 @@
 }
 
 .sender,
+.senderMatrixId,
 .content {
     text-overflow: ellipsis;
     overflow: hidden;
@@ -59,12 +60,19 @@
     font-weight: var(--cpd-font-weight-semibold);
 }
 
+.senderMatrixId {
+    color: var(--cpd-color-text-secondary);
+    font-weight: var(--cpd-font-weight-regular);
+    margin-inline-start: var(--cpd-space-1x);
+}
+
 .content strong {
     font: var(--cpd-font-body-sm-semibold);
 }
 
 .threadSummary .repliesAmount,
 .threadSummary .sender,
+.threadSummary .senderMatrixId,
 .threadSummary .content {
     line-height: var(--event-tile-thread-summary-line-height, 24px);
 }

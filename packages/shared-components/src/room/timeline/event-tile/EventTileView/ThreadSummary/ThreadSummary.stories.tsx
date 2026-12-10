@@ -72,6 +72,15 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
+export const WithMatrixId: Story = {
+    args: {
+        preview: {
+            ...defaultPreview,
+            senderMatrixId: "@alice:example.org",
+        },
+    },
+};
+
 export const Narrow: Story = {
     args: {
         replyCountLabel: "3",

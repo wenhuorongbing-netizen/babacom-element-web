@@ -297,15 +297,20 @@ export class ThreadMessagePreviewViewModel
 
     private computeBaseReplySnapshot(
         mxEvent: MatrixEvent,
-    ): Pick<ThreadMessagePreviewViewSnapshot, "avatar" | "senderName" | "showDisplayName"> {
+    ): Pick<ThreadMessagePreviewViewSnapshot, "avatar" | "senderName" | "senderMatrixId" | "showDisplayName"> {
         const member = ThreadMessagePreviewViewModel.getDisplayMember(this.props, mxEvent);
         const sender = mxEvent.getSender() ?? "";
-        const senderName = member?.name ?? sender;
+        // Use the raw display name: a colliding member's `name` already has their Matrix ID appended,
+        // and the ID is shown on its own beside it.
+        const senderName = member?.rawDisplayName || member?.name || sender;
+        const senderMatrixId = member?.userId || sender;
         const avatar = ThreadMessagePreviewViewModel.computeAvatar(this.props, mxEvent, member);
 
         return {
             avatar: keepIfSame(this.snapshot.current.avatar, avatar),
             senderName,
+            // Nothing to add when the name already is the Matrix ID
+            senderMatrixId: senderMatrixId && senderMatrixId !== senderName ? senderMatrixId : undefined,
             showDisplayName: this.props.showDisplayName,
         };
     }
@@ -318,7 +323,10 @@ export class ThreadMessagePreviewViewModel
     }
 
     private setDecryptionFailure(
-        baseSnapshot: Pick<ThreadMessagePreviewViewSnapshot, "avatar" | "senderName" | "showDisplayName">,
+        baseSnapshot: Pick<
+            ThreadMessagePreviewViewSnapshot,
+            "avatar" | "senderName" | "senderMatrixId" | "showDisplayName"
+        >,
     ): void {
         const label = _t("timeline|decryption_failure|unable_to_decrypt");
         this.snapshot.merge({
@@ -334,6 +342,7 @@ export class ThreadMessagePreviewViewModel
             isVisible: false,
             avatar: undefined,
             senderName: undefined,
+            senderMatrixId: undefined,
             previewContent: undefined,
             previewTooltip: undefined,
             showDisplayName: this.props.showDisplayName,
