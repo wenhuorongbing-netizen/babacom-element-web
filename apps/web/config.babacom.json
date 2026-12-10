@@ -99,7 +99,8 @@
                 "babacom": {
                     "id": "ink",
                     "layout": "group",
-                    "compact": false
+                    "compact": false,
+                    "callLayout": "stage"
                 },
                 "colors": {
                     "accent-color": "#141412",
@@ -153,7 +154,8 @@
                 "babacom": {
                     "id": "signal",
                     "layout": "irc",
-                    "compact": true
+                    "compact": true,
+                    "callLayout": "table"
                 },
                 "colors": {
                     "accent-color": "#56751A",

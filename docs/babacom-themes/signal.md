@@ -50,6 +50,7 @@ Lime is used only for: the unread count, the current-room glyph, active-voice gl
     2. The screen share, filling all remaining height, 16:9 and letterboxed. A 36px caption bar along its bottom edge reads "Lena 正在共享屏幕 · 含游戏声音 · 管理员可接管共享".
     3. A participant table: 电平 / 参与者 / Matrix ID / 状态, rows 36px. The speaking row is raised and has a live meter. A muted person shows a critical mic glyph in place of the meter.
     4. A toolbar of bordered 44px buttons, each with icon, label and key hint: 麦克风 `M`, 耳机 `D`, 摄像头 `C`, 共享屏幕 `S`. 离开通话 sits apart at the far right as a critical outline button.
+- Calls open in Element Call's **table** layout (`babacom.callLayout: "table"`): the share above, then a table of every participant with a stepped meter, name, full Matrix ID and state in words. Element Call only knows whether someone is speaking, not how loudly, so the meter moves while they speak instead of following the level. Push-to-talk hints and the deafen state are left out because Element Call has no such data; the user's own layout switch wins.
 - **Radii:** 2px on buttons, rows and inputs; 0 on everything else. No pills or circles anywhere.
 - **Borders:** only on controls (3.25:1 or more) plus three hairlines (header bottom, pinned bar, table head). Surfaces are separated by tone, not lines.
 
