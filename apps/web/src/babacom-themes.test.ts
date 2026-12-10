@@ -13,7 +13,8 @@ interface BabaComTheme {
     name: string;
     babacom?: { id: string; layout?: string; compact?: boolean; callLayout?: string };
     colors?: Record<string, string>;
-    compound?: Record<string, string>;
+    // Partial: a theme overrides only some tokens, so the JSON's inferred type has optional keys.
+    compound?: Partial<Record<string, string>>;
 }
 
 const themes = config.setting_defaults.custom_themes as BabaComTheme[];

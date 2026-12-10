@@ -117,6 +117,58 @@ describe("MemberTileView", () => {
             expect(container4).toHaveTextContent("Invited");
         });
 
+        it("shows the Matrix ID under a name that has no collision, and keeps it in the accessible name", () => {
+            const named = { ...member, name: "Ming", rawDisplayName: "Ming", disambiguate: false };
+            render(
+                <RoomMemberTileView
+                    item={{ member: named }}
+                    member={named}
+                    index={0}
+                    memberCount={1}
+                    onFocus={vi.fn()}
+                />,
+            );
+
+            expect(screen.getByText(named.userId)).toHaveClass("mx_DisambiguatedProfile_mxid");
+            expect(screen.getByRole("option", { name: `Ming (${named.userId})` })).toBeInTheDocument();
+        });
+
+        it("names a member whose display name collides with the Matrix ID once", () => {
+            // For a colliding name the SDK's `name` already has the Matrix ID appended.
+            const colliding = {
+                ...member,
+                name: `Ming (${member.userId})`,
+                rawDisplayName: "Ming",
+                disambiguate: true,
+            };
+            render(
+                <RoomMemberTileView
+                    item={{ member: colliding }}
+                    member={colliding}
+                    index={0}
+                    memberCount={1}
+                    onFocus={vi.fn()}
+                />,
+            );
+
+            expect(screen.getByRole("option", { name: `Ming (${member.userId})` })).toBeInTheDocument();
+        });
+
+        it("names a member without a display name by the Matrix ID once", () => {
+            const unnamed = { ...member, name: member.userId, rawDisplayName: undefined, disambiguate: false };
+            render(
+                <RoomMemberTileView
+                    item={{ member: unnamed }}
+                    member={unnamed}
+                    index={0}
+                    memberCount={1}
+                    onFocus={vi.fn()}
+                />,
+            );
+
+            expect(screen.getByRole("option", { name: unnamed.userId })).toBeInTheDocument();
+        });
+
         it("should call onFocus handler when focused", async () => {
             const user = userEvent.setup();
             const onFocus = vi.fn();
