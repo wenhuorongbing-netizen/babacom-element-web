@@ -70,7 +70,7 @@ test("switches between BabaCom's themes", async ({ page, user, util }) => {
             ]) {
                 await expect
                     .poll(() => page.evaluate(bodyToken, token), { message: token })
-                    .toBe((theme.compound as Record<string, string>)[token]);
+                    .toBe((theme.compound as Partial<Record<string, string>>)[token]);
             }
             // Without its own font a custom theme falls back to the legacy Nunito stack.
             await expect(body).toHaveCSS("font-family", new RegExp(`^"?${firstFamily(theme.fonts.general)}"?,`));
@@ -93,8 +93,8 @@ test("previews each theme in its own colours while Ember Den is active", async (
                     .trim(),
             );
 
-    const canvasOf = (theme: (typeof themes)[number]): string =>
-        (theme.compound as Record<string, string>)["--cpd-color-bg-canvas-default"];
+    const canvasOf = (theme: (typeof themes)[number]): string | undefined =>
+        (theme.compound as Partial<Record<string, string>>)["--cpd-color-bg-canvas-default"];
     const shown = await Promise.all(themes.map(async (theme) => [theme.name, await previewCanvas(theme.name)]));
     expect(Object.fromEntries(shown)).toEqual(Object.fromEntries(themes.map((theme) => [theme.name, canvasOf(theme)])));
     // Each card keeps its own colours rather than taking on the active theme's.
