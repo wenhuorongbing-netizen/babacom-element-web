@@ -66,3 +66,20 @@ export async function settle(page: Page): Promise<void> {
         ),
     );
 }
+
+/**
+ * Picks a theme and a message layout in the Appearance settings, the way a user does, and waits for the room to
+ * settle. The tests cannot rely on "layout follows theme" (it is not merged), so they set the layout explicitly.
+ */
+export async function chooseThemeAndLayout(
+    page: Page,
+    app: ElementAppPage,
+    theme: string,
+    layout: "Modern" | "Message bubbles" | "IRC (experimental)",
+): Promise<void> {
+    const settings = await app.settings.openUserSettings("Appearance");
+    await settings.getByRole("radio", { name: theme }).click();
+    await settings.getByRole("radio", { name: layout }).click();
+    await app.settings.closeDialog();
+    await settle(page);
+}

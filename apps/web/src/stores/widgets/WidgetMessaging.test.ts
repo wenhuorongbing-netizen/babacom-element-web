@@ -254,6 +254,13 @@ describe("WidgetMessaging", () => {
             });
         });
 
+        it.each(["table", "stage"] as const)("passes the %s layout on to the call", (callLayout) => {
+            themeUpdatesFor("custom-Ember Den", [{ ...ember, babacom: { id: "ember", callLayout } }]);
+            expect(messaging.updateTheme).toHaveBeenLastCalledWith(
+                expect.objectContaining({ babacom: { id: "ember", callLayout } }),
+            );
+        });
+
         it("sends only the name for a built-in theme", () => {
             themeUpdatesFor("dark", [ember]);
             expect(messaging.updateTheme).toHaveBeenLastCalledWith({ name: "dark" });

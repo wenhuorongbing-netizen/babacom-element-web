@@ -73,12 +73,35 @@ test.describe("BabaCom call theme", () => {
             await expect(widgetBody).toHaveAttribute("data-babacom-theme", "ember");
             await expect(widgetBody).toHaveClass(/cpd-theme-dark/);
             await expect(widgetBody).toHaveCSS("background-color", rgb(ember.compound[canvas]));
+            // ...and opens in spotlight, which has neither the table nor the stage
+            await expect(callFrame(page).locator("[data-layout]").first()).toHaveAttribute("data-layout", /^spotlight/);
+            await expect(callFrame(page).getByRole("table", { name: "Participants" })).toHaveCount(0);
+            await expect(callFrame(page).getByRole("timer", { name: "Time in call" })).toHaveCount(0);
 
             // Ink is light, which its name alone would not tell the widget
             await app.settings.setValue("theme", null, SettingLevel.ACCOUNT, `custom-${ink.name}`);
             await expect(widgetBody).toHaveAttribute("data-babacom-theme", "ink");
             await expect(widgetBody).toHaveClass(/cpd-theme-light/);
             await expect(widgetBody).toHaveCSS("background-color", rgb(ink.compound[canvas]));
+            // Ink asks for the stage: a call timer and the participants as a list, each with their full Matrix ID
+            const timer = callFrame(page).getByRole("timer", { name: "Time in call" });
+            await expect(timer).toBeVisible();
+            await expect(timer).toHaveText(/^\d+:\d{2}$/);
+            const people = callFrame(page).getByRole("list", { name: "Participants" });
+            await expect(people.getByRole("listitem")).toHaveCount(1);
+            await expect(people.getByRole("listitem").first()).toContainText(user.userId);
+            await expect(people.getByRole("listitem").first()).toContainText(/Mic on|Speaking|Muted/);
+
+            // Signal asks for the table: one row per participant with name, Matrix ID and state in words
+            await app.settings.setValue("theme", null, SettingLevel.ACCOUNT, "custom-Signal");
+            await expect(widgetBody).toHaveAttribute("data-babacom-theme", "signal");
+            const table = callFrame(page).getByRole("table", { name: "Participants" });
+            await expect(table).toBeVisible();
+            await expect(table.getByRole("columnheader")).toHaveText(["Level", "Participant", "Matrix ID", "Status"]);
+            const row = table.getByRole("row").nth(1);
+            await expect(row.getByRole("rowheader")).toContainText("Alice");
+            await expect(row.getByRole("cell", { name: user.userId })).toBeVisible();
+            await expect(callFrame(page).getByRole("timer", { name: "Time in call" })).toHaveCount(0);
 
             // A plain Element theme takes BabaCom's tokens away again
             await app.settings.setValue("theme", null, SettingLevel.ACCOUNT, "dark");
