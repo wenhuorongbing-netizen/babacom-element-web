@@ -86,6 +86,7 @@ jobs:
                       playwright/e2e/login/babacom-translations.spec.ts \
                       playwright/e2e/crypto/babacom-account-recovery.spec.ts \
                       playwright/e2e/room/babacom-stable-identity.spec.ts \
+                      playwright/e2e/babacom-themes/ \
                       playwright/e2e/settings/appearance-user-settings-tab/babacom-themes.spec.ts
 
             - name: Upload BabaCom web app

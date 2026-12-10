@@ -1,0 +1,14 @@
+/*
+Copyright 2026 Jack
+
+SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
+Please see LICENSE files in the repository root for full details.
+*/
+
+/*
+ * BabaCom's per-theme layout CSS, one file per theme. Only the custom-theme bundles import this file, so Element's
+ * built-in themes never carry it, and every rule sits under [data-babacom-theme="<id>"] so a bundle that does carry
+ * it shows a theme's layout only while that theme is active. rethemendex.sh skips this folder: it must not be
+ * added to the generated _components.pcss, which every theme imports.
+ */
+@import "./_ember.pcss";
