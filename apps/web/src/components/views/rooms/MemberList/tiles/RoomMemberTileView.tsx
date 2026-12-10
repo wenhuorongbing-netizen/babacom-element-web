@@ -6,7 +6,11 @@ Please see LICENSE files in the repository root for full details.
 */
 
 import React, { type JSX, useEffect } from "react";
-import { useCreateAutoDisposedViewModel, DisambiguatedProfileView } from "@element-hq/web-shared-components";
+import {
+    useCreateAutoDisposedViewModel,
+    useViewModel,
+    DisambiguatedProfileView,
+} from "@element-hq/web-shared-components";
 
 import { type RoomMember } from "../../../../../models/rooms/RoomMember";
 import { useMemberTileViewModel } from "../../../../viewmodels/memberlist/tiles/MemberTileViewModel";
@@ -55,6 +59,7 @@ export function RoomMemberTileView(props: IProps): JSX.Element {
                 fallbackName: name,
                 member,
                 withTooltip: true,
+                alwaysShowMatrixId: true,
                 userStatus,
             }),
     );
@@ -65,6 +70,12 @@ export function RoomMemberTileView(props: IProps): JSX.Element {
         disambiguatedProfileVM.setUserStatus(userStatus);
     }, [disambiguatedProfileVM, userStatus]);
     const nameJSX = <DisambiguatedProfileView vm={disambiguatedProfileVM} className="mx_DisambiguatedProfile" />;
+    // Name the tile the way it reads: the profile's own display name, with the Matrix ID whenever the profile shows
+    // one. `name` can't be used here, as the SDK has already appended the ID to it for a colliding name.
+    const { displayName, displayIdentifier } = useViewModel(disambiguatedProfileVM);
+    const ariaLabel = displayIdentifier
+        ? _t("timeline|disambiguated_profile", { displayName, matrixId: displayIdentifier })
+        : name;
 
     const presenceState = member.presenceState;
     let presenceJSX: JSX.Element | undefined;
@@ -88,7 +99,7 @@ export function RoomMemberTileView(props: IProps): JSX.Element {
             presenceJsx={presenceJSX}
             nameJsx={nameJSX}
             userLabel={vm.userLabel}
-            ariaLabel={name}
+            ariaLabel={ariaLabel}
             iconJsx={iconJsx}
             focused={props.focused}
             tabIndex={props.tabIndex}
