@@ -16,6 +16,7 @@ import { ThemeChoicePanel } from "./ThemeChoicePanel";
 import SettingsStore from "../../../settings/SettingsStore";
 import ThemeWatcher from "../../../settings/watchers/ThemeWatcher";
 import { SettingLevel } from "../../../settings/SettingLevel";
+import SdkConfig from "../../../SdkConfig";
 
 vi.mock("../../../settings/watchers/ThemeWatcher");
 
@@ -47,9 +48,10 @@ describe("<ThemeChoicePanel />", () => {
         await setTheme("light");
     });
 
-    it("renders the theme choice UI", () => {
-        const { asFragment } = render(<ThemeChoicePanel />);
-        expect(asFragment()).toMatchSnapshot();
+    it("offers the built-in themes and the high contrast theme", () => {
+        render(<ThemeChoicePanel />);
+        const names = screen.getAllByRole("radio").map((radio) => radio.closest("[data-theme-preview]")?.textContent);
+        expect(names).toEqual(["Light", "Dark", "High contrast"]);
     });
 
     describe("theme selection", () => {
@@ -146,16 +148,45 @@ describe("<ThemeChoicePanel />", () => {
             SettingsStore.reset();
         });
 
-        it("should render the custom theme section", () => {
-            const { asFragment } = render(<ThemeChoicePanel />);
-            expect(asFragment()).toMatchSnapshot();
-        });
-
-        it("should display custom theme", () => {
-            const { asFragment } = render(<ThemeChoicePanel />);
+        it("should display custom theme after the built-in ones", () => {
+            render(<ThemeChoicePanel />);
 
             expect(screen.getByRole("radio", { name: aliceTheme.name })).toBeInTheDocument();
-            expect(asFragment()).toMatchSnapshot();
+            const names = screen
+                .getAllByRole("radio")
+                .map((radio) => radio.closest("[data-theme-preview]")?.textContent);
+            expect(names).toEqual(["Light", "Dark", "High contrast", aliceTheme.name]);
+        });
+    });
+
+    describe("with custom_themes_only", () => {
+        const themes = ["Zeta", "Alpha", "Mid"].map((name) => ({ name, is_dark: false, colors: {} }));
+
+        beforeEach(async () => {
+            SdkConfig.put({ custom_themes_only: true, setting_defaults: { custom_themes: themes } });
+            await SettingsStore.setValue("custom_themes", null, SettingLevel.DEVICE, themes);
+        });
+
+        afterEach(() => {
+            SdkConfig.reset();
+            SettingsStore.reset();
+        });
+
+        it("offers only the custom themes, in config order", () => {
+            render(<ThemeChoicePanel />);
+            const names = screen
+                .getAllByRole("radio")
+                .map((radio) => radio.closest("[data-theme-preview]")?.textContent);
+            expect(names).toEqual(["Zeta", "Alpha", "Mid"]);
+        });
+
+        it("selects a theme by its id", async () => {
+            vi.spyOn(SettingsStore, "setValue");
+            render(<ThemeChoicePanel />);
+
+            act(() => screen.getByRole("radio", { name: "Alpha" }).click());
+
+            expect(SettingsStore.setValue).toHaveBeenCalledWith("theme", null, "device", "custom-Alpha");
         });
     });
 

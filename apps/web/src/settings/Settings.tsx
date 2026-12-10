@@ -255,6 +255,7 @@ export interface Settings {
     "Notifications.activityIsUnread": IBaseSetting<boolean>;
     "Notifications.tac_only_notifications": IBaseSetting<boolean>;
     "useCompactLayout": IBaseSetting<boolean>;
+    "babacom.layoutFollowsTheme": IBaseSetting<boolean>;
     "showRedactions": IBaseSetting<boolean>;
     "showJoinLeaves": IBaseSetting<boolean>;
     "showAvatarChanges": IBaseSetting<boolean>;
@@ -808,6 +809,11 @@ export const SETTINGS: Settings = {
         displayName: _td("settings|preferences|compact_modern"),
         default: false,
         controller: new IncompatibleController("layout", false, (v: Layout) => v !== Layout.Group),
+    },
+    "babacom.layoutFollowsTheme": {
+        supportedLevels: LEVELS_DEVICE_ONLY_SETTINGS,
+        displayName: _td("settings|appearance|layout_follows_theme"),
+        default: true,
     },
     "showRedactions": {
         supportedLevels: LEVELS_ROOM_SETTINGS_WITH_ROOM,
