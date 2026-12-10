@@ -68,6 +68,7 @@ import { type OnLoggedInPayload } from "./dispatcher/payloads/OnLoggedInPayload.
 import { clearUploadedMediaCache } from "./utils/UploadedMediaCache";
 import { closeCryptoStoreConnections } from "./utils/CryptoStoreConnections";
 import { CallStatusListener } from "./CallStatusListener.ts";
+import { AutoResender } from "./AutoResender.ts";
 import { CallStore } from "./stores/CallStore.ts";
 import { ModuleApi } from "./modules/Api.ts";
 
@@ -1071,6 +1072,7 @@ async function startMatrixClient(
     DeviceListener.sharedInstance().start(client);
 
     CallStatusListener.sharedInstance().start(CallStore.instance, client);
+    AutoResender.sharedInstance().start(client);
 
     // Similarly, don't start sending presence updates until we've started the client
     if (!SettingsStore.getValue("lowBandwidth")) {
@@ -1186,6 +1188,7 @@ export function stopMatrixClient(unsetClient = true): void {
     Mjolnir.sharedInstance().stop();
     DeviceListener.sharedInstance().stop();
     CallStatusListener.sharedInstance().stop();
+    AutoResender.sharedInstance().stop();
     DMRoomMap.shared()?.stop();
     EventIndexPeg.stop();
     const cli = MatrixClientPeg.get();

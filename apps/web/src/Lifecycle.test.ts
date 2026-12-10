@@ -35,6 +35,7 @@ import * as StorageManager from "./utils/StorageManager.ts";
 import type BasePlatform from "./BasePlatform.ts";
 import * as createMatrixClientModule from "./utils/createMatrixClient";
 import * as CryptoStoreConnections from "./utils/CryptoStoreConnections";
+import { AutoResender } from "./AutoResender";
 
 const { logout, restoreSessionFromStorage, setLoggedIn } = Lifecycle;
 
@@ -437,6 +438,14 @@ describe("Lifecycle", () => {
                     );
 
                     expect(MatrixClientPeg.start).toHaveBeenCalledWith({ rustCryptoStoreKey: expect.any(Uint8Array) });
+                });
+
+                it("should start auto-resending messages that failed for lack of a connection", async () => {
+                    const start = vi.spyOn(AutoResender.sharedInstance(), "start");
+
+                    expect(await restoreSessionFromStorage()).toEqual(true);
+
+                    expect(start).toHaveBeenCalledExactlyOnceWith(mockClient);
                 });
 
                 describe("with a refresh token", () => {
@@ -877,6 +886,17 @@ describe("Lifecycle", () => {
                     undefined,
                 );
             });
+        });
+    });
+
+    describe("stopMatrixClient()", () => {
+        it("stops auto-resending messages", () => {
+            vi.spyOn(MatrixClientPeg, "get").mockReturnValue(null);
+            const stop = vi.spyOn(AutoResender.sharedInstance(), "stop");
+
+            Lifecycle.stopMatrixClient();
+
+            expect(stop).toHaveBeenCalledOnce();
         });
     });
 
