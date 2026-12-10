@@ -130,12 +130,12 @@ jobs:
                     - name: Shared Components
                       path: "packages/shared-components"
         name: "i18n Check (${{ matrix.name }})"
-        uses: matrix-org/matrix-web-i18n/.github/workflows/i18n_check.yml@6eda3835118f3bc3fb658a1a3c20b7da9d16ae42
+        # BabaCom: our copy of matrix-web-i18n's check, which also accepts hand-written zh_Hans.json strings.
+        uses: ./.github/workflows/babacom-i18n-check.yaml
         permissions:
-            pull-requests: read
+            contents: read
         with:
             hardcoded-words: "Element"
-            packageManager: pnpm
             path: ${{ matrix.path }}
             allowed-hardcoded-keys: ${{ matrix.allowed-hardcoded-keys }}
 

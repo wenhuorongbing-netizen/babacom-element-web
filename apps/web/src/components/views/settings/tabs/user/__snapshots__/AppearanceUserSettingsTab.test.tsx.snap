@@ -35,109 +35,355 @@ exports[`AppearanceUserSettingsTab > should render 1`] = `
                 class="_root_1o4d9_17 mx_ThemeChoicePanel_ThemeSelectors"
               >
                 <div
-                  class="_inline-field_1o4d9_33 mx_ThemeChoicePanel_themeSelector mx_ThemeChoicePanel_themeSelector_disabled cpd-theme-light"
+                  class="_field_1o4d9_27 _card_1pohd_8 cpd-theme-light _disabled_1pohd_27"
                   data-theme-preview=""
                 >
-                  <div
-                    class="_inline-field-control_1o4d9_45"
+                  <label
+                    class="_label_1o4d9_60 _content_1pohd_20"
+                    for="radix-react-use-id-1"
                   >
-                    <div
-                      class="_container_1ug7n_10"
+                    <span
+                      aria-hidden="true"
+                      class="_sample_1pohd_54"
+                      data-layout="group"
                     >
-                      <input
-                        class="_input_1ug7n_18"
-                        disabled=""
-                        id="radix-react-use-id-1"
-                        name="themeSelector"
-                        title=""
-                        type="radio"
-                        value="light"
-                      />
+                      <span
+                        class="_rail_1pohd_63"
+                      >
+                        <span
+                          class="_railLine_1pohd_73"
+                        />
+                        <span
+                          class="_railLine_1pohd_73"
+                        />
+                        <span
+                          class="_railLine_1pohd_73"
+                        />
+                      </span>
+                      <span
+                        class="_timeline_1pohd_83"
+                      >
+                        <span
+                          class="_row_1pohd_93"
+                        >
+                          <span
+                            class="_time_1pohd_83"
+                          />
+                          <span
+                            class="_name_1pohd_100"
+                            style="width: 28%;"
+                          />
+                          <span
+                            class="_text_1pohd_101"
+                            style="width: 86%;"
+                          />
+                        </span>
+                        <span
+                          class="_row_1pohd_93"
+                        >
+                          <span
+                            class="_time_1pohd_83"
+                          />
+                          <span
+                            class="_name_1pohd_100"
+                            style="width: 22%;"
+                          />
+                          <span
+                            class="_text_1pohd_101"
+                            style="width: 94%;"
+                          />
+                        </span>
+                        <span
+                          class="_row_1pohd_93"
+                        >
+                          <span
+                            class="_time_1pohd_83"
+                          />
+                          <span
+                            class="_name_1pohd_100"
+                            style="width: 32%;"
+                          />
+                          <span
+                            class="_text_1pohd_101"
+                            style="width: 70%;"
+                          />
+                        </span>
+                        <span
+                          class="_row_1pohd_93"
+                        >
+                          <span
+                            class="_time_1pohd_83"
+                          />
+                          <span
+                            class="_name_1pohd_100"
+                            style="width: 24%;"
+                          />
+                          <span
+                            class="_text_1pohd_101"
+                            style="width: 80%;"
+                          />
+                        </span>
+                      </span>
+                    </span>
+                    <span
+                      class="_footer_1pohd_155"
+                    >
                       <div
-                        class="_ui_1ug7n_19"
-                      />
-                    </div>
-                  </div>
-                  <div
-                    class="_inline-field-body_1o4d9_39"
-                  >
-                    <label
-                      class="_label_1o4d9_60 mx_ThemeChoicePanel_themeSelector_Label"
-                      for="radix-react-use-id-1"
-                    >
-                      Light
-                    </label>
-                  </div>
+                        class="_container_1ug7n_10"
+                      >
+                        <input
+                          class="_input_1ug7n_18"
+                          disabled=""
+                          id="radix-react-use-id-1"
+                          name="themeSelector"
+                          title=""
+                          type="radio"
+                        />
+                        <div
+                          class="_ui_1ug7n_19"
+                        />
+                      </div>
+                      <span
+                        class="_label_1pohd_162"
+                      >
+                        Light
+                      </span>
+                    </span>
+                  </label>
                 </div>
                 <div
-                  class="_inline-field_1o4d9_33 mx_ThemeChoicePanel_themeSelector mx_ThemeChoicePanel_themeSelector_disabled cpd-theme-dark"
+                  class="_field_1o4d9_27 _card_1pohd_8 cpd-theme-dark _disabled_1pohd_27"
                   data-theme-preview=""
                 >
-                  <div
-                    class="_inline-field-control_1o4d9_45"
+                  <label
+                    class="_label_1o4d9_60 _content_1pohd_20"
+                    for="radix-react-use-id-2"
                   >
-                    <div
-                      class="_container_1ug7n_10"
+                    <span
+                      aria-hidden="true"
+                      class="_sample_1pohd_54"
+                      data-layout="group"
                     >
-                      <input
-                        class="_input_1ug7n_18"
-                        disabled=""
-                        id="radix-react-use-id-2"
-                        name="themeSelector"
-                        title=""
-                        type="radio"
-                        value="dark"
-                      />
+                      <span
+                        class="_rail_1pohd_63"
+                      >
+                        <span
+                          class="_railLine_1pohd_73"
+                        />
+                        <span
+                          class="_railLine_1pohd_73"
+                        />
+                        <span
+                          class="_railLine_1pohd_73"
+                        />
+                      </span>
+                      <span
+                        class="_timeline_1pohd_83"
+                      >
+                        <span
+                          class="_row_1pohd_93"
+                        >
+                          <span
+                            class="_time_1pohd_83"
+                          />
+                          <span
+                            class="_name_1pohd_100"
+                            style="width: 28%;"
+                          />
+                          <span
+                            class="_text_1pohd_101"
+                            style="width: 86%;"
+                          />
+                        </span>
+                        <span
+                          class="_row_1pohd_93"
+                        >
+                          <span
+                            class="_time_1pohd_83"
+                          />
+                          <span
+                            class="_name_1pohd_100"
+                            style="width: 22%;"
+                          />
+                          <span
+                            class="_text_1pohd_101"
+                            style="width: 94%;"
+                          />
+                        </span>
+                        <span
+                          class="_row_1pohd_93"
+                        >
+                          <span
+                            class="_time_1pohd_83"
+                          />
+                          <span
+                            class="_name_1pohd_100"
+                            style="width: 32%;"
+                          />
+                          <span
+                            class="_text_1pohd_101"
+                            style="width: 70%;"
+                          />
+                        </span>
+                        <span
+                          class="_row_1pohd_93"
+                        >
+                          <span
+                            class="_time_1pohd_83"
+                          />
+                          <span
+                            class="_name_1pohd_100"
+                            style="width: 24%;"
+                          />
+                          <span
+                            class="_text_1pohd_101"
+                            style="width: 80%;"
+                          />
+                        </span>
+                      </span>
+                    </span>
+                    <span
+                      class="_footer_1pohd_155"
+                    >
                       <div
-                        class="_ui_1ug7n_19"
-                      />
-                    </div>
-                  </div>
-                  <div
-                    class="_inline-field-body_1o4d9_39"
-                  >
-                    <label
-                      class="_label_1o4d9_60 mx_ThemeChoicePanel_themeSelector_Label"
-                      for="radix-react-use-id-2"
-                    >
-                      Dark
-                    </label>
-                  </div>
+                        class="_container_1ug7n_10"
+                      >
+                        <input
+                          class="_input_1ug7n_18"
+                          disabled=""
+                          id="radix-react-use-id-2"
+                          name="themeSelector"
+                          title=""
+                          type="radio"
+                        />
+                        <div
+                          class="_ui_1ug7n_19"
+                        />
+                      </div>
+                      <span
+                        class="_label_1pohd_162"
+                      >
+                        Dark
+                      </span>
+                    </span>
+                  </label>
                 </div>
                 <div
-                  class="_inline-field_1o4d9_33 mx_ThemeChoicePanel_themeSelector mx_ThemeChoicePanel_themeSelector_disabled cpd-theme-light"
+                  class="_field_1o4d9_27 _card_1pohd_8 cpd-theme-light _disabled_1pohd_27"
                   data-theme-preview=""
                 >
-                  <div
-                    class="_inline-field-control_1o4d9_45"
+                  <label
+                    class="_label_1o4d9_60 _content_1pohd_20"
+                    for="radix-react-use-id-3"
                   >
-                    <div
-                      class="_container_1ug7n_10"
+                    <span
+                      aria-hidden="true"
+                      class="_sample_1pohd_54"
+                      data-layout="group"
                     >
-                      <input
-                        class="_input_1ug7n_18"
-                        disabled=""
-                        id="radix-react-use-id-3"
-                        name="themeSelector"
-                        title=""
-                        type="radio"
-                        value="light-high-contrast"
-                      />
+                      <span
+                        class="_rail_1pohd_63"
+                      >
+                        <span
+                          class="_railLine_1pohd_73"
+                        />
+                        <span
+                          class="_railLine_1pohd_73"
+                        />
+                        <span
+                          class="_railLine_1pohd_73"
+                        />
+                      </span>
+                      <span
+                        class="_timeline_1pohd_83"
+                      >
+                        <span
+                          class="_row_1pohd_93"
+                        >
+                          <span
+                            class="_time_1pohd_83"
+                          />
+                          <span
+                            class="_name_1pohd_100"
+                            style="width: 28%;"
+                          />
+                          <span
+                            class="_text_1pohd_101"
+                            style="width: 86%;"
+                          />
+                        </span>
+                        <span
+                          class="_row_1pohd_93"
+                        >
+                          <span
+                            class="_time_1pohd_83"
+                          />
+                          <span
+                            class="_name_1pohd_100"
+                            style="width: 22%;"
+                          />
+                          <span
+                            class="_text_1pohd_101"
+                            style="width: 94%;"
+                          />
+                        </span>
+                        <span
+                          class="_row_1pohd_93"
+                        >
+                          <span
+                            class="_time_1pohd_83"
+                          />
+                          <span
+                            class="_name_1pohd_100"
+                            style="width: 32%;"
+                          />
+                          <span
+                            class="_text_1pohd_101"
+                            style="width: 70%;"
+                          />
+                        </span>
+                        <span
+                          class="_row_1pohd_93"
+                        >
+                          <span
+                            class="_time_1pohd_83"
+                          />
+                          <span
+                            class="_name_1pohd_100"
+                            style="width: 24%;"
+                          />
+                          <span
+                            class="_text_1pohd_101"
+                            style="width: 80%;"
+                          />
+                        </span>
+                      </span>
+                    </span>
+                    <span
+                      class="_footer_1pohd_155"
+                    >
                       <div
-                        class="_ui_1ug7n_19"
-                      />
-                    </div>
-                  </div>
-                  <div
-                    class="_inline-field-body_1o4d9_39"
-                  >
-                    <label
-                      class="_label_1o4d9_60 mx_ThemeChoicePanel_themeSelector_Label"
-                      for="radix-react-use-id-3"
-                    >
-                      High contrast
-                    </label>
-                  </div>
+                        class="_container_1ug7n_10"
+                      >
+                        <input
+                          class="_input_1ug7n_18"
+                          disabled=""
+                          id="radix-react-use-id-3"
+                          name="themeSelector"
+                          title=""
+                          type="radio"
+                        />
+                        <div
+                          class="_ui_1ug7n_19"
+                        />
+                      </div>
+                      <span
+                        class="_label_1pohd_162"
+                      >
+                        High contrast
+                      </span>
+                    </span>
+                  </label>
                 </div>
               </form>
             </div>

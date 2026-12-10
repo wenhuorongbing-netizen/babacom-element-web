@@ -2464,6 +2464,7 @@
             "image_size_default": "默认",
             "image_size_large": "大型",
             "layout_bubbles": "消息气泡",
+            "layout_follows_theme": "跟随主题",
             "layout_irc": "IRC（实验性）",
             "match_system_theme": "跟随系统主题",
             "timeline_image_size": "时间线中的图像尺寸"
