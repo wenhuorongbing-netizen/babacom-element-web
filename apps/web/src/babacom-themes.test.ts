@@ -5,6 +5,8 @@ SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
 Please see LICENSE files in the repository root for full details.
 */
 
+import { readdirSync, readFileSync } from "node:fs";
+
 import { describe, expect, it } from "vitest";
 
 import config from "../config.babacom.json";
@@ -95,5 +97,22 @@ describe("BabaCom themes in config.babacom.json", () => {
         expect(bubble).toMatch(/^#[0-9A-F]{6}$/i);
         const text = night.compound?.["--cpd-color-text-primary"];
         expect(contrast(text!, bubble!)).toBeGreaterThanOrEqual(4.5);
+    });
+});
+
+describe("BabaCom theme stylesheets", () => {
+    const dir = new URL("../res/css/babacom/", import.meta.url);
+
+    it("use Compound tokens but leave their values to the config", () => {
+        // A token set in a theme stylesheet would bypass the config, the theme previews and the contrast checks above.
+        const tokensSetPerFile = Object.fromEntries(
+            readdirSync(dir)
+                .map((file) => [
+                    file,
+                    readFileSync(new URL(file, dir), "utf8").match(/(?<=^\s*)--cpd-[\w-]+(?=\s*:)/gm),
+                ])
+                .filter(([, tokens]) => tokens),
+        );
+        expect(tokensSetPerFile).toEqual({});
     });
 });

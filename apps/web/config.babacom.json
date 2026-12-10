@@ -144,7 +144,8 @@
                     "--cpd-color-icon-accent-primary": "#141412",
                     "--cpd-color-text-on-solid-primary": "#F4F3EE",
                     "--cpd-color-border-focused": "#141412",
-                    "--cpd-color-text-critical-primary": "#B8270F"
+                    "--cpd-color-text-critical-primary": "#B8270F",
+                    "--cpd-radius-pill-effect": "0px"
                 }
             },
             {
