@@ -51,7 +51,7 @@ import { ElementWidgetActions, type IHangupCallApiRequest, type IViewRoomApiRequ
 import { ModalWidgetStore } from "../ModalWidgetStore";
 import { isAppWidget } from "../WidgetStore";
 import ThemeWatcher, { ThemeWatcherEvent } from "../../settings/watchers/ThemeWatcher";
-import { getCustomTheme } from "../../theme";
+import { getCustomTheme, getWidgetTheme } from "../../theme";
 import { ElementWidgetCapabilities } from "./ElementWidgetCapabilities";
 import { ELEMENT_CLIENT_ID } from "../../identifiers";
 import { arrayFastClone } from "../../utils/arrays";
@@ -269,7 +269,7 @@ export class WidgetMessaging extends TypedEventEmitter<WidgetMessagingEvent, Wid
     }
 
     private onThemeChange = (theme: string): void => {
-        void this.widgetApi?.updateTheme({ name: theme });
+        void this.widgetApi?.updateTheme(getWidgetTheme(theme));
     };
 
     private onOpenModal = async (ev: CustomEvent<IModalWidgetOpenRequest>): Promise<void> => {
