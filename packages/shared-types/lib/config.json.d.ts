@@ -137,6 +137,10 @@ export interface WebConfigJson {
 
     custom_translations_url?: string;
 
+    // Offer only the themes in `setting_defaults.custom_themes` in the theme picker, in the order given there,
+    // instead of Element's Light, Dark and Light high contrast too.
+    custom_themes_only?: boolean;
+
     report_event?: {
         admin_message_md?: string; // message for how to contact the server owner when reporting an event
     };
