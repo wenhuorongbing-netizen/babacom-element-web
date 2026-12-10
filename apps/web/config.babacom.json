@@ -227,7 +227,8 @@
                     "timeline-text-secondary-color": "#A3A9B5",
                     "timeline-highlights-color": "#171A20",
                     "secondary-content": "#A3A9B5",
-                    "tertiary-content": "#8B919E"
+                    "tertiary-content": "#8B919E",
+                    "own-bubble-background": "#212C3A"
                 },
                 "fonts": {
                     "faces": [],
