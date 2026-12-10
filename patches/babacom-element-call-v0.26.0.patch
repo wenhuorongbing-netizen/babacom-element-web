@@ -2439,10 +2439,10 @@ index 95d68c0..40fae20 100644
      track.setAudioContext(useContext ? audioContext : undefined);
      track.setWebAudioPlugins(
 diff --git a/src/room/InCallView.tsx b/src/room/InCallView.tsx
-index 5f706ca..463b687 100644
+index 5f706ca..d7ea2f8 100644
 --- a/src/room/InCallView.tsx
 +++ b/src/room/InCallView.tsx
-@@ -23,7 +23,9 @@ import classNames from "classnames";
+@@ -23,12 +23,15 @@ import classNames from "classnames";
  import { map } from "rxjs";
  import { useObservable } from "observable-hooks";
  import { logger as rootLogger } from "matrix-js-sdk/lib/logger";
@@ -2452,7 +2452,13 @@ index 5f706ca..463b687 100644
  
  import { Header, LeftNav, RightNav, RoomHeaderInfo } from "../Header";
  import { HeaderStyle, useUrlParams } from "../UrlParams";
-@@ -36,6 +38,8 @@ import { GridTile } from "../tile/GridTile";
+ import { useCallViewKeyboardShortcuts } from "../useCallViewKeyboardShortcuts";
+ import { useHostBridge } from "../HostBridge.ts";
++import { useCallLayoutDefault } from "../useTheme.ts";
+ import { useRootElement } from "../RootElementContext";
+ import { observeElementSize$ } from "../utils/elementSize";
+ import styles from "./InCallView.module.css";
+@@ -36,6 +39,8 @@ import { GridTile } from "../tile/GridTile";
  import { SettingsModal, defaultSettingsTab } from "../settings/SettingsModal";
  import { useRageshakeRequestModal } from "../settings/submit-rageshake";
  import { RageshakeRequestModal } from "./RageshakeRequestModal";
@@ -2461,7 +2467,7 @@ index 5f706ca..463b687 100644
  import { useWakeLock } from "../useWakeLock";
  import { useMergedRefs } from "../useMergedRefs";
  import { type MuteStates } from "../state/MuteStates";
-@@ -78,6 +82,8 @@ import {
+@@ -78,6 +83,8 @@ import {
  } from "../AppBar.tsx";
  import { useBehavior } from "../useBehavior.ts";
  import { constant } from "../state/Behavior.ts";
@@ -2470,7 +2476,31 @@ index 5f706ca..463b687 100644
  import { Toast } from "../Toast.tsx";
  import overlayStyles from "../Overlay.module.css";
  import { useTrackProcessorObservable$ } from "../livekit/TrackProcessorContext.tsx";
-@@ -235,6 +241,42 @@ export interface InCallViewProps {
+@@ -120,6 +127,7 @@ export const ActiveCall: FC<ActiveCallProps> = (props) => {
+ 
+   const urlParams = useUrlParams();
+   const hostBridge = useHostBridge();
++  const callLayoutDefault$ = useCallLayoutDefault();
+   const mediaDevices = useMediaDevices();
+   const trackProcessorState$ = useTrackProcessorObservable$();
+   // The element we have to draw the call in: the page, or the container a host
+@@ -142,6 +150,7 @@ export const ActiveCall: FC<ActiveCallProps> = (props) => {
+         ...callViewModelOptionsFromParams(urlParams),
+         encryptionSystem: props.e2eeSystem,
+         hostBridge,
++        defaultLayout$: callLayoutDefault$,
+         autoLeaveWhenOthersLeft,
+         waitForCallPickup: waitForCallPickup && sendNotificationType === "ring",
+         // We merely sample the current mode here, so the user would need to
+@@ -170,6 +179,7 @@ export const ActiveCall: FC<ActiveCallProps> = (props) => {
+     props.onLeft,
+     urlParams,
+     hostBridge,
++    callLayoutDefault$,
+     mediaDevices,
+     trackProcessorState$,
+     props.client,
+@@ -235,6 +245,42 @@ export interface InCallViewProps {
    onShareClick: (() => void) | null;
  }
  
@@ -2513,7 +2543,7 @@ index 5f706ca..463b687 100644
  export const InCallView: FC<InCallViewProps> = ({
    client,
    vm,
-@@ -301,6 +343,10 @@ export const InCallView: FC<InCallViewProps> = ({
+@@ -301,6 +347,10 @@ export const InCallView: FC<InCallViewProps> = ({
    const participantCount = useBehavior(vm.participantCount$);
    const reconnecting = useBehavior(vm.reconnecting$);
    const screenShareError = useBehavior(vm.screenShareError$);
@@ -2524,7 +2554,7 @@ index 5f706ca..463b687 100644
    const layout = useBehavior(vm.layout$);
    const edgeToEdge = useBehavior(vm.edgeToEdge$);
    const overflowing = useBehavior(vm.overflowing$);
-@@ -441,10 +487,39 @@ export const InCallView: FC<InCallViewProps> = ({
+@@ -441,10 +491,39 @@ export const InCallView: FC<InCallViewProps> = ({
        autoDismiss={5000}
        modal={false}
      >
@@ -2565,7 +2595,7 @@ index 5f706ca..463b687 100644
    // The reconnecting toast cannot be dismissed
    const onDismissReconnectingToast = useCallback(() => {}, []);
    // We need to use a non-modal toast to avoid trapping focus within the toast.
-@@ -684,6 +759,7 @@ export const InCallView: FC<InCallViewProps> = ({
+@@ -684,6 +763,7 @@ export const InCallView: FC<InCallViewProps> = ({
        <RingingAudioRenderer vm={ringingVm} muted={muteAllAudio} />
        {reconnectingToast}
        {screenShareToast}
@@ -2574,7 +2604,7 @@ index 5f706ca..463b687 100644
        <ReactionsOverlay vm={vm} />
        {footer}
 diff --git a/src/state/CallViewModel/CallViewModel.ts b/src/state/CallViewModel/CallViewModel.ts
-index 957a56f..a1c9c0f 100644
+index 957a56f..1c2513b 100644
 --- a/src/state/CallViewModel/CallViewModel.ts
 +++ b/src/state/CallViewModel/CallViewModel.ts
 @@ -7,66 +7,66 @@ Please see LICENSE in the repository root for full details.
@@ -2700,7 +2730,7 @@ index 957a56f..a1c9c0f 100644
  } from "../../reactions";
  import { shallowEquals as shallowArrayEquals } from "../../utils/array";
  import { type MediaDevices } from "../MediaDevices";
-@@ -92,66 +92,71 @@ import { HeaderStyle, type UrlParams } from "../../UrlParams";
+@@ -92,66 +92,72 @@ import { HeaderStyle, type UrlParams } from "../../UrlParams";
  import { type ProcessorState } from "../../livekit/TrackProcessorContext";
  import { type HostBridge, nullHostBridge } from "../../HostBridge";
  import {
@@ -2796,6 +2826,7 @@ index 957a56f..a1c9c0f 100644
 +    type ConnectionStatus,
 +} from "./connectionStatus.ts";
 +import {
++    type LayoutMode,
 +    type LayoutSwitchViewModel,
 +    createLayoutSwitchViewModel,
  } from "../LayoutSwitchViewModel.ts";
@@ -2807,7 +2838,7 @@ index 957a56f..a1c9c0f 100644
  } from "../media/WrappedUserMediaViewModel.ts";
  import { type ScreenShareViewModel } from "../media/ScreenShareViewModel.ts";
  import { type UserMediaViewModel } from "../media/UserMediaViewModel.ts";
-@@ -159,8 +164,8 @@ import { type MediaViewModel } from "../media/MediaViewModel.ts";
+@@ -159,8 +165,8 @@ import { type MediaViewModel } from "../media/MediaViewModel.ts";
  import { type LocalUserMediaViewModel } from "../media/LocalUserMediaViewModel.ts";
  import { type RemoteUserMediaViewModel } from "../media/RemoteUserMediaViewModel.ts";
  import {
@@ -2818,7 +2849,7 @@ index 957a56f..a1c9c0f 100644
  } from "../media/RingingMediaViewModel.ts";
  import { type GridTileViewModel } from "../TileViewModel.ts";
  
-@@ -172,56 +177,56 @@ import { type GridTileViewModel } from "../TileViewModel.ts";
+@@ -172,56 +178,61 @@ import { type GridTileViewModel } from "../TileViewModel.ts";
  // js-sdk
  // callMembership -> rtcMembership
  export interface CallViewModelOptions {
@@ -2879,6 +2910,11 @@ index 957a56f..a1c9c0f 100644
 +     */
 +    hostBridge?: HostBridge;
 +    /**
++     * The layout the host's theme would like the call to open in, until the
++     * user switches. Defaults to none, which keeps Element Call's own.
++     */
++    defaultLayout$?: Behavior<LayoutMode | null>;
++    /**
 +     * Whether the app hosting Element Call controls the audio output devices,
 +     * rather than the browser. Defaults to false.
 +     */
@@ -2925,7 +2961,7 @@ index 957a56f..a1c9c0f 100644
  }
  
  /**
-@@ -238,24 +243,24 @@ export interface CallViewModelOptions {
+@@ -238,24 +249,24 @@ export interface CallViewModelOptions {
   * itself, so they remain the caller's decision.
   */
  export function callViewModelOptionsFromParams(
@@ -2966,7 +3002,7 @@ index 957a56f..a1c9c0f 100644
  }
  
  // Do not play any sounds if the participant count has exceeded this
-@@ -279,15 +284,15 @@ const showFooterMs = 4000;
+@@ -279,15 +290,15 @@ const showFooterMs = 4000;
  export type WindowMode = "normal" | "narrow" | "flat" | "pip";
  
  interface LayoutScanState {
@@ -2988,7 +3024,7 @@ index 957a56f..a1c9c0f 100644
  };
  
  /**
-@@ -300,187 +305,200 @@ export type LivekitRoomItem = {
+@@ -300,187 +311,200 @@ export type LivekitRoomItem = {
   * (Mocking this interface should allow building a full view in all states.)
   */
  export interface CallViewModel {
@@ -3370,7 +3406,7 @@ index 957a56f..a1c9c0f 100644
  }
  
  /**
-@@ -492,1453 +510,1598 @@ export interface CallViewModel {
+@@ -492,1453 +516,1599 @@ export interface CallViewModel {
  // state and LiveKit state. We use the common terminology of room "members", RTC
  // "memberships", and LiveKit "participants".
  export function createCallViewModel$(
@@ -4569,6 +4605,7 @@ index 957a56f..a1c9c0f 100644
 +        scope,
 +        windowMode$,
 +        hasRemoteScreenShares$,
++        options.defaultLayout$,
 +    );
 +
 +    const gridLayoutMedia$: Observable<GridLayoutMedia> = combineLatest(
@@ -19202,3 +19239,426 @@ index 0000000..d85989d
 +    );
 +  });
 +});
+diff --git a/src/App.tsx b/src/App.tsx
+index c07553a..224f36d 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -34,7 +34,7 @@ import { ClientProvider } from "./ClientContext";
+ import { ErrorPage, LoadingPage } from "./FullScreenView";
+ import { Initializer } from "./initializer";
+ import { type WidgetHelpers } from "./widget";
+-import { useTheme } from "./useTheme";
++import { CallLayoutDefaultProvider, useTheme } from "./useTheme";
+ import { ProcessorProvider } from "./livekit/TrackProcessorContext";
+ import { type AppViewModel } from "./state/AppViewModel";
+ import { MediaDevicesContext } from "./MediaDevicesContext";
+@@ -98,8 +98,12 @@ const BackgroundProvider: FC<SimpleProviderProps> = ({ children }) => {
+ };
+ 
+ const ThemeProvider: FC<SimpleProviderProps> = ({ children }) => {
+-  useTheme();
+-  return children;
++  const callLayout$ = useTheme();
++  return (
++    <CallLayoutDefaultProvider value={callLayout$}>
++      {children}
++    </CallLayoutDefaultProvider>
++  );
+ };
+ 
+ /** Wraps the app in an {@link AppBar}, if the params ask for one. */
+diff --git a/src/HostBridge.ts b/src/HostBridge.ts
+index 2ba5025..3f65fe5 100644
+--- a/src/HostBridge.ts
++++ b/src/HostBridge.ts
+@@ -37,6 +37,20 @@ export type DeviceMuteRequest = {
+   video_enabled?: boolean;
+ };
+ 
++/**
++ * A theme the host asks Element Call to show. A host that only knows light and dark sends just the name. A host
++ * with a theme of its own colours also sends what is needed to draw it, so Element Call keeps no copy of it.
++ */
++export type HostThemeData = {
++  name?: string;
++  is_dark?: boolean;
++  /** Compound design tokens, by custom property name. */
++  compound?: Record<string, string>;
++  fonts?: { general?: string; monospace?: string };
++  /** A stable id for the theme's own stylesheet rules, and the layout calls should open in. */
++  babacom?: { id?: string; callLayout?: string };
++};
++
+ /**
+  * Something the host has asked of Element Call, which it is expected to
+  * acknowledge.
+@@ -88,7 +102,7 @@ export interface HostBridge {
+   // What the host asks of Element Call.
+ 
+   /** The host has changed the theme Element Call should use. */
+-  themeChange$: Observable<HostRequest<{ name?: string }>>;
++  themeChange$: Observable<HostRequest<HostThemeData>>;
+   /** The host wants a preloaded Element Call to join the call now. */
+   join$: Observable<HostRequest<JoinCallData>>;
+   /** The host wants Element Call to leave the call. */
+diff --git a/src/state/LayoutSwitchViewModel.test.ts b/src/state/LayoutSwitchViewModel.test.ts
+index d230408..5c340d3 100644
+--- a/src/state/LayoutSwitchViewModel.test.ts
++++ b/src/state/LayoutSwitchViewModel.test.ts
+@@ -14,11 +14,13 @@ function testLayoutSwitch({
+   windowMode = "n",
+   hasScreenShares = "n",
+   userSelection = "",
++  defaultLayout = "",
+   expectedLayout,
+ }: {
+   windowMode?: string;
+   hasScreenShares?: string;
+   userSelection?: string;
++  defaultLayout?: string;
+   expectedLayout: string;
+ }): void {
+   withTestScheduler(({ behavior, schedule, expectObservable }) => {
+@@ -26,6 +28,7 @@ function testLayoutSwitch({
+       testScope(),
+       behavior(windowMode, { n: "normal", N: "narrow", f: "flat" }),
+       behavior(hasScreenShares, { y: true, n: false }),
++      behavior(defaultLayout || "u", { u: null, g: "grid", s: "spotlight" }),
+     );
+     schedule(userSelection, {
+       g: () => setLayout("grid"),
+@@ -124,3 +127,38 @@ test("ignores screen share until window mode returns to normal", () =>
+     hasScreenShares: "ny-n",
+     expectedLayout: " g-sg",
+   }));
++
++describe("the host's default layout", () => {
++  test("opens in spotlight when the host asks for it", () =>
++    testLayoutSwitch({
++      defaultLayout: "s",
++      expectedLayout: "s",
++    }));
++
++  test("follows the host's default while the user has not chosen", () =>
++    testLayoutSwitch({
++      defaultLayout: "u-s-u",
++      expectedLayout: "g-s-g",
++    }));
++
++  test("lets the user's choice win over the default", () =>
++    testLayoutSwitch({
++      defaultLayout: "s--",
++      userSelection: " --g",
++      expectedLayout: "s-g",
++    }));
++
++  test("keeps the user's choice when the default changes afterwards", () =>
++    testLayoutSwitch({
++      defaultLayout: "g-s-g",
++      userSelection: "-s",
++      expectedLayout: "gs",
++    }));
++
++  test("still uses grid in a flat window", () =>
++    testLayoutSwitch({
++      windowMode: "n-f",
++      defaultLayout: "s",
++      expectedLayout: "s-g",
++    }));
++});
+diff --git a/src/state/LayoutSwitchViewModel.ts b/src/state/LayoutSwitchViewModel.ts
+index 6e61aba..9a970fa 100644
+--- a/src/state/LayoutSwitchViewModel.ts
++++ b/src/state/LayoutSwitchViewModel.ts
+@@ -36,11 +36,14 @@ export interface LayoutSwitchViewModel {
+  * @param scope - The observable scope to manage subscriptions.
+  * @param windowMode$ - The current window mode.
+  * @param hasRemoteScreenShares$ - A behavior indicating if there are remote screen shares active.
++ * @param defaultLayout$ - The layout the host would like calls to open in, or null for the usual one. Like the
++ * usual one, it gives way to screen shares and to the user's own selection.
+  */
+ export function createLayoutSwitchViewModel(
+   scope: ObservableScope,
+   windowMode$: Behavior<WindowMode>,
+   hasRemoteScreenShares$: Behavior<boolean>,
++  defaultLayout$: Behavior<LayoutMode | null> = constant(null),
+ ): LayoutSwitchViewModel {
+   const userSelection$ = new Subject<LayoutMode>();
+   // Callback to set the layout desired by the user.
+@@ -54,15 +57,16 @@ export function createLayoutSwitchViewModel(
+    */
+   const naturalLayout$ = scope.behavior<LayoutMode>(
+     combineLatest(
+-      [hasRemoteScreenShares$, windowMode$],
+-      (hasRemoteScreenShares, windowMode) => {
++      [hasRemoteScreenShares$, windowMode$, defaultLayout$],
++      (hasRemoteScreenShares, windowMode, defaultLayout) => {
+         // When the window is flat (as with a phone in landscape orientation),
+         // grid is preferable as there's usually more than enough horizontal
+         // space to fit in some grid tiles on the side.
+         if (windowMode === "flat") return "grid";
+         // When there are screen shares, spotlight is a better experience. We
+         // want them to be big and readable.
+-        return hasRemoteScreenShares ? "spotlight" : "grid";
++        if (hasRemoteScreenShares) return "spotlight";
++        return defaultLayout ?? "grid";
+       },
+     ),
+   );
+diff --git a/src/useTheme.test.ts b/src/useTheme.test.ts
+index fe0cbff..ca7a231 100644
+--- a/src/useTheme.test.ts
++++ b/src/useTheme.test.ts
+@@ -118,4 +118,113 @@ describe("useTheme", () => {
+     );
+     expect(originalClassList.add).toHaveBeenLastCalledWith("cpd-theme-light");
+   });
++
++  describe("themes that carry their own tokens", () => {
++    const ember = {
++      name: "custom-Ember Den",
++      is_dark: true,
++      compound: {
++        "--cpd-color-bg-canvas-default": "#1C1712",
++        "--cpd-color-text-primary": "#F3EDE4",
++      },
++      fonts: {
++        general: "Inter, sans-serif",
++        monospace: "Plex Mono, monospace",
++      },
++      babacom: { id: "ember", callLayout: "spotlight" },
++    };
++    const ink = {
++      name: "custom-Ink",
++      is_dark: false,
++      compound: { "--cpd-color-bg-canvas-default": "#F4F3EE" },
++      babacom: { id: "ink" },
++    };
++    const root = document.body;
++
++    afterEach(() => {
++      root.removeAttribute("style");
++      root.removeAttribute("data-babacom-theme");
++    });
++
++    function send(data: object): void {
++      act(() => themeChange$.next({ data, reply: vi.fn() }));
++    }
++
++    test("sets the tokens, fonts and theme id on the root", () => {
++      renderHook(() => useTheme(), { wrapper });
++      send(ember);
++
++      expect(root.style.getPropertyValue("--cpd-color-bg-canvas-default")).toBe(
++        "#1C1712",
++      );
++      expect(root.style.getPropertyValue("--cpd-color-text-primary")).toBe(
++        "#F3EDE4",
++      );
++      expect(root.style.getPropertyValue("--cpd-font-family-sans")).toBe(
++        "Inter, sans-serif",
++      );
++      expect(root.style.getPropertyValue("--cpd-font-family-mono")).toBe(
++        "Plex Mono, monospace",
++      );
++      expect(root.getAttribute("data-babacom-theme")).toBe("ember");
++    });
++
++    test("takes light or dark from is_dark, not from the theme's name", () => {
++      renderHook(() => useTheme(), { wrapper });
++      send(ink);
++      expect(originalClassList.add).toHaveBeenLastCalledWith("cpd-theme-light");
++      send(ember);
++      expect(originalClassList.add).toHaveBeenLastCalledWith("cpd-theme-dark");
++    });
++
++    test("replaces the previous theme's tokens when the theme changes", () => {
++      renderHook(() => useTheme(), { wrapper });
++      send(ember);
++      send(ink);
++
++      expect(root.style.getPropertyValue("--cpd-color-bg-canvas-default")).toBe(
++        "#F4F3EE",
++      );
++      expect(root.style.getPropertyValue("--cpd-color-text-primary")).toBe("");
++      expect(root.style.getPropertyValue("--cpd-font-family-sans")).toBe("");
++      expect(root.getAttribute("data-babacom-theme")).toBe("ink");
++    });
++
++    test("clears everything when a plain theme follows", () => {
++      renderHook(() => useTheme(), { wrapper });
++      send(ember);
++      send({ name: "light" });
++
++      expect(root.getAttribute("style") ?? "").toBe("");
++      expect(root.hasAttribute("data-babacom-theme")).toBe(false);
++      expect(originalClassList.add).toHaveBeenLastCalledWith("cpd-theme-light");
++    });
++
++    test("ignores keys that are not Compound tokens", () => {
++      renderHook(() => useTheme(), { wrapper });
++      send({
++        ...ember,
++        compound: { background: "red", "--cpd-color-text-primary": "#fff" },
++      });
++
++      expect(root.style.getPropertyValue("background")).toBe("");
++      expect(root.style.getPropertyValue("--cpd-color-text-primary")).toBe(
++        "#fff",
++      );
++    });
++
++    test("reports the theme's call layout, until a plain theme follows", () => {
++      const { result } = renderHook(() => useTheme(), { wrapper });
++      expect(result.current.value).toBeNull();
++      send(ember);
++      expect(result.current.value).toBe("spotlight");
++      send(ink);
++      expect(result.current.value).toBeNull();
++      send({ ...ember, babacom: { id: "ember", callLayout: "sideways" } });
++      expect(result.current.value).toBeNull();
++      send(ember);
++      send({ name: "dark" });
++      expect(result.current.value).toBeNull();
++    });
++  });
+ });
+diff --git a/src/useTheme.ts b/src/useTheme.ts
+index 86a6f63..9836e6b 100644
+--- a/src/useTheme.ts
++++ b/src/useTheme.ts
+@@ -5,29 +5,89 @@ SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
+ Please see LICENSE in the repository root for full details.
+ */
+ 
+-import { useEffect, useLayoutEffect, useRef, useState } from "react";
++import {
++  createContext,
++  use,
++  useEffect,
++  useLayoutEffect,
++  useRef,
++  useState,
++} from "react";
++import { BehaviorSubject } from "rxjs";
+ 
+ import { useUrlParams } from "./UrlParams";
+ import { useRootElement } from "./RootElementContext";
+ import { platform } from "./Platform";
+-import { useHostBridge } from "./HostBridge";
++import { type HostThemeData, useHostBridge } from "./HostBridge";
++import { constant, type Behavior } from "./state/Behavior";
++import { type LayoutMode } from "./state/LayoutSwitchViewModel";
+ 
+-export const useTheme = (): void => {
++const COMPOUND_TOKEN = /^--cpd-[a-z0-9-]+$/;
++
++/** A host theme that brings its own colours, as far as it is usable. */
++interface OwnTheme {
++  isDark: boolean;
++  /** Custom properties for the root: Compound tokens and font families. */
++  properties: Record<string, string>;
++  id: string | undefined;
++  callLayout: LayoutMode | null;
++}
++
++/** Reads what a host's theme message says about its own colours, if it says anything. */
++function parseOwnTheme(data: HostThemeData): OwnTheme | null {
++  if (typeof data.compound !== "object" || data.compound === null) return null;
++  const properties: Record<string, string> = {};
++  for (const [token, value] of Object.entries(data.compound))
++    if (COMPOUND_TOKEN.test(token) && typeof value === "string")
++      properties[token] = value;
++  if (typeof data.fonts?.general === "string")
++    properties["--cpd-font-family-sans"] = data.fonts.general;
++  if (typeof data.fonts?.monospace === "string")
++    properties["--cpd-font-family-mono"] = data.fonts.monospace;
++  const { id, callLayout } = data.babacom ?? {};
++  return {
++    isDark: data.is_dark !== false,
++    properties,
++    id: typeof id === "string" ? id : undefined,
++    callLayout:
++      callLayout === "spotlight" || callLayout === "grid" ? callLayout : null,
++  };
++}
++
++/** The layout the host's theme would like calls to open in, or null for the usual one. */
++const CallLayoutDefaultContext = createContext<Behavior<LayoutMode | null>>(
++  constant(null),
++);
++export const CallLayoutDefaultProvider = CallLayoutDefaultContext.Provider;
++export const useCallLayoutDefault = (): Behavior<LayoutMode | null> =>
++  use(CallLayoutDefaultContext);
++
++/**
++ * Shows the theme the host asks for, and returns the call layout that theme prefers.
++ */
++export const useTheme = (): Behavior<LayoutMode | null> => {
+   const rootElement = useRootElement();
+   const hostBridge = useHostBridge();
+   const { theme } = useUrlParams();
+   const [requestedTheme, setRequestedTheme] = useState(theme);
++  const [ownTheme, setOwnTheme] = useState<OwnTheme | null>(null);
++  const [callLayout$] = useState(
++    () => new BehaviorSubject<LayoutMode | null>(null),
++  );
+   const previousTheme = useRef<string | null>(rootElement.classList.item(0));
+ 
+   useEffect(() => {
+     const subscription = hostBridge.themeChange$.subscribe(
+       ({ data, reply }) => {
+         if (typeof data.name === "string") setRequestedTheme(data.name);
++        const own = parseOwnTheme(data);
++        setOwnTheme(own);
++        callLayout$.next(own?.callLayout ?? null);
+         reply();
+       },
+     );
+     return (): void => subscription.unsubscribe();
+-  }, [hostBridge]);
++  }, [hostBridge, callLayout$]);
+ 
+   // Mark the element as Element Call's root and record the platform on it, so
+   // that the stylesheets can find both without naming `body`. A layout effect,
+@@ -37,9 +97,30 @@ export const useTheme = (): void => {
+     rootElement.setAttribute("data-platform", platform);
+   }, [rootElement]);
+ 
++  // The host's own colours and fonts, set on the root so that they win over the
++  // light or dark tokens of the class below. Only what was set is cleared.
++  useLayoutEffect(() => {
++    if (ownTheme === null) return;
++    const names = Object.keys(ownTheme.properties);
++    for (const name of names)
++      rootElement.style.setProperty(name, ownTheme.properties[name]);
++    if (ownTheme.id !== undefined)
++      rootElement.setAttribute("data-babacom-theme", ownTheme.id);
++    return (): void => {
++      for (const name of names) rootElement.style.removeProperty(name);
++      rootElement.removeAttribute("data-babacom-theme");
++      if (rootElement.getAttribute("style") === "")
++        rootElement.removeAttribute("style");
++    };
++  }, [ownTheme, rootElement]);
++
+   useLayoutEffect(() => {
+     // If no theme has been explicitly requested we default to dark
+-    const theme = requestedTheme?.includes("light") ? "light" : "dark";
++    const theme = (
++      ownTheme === null ? requestedTheme?.includes("light") : !ownTheme.isDark
++    )
++      ? "light"
++      : "dark";
+     const themeHighContrast = requestedTheme?.includes("high-contrast")
+       ? "-hc"
+       : "";
+@@ -55,5 +136,7 @@ export const useTheme = (): void => {
+       previousTheme.current = themeString;
+     }
+     rootElement.classList.remove("no-theme");
+-  }, [previousTheme, requestedTheme, rootElement]);
++  }, [previousTheme, requestedTheme, ownTheme, rootElement]);
++
++  return callLayout$;
+ };
