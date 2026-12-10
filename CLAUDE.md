@@ -22,6 +22,7 @@
 - **样式值**一律写令牌（`var(--cpd-color-…)`、`var(--cpd-space-…)`）。只有令牌表达不了的布局（列宽、圆角、密度、隐藏头像等）才写主题专属 CSS。
 - **主题专属 CSS** 放在 `apps/web/res/css/babacom/_<id>.pcss`，每条规则都挂在 `[data-babacom-theme="<id>"]` 下（`setTheme()` 把当前主题的 `babacom.id` 写到 `<body>` 上）。只改 Element 自己的 `mx_` 类，Compound 组件的内部样式保持原样。
 - **通话界面**：Element Web 把当前自定义主题的 Compound 令牌、字体、深浅和 `babacom` 块随主题消息发给通话小部件（`theme.ts` 的 `getWidgetTheme`），打过补丁的 Element Call 照着显示，并把 `babacom.id` 写到它的根元素上。`babacom.callLayout`（`spotlight`/`grid`/`table`/`stage`）决定通话默认打开的布局，用户手动切换后以用户为准；不写就用 Element Call 自己的默认。`table`（每人一行的表格，共享画面在上）和 `stage`（共享画面通栏、大计时器、参与者排成文字列表）是 Element Call 里按描述命名的通用布局，不认主题 id；切换开关里它们顶替“聚焦”一侧，另一侧仍是网格。
+- **主题选择器和消息布局**：`config.babacom.json` 顶层的 `custom_themes_only: true` 让设置里只列出这四个主题，按配置顺序，不带 Element 自带主题和高对比度主题；不设它就保持 Element 原样。每个主题的 `babacom` 块里 `layout`（`group`/`irc`/`bubble`）和 `compact` 决定换主题时的消息布局，由 `theme.ts` 的 `getBabacomLayout` 读取，写入逻辑在 `apps/web/src/themeLayout.ts`。设备设置 `babacom.layoutFollowsTheme`（默认开，界面里是「跟随主题」）为开时，换主题才会写 `layout` 和 `useCompactLayout`；手动选现代、IRC 或气泡，或改紧凑开关，会把它关掉。只在换主题时生效，启动时不改。
 - **检查**：`apps/web/src/babacom-themes.test.ts` 逐对检查四个主题的对比度，加颜色或改颜色后跑它；`playwright/e2e/settings/appearance-user-settings-tab/babacom-themes.spec.ts` 在真实页面里切换主题并检查令牌、字体和 `data-babacom-theme`。
 
 ## 颜色约定

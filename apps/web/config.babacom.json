@@ -23,6 +23,7 @@
     "show_labs_settings": false,
     "default_federate": false,
     "default_theme": "custom-Ember Den",
+    "custom_themes_only": true,
     "setting_defaults": {
         "UIFeature.registration": false,
         "UIFeature.feedback": false,
@@ -41,6 +42,8 @@
                 "is_dark": true,
                 "babacom": {
                     "id": "ember",
+                    "layout": "group",
+                    "compact": false,
                     "callLayout": "spotlight"
                 },
                 "colors": {
@@ -94,6 +97,8 @@
                 "is_dark": false,
                 "babacom": {
                     "id": "ink",
+                    "layout": "group",
+                    "compact": false,
                     "callLayout": "stage"
                 },
                 "colors": {
@@ -146,6 +151,8 @@
                 "is_dark": true,
                 "babacom": {
                     "id": "signal",
+                    "layout": "irc",
+                    "compact": true,
                     "callLayout": "table"
                 },
                 "colors": {
@@ -199,6 +206,8 @@
                 "is_dark": true,
                 "babacom": {
                     "id": "night",
+                    "layout": "bubble",
+                    "compact": false,
                     "callLayout": "grid"
                 },
                 "colors": {

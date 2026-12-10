@@ -1,0 +1,167 @@
+/*
+ * Copyright 2026 Jack
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
+ * Please see LICENSE files in the repository root for full details.
+ */
+
+.card {
+    flex: 1 1 180px;
+    min-width: 0;
+    padding: var(--cpd-space-2x);
+    border: 1px solid var(--cpd-color-border-interactive-secondary);
+    border-radius: var(--cpd-space-2x);
+    background: var(--cpd-color-bg-canvas-default);
+    color: var(--cpd-color-text-primary);
+    cursor: pointer;
+    transition: box-shadow 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cpd-space-2x);
+    cursor: inherit;
+}
+
+.card:not(.checked, .disabled):hover {
+    box-shadow: 0 0 0 1px var(--cpd-color-border-interactive-hovered);
+}
+
+.card.checked {
+    border-color: var(--cpd-color-border-interactive-primary);
+    box-shadow: 0 0 0 1px var(--cpd-color-border-interactive-primary);
+}
+
+.card:has(:focus-visible) {
+    outline: 2px solid var(--cpd-color-border-focused);
+    outline-offset: 2px;
+}
+
+.card.disabled {
+    cursor: not-allowed;
+    border-color: var(--cpd-color-border-disabled);
+    color: var(--cpd-color-text-disabled);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .card {
+        transition: none;
+    }
+}
+
+/* The miniature: a room list rail beside a timeline, drawn in the theme's own tokens. */
+.sample {
+    display: flex;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: var(--cpd-space-1x);
+    background: var(--cpd-color-bg-canvas-default);
+    box-shadow: inset 0 0 0 1px var(--cpd-color-border-disabled);
+}
+
+.rail {
+    display: flex;
+    flex: 0 0 22%;
+    flex-direction: column;
+    gap: var(--cpd-space-1-5x);
+    padding: var(--cpd-space-2x) var(--cpd-space-1-5x);
+    box-sizing: border-box;
+    background: var(--cpd-color-bg-subtle-secondary);
+}
+
+.railLine {
+    height: var(--cpd-space-1x);
+    border-radius: 1px;
+    background: var(--cpd-color-text-disabled);
+}
+
+.railLine:first-child {
+    background: var(--cpd-color-bg-action-primary-rest);
+}
+
+.timeline {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: var(--cpd-space-2x);
+    min-width: 0;
+    padding: var(--cpd-space-2x);
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    gap: var(--cpd-space-1-5x);
+}
+
+.time,
+.name,
+.text {
+    height: 3px;
+    border-radius: 1px;
+}
+
+.time {
+    flex: 0 0 var(--cpd-space-2x);
+    background: var(--cpd-color-text-disabled);
+}
+
+.name {
+    background: var(--cpd-color-text-secondary);
+}
+
+.text {
+    background: var(--cpd-color-text-disabled);
+}
+
+/* Modern: the name and the text stack, so the row is two lines tall. */
+.sample[data-layout="group"] .row {
+    flex-wrap: wrap;
+}
+
+.sample[data-layout="group"] .name {
+    height: var(--cpd-space-1x);
+}
+
+/* IRC: time, name and text share one line, the name in a fixed column. */
+.sample[data-layout="irc"] .timeline {
+    gap: var(--cpd-space-1-5x);
+}
+
+.sample[data-layout="irc"] .name {
+    flex: 0 0 18%;
+}
+
+/* Bubble: others on the left, the user's own on the right. */
+.sample[data-layout="bubble"] .timeline {
+    gap: var(--cpd-space-1-5x);
+}
+
+.bubble {
+    align-self: flex-start;
+    height: var(--cpd-space-3x);
+    border-radius: var(--cpd-space-2x) var(--cpd-space-2x) var(--cpd-space-2x) 2px;
+    background: var(--cpd-color-bg-subtle-primary);
+}
+
+.bubble.own {
+    align-self: flex-end;
+    border-radius: var(--cpd-space-2x) var(--cpd-space-2x) 2px var(--cpd-space-2x);
+    background: var(--cpd-color-bg-action-primary-rest);
+}
+
+.footer {
+    display: flex;
+    align-items: center;
+    gap: var(--cpd-space-2x);
+    min-width: 0;
+}
+
+.label {
+    overflow: hidden;
+    font: var(--cpd-font-body-md-semibold);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
