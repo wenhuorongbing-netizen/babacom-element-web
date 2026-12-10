@@ -270,6 +270,7 @@ export class ReplyTileViewModel
                 member,
                 colored: true,
                 emphasizeDisplayName: true,
+                alwaysShowMatrixId: true,
                 userStatus: this.props.userStatus,
             });
         } else {
