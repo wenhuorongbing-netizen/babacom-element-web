@@ -6,9 +6,9 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import React, { type JSX, useMemo } from "react";
-import { InlineField, ToggleControl, Label, Root, RadioControl } from "@vector-im/compound-web";
-import classNames from "classnames";
+import React, { type JSX, useEffect, useMemo } from "react";
+import { InlineField, ToggleControl, Label, Root } from "@vector-im/compound-web";
+import { ThemePreviewView, useCreateAutoDisposedViewModel } from "@element-hq/web-shared-components";
 
 import { _t } from "../../../languageHandler";
 import { SettingsSubsection } from "./shared/SettingsSubsection";
@@ -21,12 +21,15 @@ import { Action } from "../../../dispatcher/actions";
 import { useTheme } from "../../../hooks/useTheme";
 import {
     findHighContrastTheme,
+    getBabacomLayout,
     getCompoundTokens,
     getOrderedThemes,
     type CustomTheme as CustomThemeType,
     type ITheme,
 } from "../../../theme";
 import { useSettingValue } from "../../../hooks/useSettings";
+import SdkConfig from "../../../SdkConfig";
+import { ThemePreviewViewModel } from "../../../viewmodels/settings/ThemePreviewViewModel";
 
 /**
  * Panel to choose the theme
@@ -92,62 +95,43 @@ function ThemeSelectors({ theme, disabled }: ThemeSelectorProps): JSX.Element {
     const themes = useThemes();
 
     return (
-        <Root
-            className="mx_ThemeChoicePanel_ThemeSelectors"
-            onChange={async (evt) => {
-                // We don't have any file in the form, we can cast it as string safely
-                const newTheme = new FormData(evt.currentTarget).get("themeSelector") as string | null;
-
-                // Do nothing if the same theme is selected
-                if (!newTheme || theme === newTheme) return;
-
-                // doing getValue in the .catch will still return the value we failed to set,
-                SettingsStore.setValue("theme", null, SettingLevel.DEVICE, newTheme).catch(() => {
-                    dis.dispatch<RecheckThemePayload>({ action: Action.RecheckTheme });
-                });
-
-                // The settings watcher doesn't fire until the echo comes back from the
-                // server, so to make the theme change immediately we need to manually
-                // do the dispatch now
-                // XXX: The local echoed value appears to be unreliable, in particular
-                // when settings custom themes(!) so adding forceTheme to override
-                // the value from settings.
-                dis.dispatch<RecheckThemePayload>({ action: Action.RecheckTheme, forceTheme: newTheme });
-            }}
-        >
-            {themes.map((_theme) => {
-                const isChecked = theme === _theme.id;
-                return (
-                    <InlineField
-                        className={classNames("mx_ThemeChoicePanel_themeSelector", {
-                            [`mx_ThemeChoicePanel_themeSelector_enabled`]: !disabled && theme === _theme.id,
-                            [`mx_ThemeChoicePanel_themeSelector_disabled`]: disabled,
-                            // We need to force the compound theme to be light or dark
-                            // The theme selection doesn't depend on the current theme
-                            // For example when the light theme is used, the dark theme selector should be dark
-                            "cpd-theme-light": !_theme.isDark,
-                            "cpd-theme-dark": _theme.isDark,
-                        })}
-                        // Each option previews its own theme, so it keeps that theme's tokens rather than the active one's.
-                        data-theme-preview=""
-                        style={_theme.tokens}
-                        name="themeSelector"
-                        key={_theme.id}
-                        control={
-                            <RadioControl
-                                name="themeSelector"
-                                checked={!disabled && isChecked}
-                                disabled={disabled}
-                                value={_theme.id}
-                            />
-                        }
-                    >
-                        <Label className="mx_ThemeChoicePanel_themeSelector_Label">{_theme.name}</Label>
-                    </InlineField>
-                );
-            })}
+        <Root className="mx_ThemeChoicePanel_ThemeSelectors">
+            {themes.map((_theme) => (
+                <ThemeCard
+                    key={_theme.id}
+                    theme={_theme}
+                    checked={!disabled && theme === _theme.id}
+                    disabled={disabled}
+                />
+            ))}
         </Root>
     );
+}
+
+interface ThemeCardProps {
+    theme: ITheme & { isDark: boolean; tokens?: Record<string, string> };
+    checked: boolean;
+    disabled: boolean;
+}
+
+/**
+ * One preview card. The view model is created once, so the state the panel owns is pushed into it.
+ */
+function ThemeCard({ theme, checked, disabled }: ThemeCardProps): JSX.Element {
+    const vm = useCreateAutoDisposedViewModel(
+        () =>
+            new ThemePreviewViewModel({
+                id: theme.id,
+                name: theme.name,
+                layout: getBabacomLayout(theme.id)?.layout ?? "group",
+                isDark: theme.isDark,
+                tokens: theme.tokens,
+                checked,
+                disabled,
+            }),
+    );
+    useEffect(() => vm.update({ checked, disabled }), [vm, checked, disabled]);
+    return <ThemePreviewView vm={vm} />;
 }
 
 /**
@@ -170,7 +154,8 @@ function useThemes(): Array<ITheme & { isDark: boolean; tokens?: Record<string, 
         const builtInThemes = themes.filter((theme) => !customThemeMap.has(theme.name));
         const otherThemes = themes.filter((theme) => customThemeMap.has(theme.name));
 
-        const highContrastTheme = makeHighContrastTheme();
+        // Only the custom themes are offered when the build asks for it, so no high contrast theme either.
+        const highContrastTheme = SdkConfig.get("custom_themes_only") ? undefined : makeHighContrastTheme();
         if (highContrastTheme) builtInThemes.push(highContrastTheme);
 
         const allThemes = builtInThemes.concat(otherThemes);

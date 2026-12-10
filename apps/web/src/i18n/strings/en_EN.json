@@ -2483,6 +2483,7 @@
             "image_size_default": "Default",
             "image_size_large": "Large",
             "layout_bubbles": "Message bubbles",
+            "layout_follows_theme": "Follow the theme",
             "layout_irc": "IRC (experimental)",
             "match_system_theme": "Match system theme",
             "timeline_image_size": "Image size in the timeline"
