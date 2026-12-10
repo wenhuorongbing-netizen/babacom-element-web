@@ -272,8 +272,6 @@ test.describe("Other themes", () => {
         await expect(header).not.toHaveJSProperty("offsetHeight", 48);
         await expect(page.locator(".mx_RoomListPanel")).not.toHaveJSProperty("offsetWidth", 208);
         await expect(composerField(page)).not.toHaveCSS("border-top-left-radius", "2px");
-        // Element's own avatars are still there.
-        await expect(page.getByRole("option", { name: "大厅" }).locator(".mx_BaseAvatar")).toBeVisible();
     });
 
     test("lose the layout when the theme attribute is removed", async ({ page }) => {
@@ -283,5 +281,8 @@ test.describe("Other themes", () => {
         await expect(header).not.toHaveJSProperty("offsetHeight", 48);
         await expect(page.locator(".mx_RoomListPanel")).not.toHaveJSProperty("offsetWidth", 208);
         await expect(tileOf(page, "房间密码还是老的").getByTitle(channel.mingId)).toBeVisible();
+        // With no BabaCom theme, Element's own room-list avatars show. Every BabaCom theme hides them, so this is
+        // checked here rather than under another theme.
+        await expect(page.getByRole("option", { name: "大厅" }).locator(".mx_BaseAvatar")).toBeVisible();
     });
 });
