@@ -90,7 +90,7 @@ type BabacomTheme = {
     /** Whether the theme sets the compact Modern layout; only the `group` layout shows it. */
     compact?: boolean;
     /** The layout a call opens in for this theme; absent keeps Element Call's own default. */
-    callLayout?: "spotlight" | "grid";
+    callLayout?: "spotlight" | "grid" | "table" | "stage";
 };
 
 /**
