@@ -89,6 +89,8 @@ type BabacomTheme = {
     layout?: "group" | "irc" | "bubble";
     /** Whether the theme sets the compact Modern layout; only the `group` layout shows it. */
     compact?: boolean;
+    /** The layout a call opens in for this theme; absent keeps Element Call's own default. */
+    callLayout?: "spotlight" | "grid";
 };
 
 /**
@@ -360,6 +362,27 @@ function setCustomThemeVars(customTheme: CustomTheme): void {
         style.appendChild(document.createTextNode(css));
         document.head.appendChild(style);
     }
+}
+
+/**
+ * What a widget is told about the theme: its name, and for a custom theme also what is needed to draw it (valid
+ * Compound tokens, fonts, light or dark, and the BabaCom block). Widgets that do not know the extra fields ignore them.
+ */
+export function getWidgetTheme(themeName: string): { name: string; [key: string]: unknown } {
+    if (!themeName.startsWith("custom-")) return { name: themeName };
+    let theme: CustomTheme;
+    try {
+        theme = getCustomTheme(themeName.slice(7));
+    } catch {
+        return { name: themeName };
+    }
+    return {
+        name: themeName,
+        is_dark: theme.is_dark,
+        compound: getCompoundTokens(theme.compound ?? {}),
+        fonts: { general: theme.fonts?.general, monospace: theme.fonts?.monospace },
+        babacom: theme.babacom,
+    };
 }
 
 export function getCustomTheme(themeName: string): CustomTheme {
