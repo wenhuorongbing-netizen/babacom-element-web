@@ -159,4 +159,48 @@ describe("DisambiguatedProfileViewModel", () => {
 
         expect(subscriber).toHaveBeenCalledTimes(1);
     });
+
+    describe("alwaysShowMatrixId", () => {
+        it("shows the Matrix ID without a name collision when the option is on", () => {
+            const vm = new DisambiguatedProfileViewModel({
+                member: nonDisambiguatedMember,
+                fallbackName: "Fallback",
+                alwaysShowMatrixId: true,
+            });
+
+            expect(vm.getSnapshot().displayIdentifier).toBe("@alice:example.org");
+        });
+
+        it("still shows the Matrix ID on a name collision when the option is off", () => {
+            const vm = new DisambiguatedProfileViewModel({ member, fallbackName: "Fallback" });
+
+            expect(vm.getSnapshot().displayIdentifier).toBe("@alice:example.org");
+        });
+
+        it("hides the Matrix ID without a name collision when the option is off", () => {
+            const vm = new DisambiguatedProfileViewModel({ member: nonDisambiguatedMember, fallbackName: "Fallback" });
+
+            expect(vm.getSnapshot().displayIdentifier).toBeUndefined();
+        });
+
+        it("does not repeat the Matrix ID when the display name already is the Matrix ID", () => {
+            const vm = new DisambiguatedProfileViewModel({
+                member: { ...nonDisambiguatedMember, rawDisplayName: undefined },
+                fallbackName: "@alice:example.org",
+                alwaysShowMatrixId: true,
+            });
+
+            expect(vm.getSnapshot().displayIdentifier).toBeUndefined();
+        });
+
+        it("shows no Matrix ID when there is no member, even when the option is on", () => {
+            const vm = new DisambiguatedProfileViewModel({
+                member: null,
+                fallbackName: "Fallback",
+                alwaysShowMatrixId: true,
+            });
+
+            expect(vm.getSnapshot().displayIdentifier).toBeUndefined();
+        });
+    });
 });

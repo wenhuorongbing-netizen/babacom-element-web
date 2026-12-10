@@ -159,4 +159,31 @@ test.describe("BabaCom stable identity", () => {
         expect(content.formatted_body).toContain(`https://matrix.to/#/${member.userId}`);
         expect(content.formatted_body).not.toContain(moderator.userId);
     });
+
+    test("the member list shows every member's Matrix ID, whether or not their name is shared", async ({
+        page,
+        app,
+        user,
+    }) => {
+        await page.goto(`/#/room/${roomId}`);
+        const memberList = await app.toggleMemberlistPanel();
+
+        // Both "Ming"s are told apart by their Matrix ID, and so is Alice, whose name is unique.
+        for (const [name, userId] of [
+            ["Ming", moderator.userId],
+            ["Ming", member.userId],
+            [ADMIN_NAME, user.userId],
+        ]) {
+            const tile = memberList.getByRole("option", { name: `${name} (${userId})` });
+            await expect(tile.locator(".mx_DisambiguatedProfile_mxid")).toHaveText(userId);
+        }
+
+        // The ID is cut off with an ellipsis rather than overflowing the narrow panel.
+        const mxid = memberList.locator(".mx_DisambiguatedProfile_mxid").first();
+        await expect(mxid).toHaveCSS("text-overflow", "ellipsis");
+        await expect(mxid).toHaveCSS("overflow", "hidden");
+        const panel = (await memberList.boundingBox())!;
+        const box = (await mxid.boundingBox())!;
+        expect(box.x + box.width).toBeLessThanOrEqual(panel.x + panel.width);
+    });
 });
