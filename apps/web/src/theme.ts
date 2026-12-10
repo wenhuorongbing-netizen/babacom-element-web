@@ -38,6 +38,7 @@ import "@fontsource/ibm-plex-mono/latin-500.css";
 import { logger } from "matrix-js-sdk/src/logger";
 
 import { _t } from "./languageHandler";
+import SdkConfig from "./SdkConfig";
 import SettingsStore from "./settings/SettingsStore";
 import ThemeWatcher from "./settings/watchers/ThemeWatcher";
 import { FontWatcher } from "./settings/watchers/FontWatcher";
@@ -78,12 +79,18 @@ export type CustomTheme = {
     };
     compound?: CompoundTheme;
     /** BabaCom: what a BabaCom theme sets beyond colours and fonts. */
-    babacom?: {
-        /** Stable id put on `<body data-babacom-theme>`, so theme stylesheets can scope rules to one theme. */
-        id: string;
-        /** The layout a call opens in for this theme; absent keeps Element Call's own default. */
-        callLayout?: "spotlight" | "grid";
-    };
+    babacom?: BabacomTheme;
+};
+
+type BabacomTheme = {
+    /** Stable id put on `<body data-babacom-theme>`, so theme stylesheets can scope rules to one theme. */
+    id: string;
+    /** The message layout this theme sets while the user lets the layout follow the theme. */
+    layout?: "group" | "irc" | "bubble";
+    /** Whether the theme sets the compact Modern layout; only the `group` layout shows it. */
+    compact?: boolean;
+    /** The layout a call opens in for this theme; absent keeps Element Call's own default. */
+    callLayout?: "spotlight" | "grid";
 };
 
 /**
@@ -142,6 +149,11 @@ export interface ITheme {
 }
 
 export function getOrderedThemes(): ITheme[] {
+    if (SdkConfig.get("custom_themes_only")) {
+        // The config's list is the picker, and its order is the order the product wants.
+        const customThemes: CustomTheme[] = SettingsStore.getValue("custom_themes") || [];
+        return customThemes.map(({ name }) => ({ id: `custom-${name}`, name }));
+    }
     const themes = Object.entries(enumerateThemes())
         .map((p) => ({ id: p[0], name: p[1] })) // convert pairs to objects for code readability
         .filter((p) => !isHighContrastTheme(p.id));
@@ -151,6 +163,22 @@ export function getOrderedThemes(): ITheme[] {
         .filter((p) => !builtInThemes.includes(p))
         .sort((a, b) => collator.compare(a.name, b.name));
     return [...builtInThemes, ...customThemes];
+}
+
+/**
+ * The message layout a BabaCom theme asks for, or undefined for a theme that does not say (Element's own, or a
+ * custom theme without a `babacom.layout`).
+ */
+export function getBabacomLayout(
+    themeId: string,
+): { layout: NonNullable<BabacomTheme["layout"]>; compact: boolean } | undefined {
+    // The "theme" setting is not always a string (unset, or answered by a test double).
+    if (typeof themeId !== "string" || !themeId.startsWith("custom-")) return undefined;
+    const theme = (SettingsStore.getValue("custom_themes") || []).find(
+        (t: CustomTheme) => t.name === themeId.slice("custom-".length),
+    );
+    if (!theme?.babacom?.layout) return undefined;
+    return { layout: theme.babacom.layout, compact: theme.babacom.compact ?? false };
 }
 
 function clearCustomTheme(): void {

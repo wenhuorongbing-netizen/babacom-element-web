@@ -12,7 +12,8 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 
 import SettingsStore from "./settings/SettingsStore";
 import { FontWatcher } from "./settings/watchers/FontWatcher";
-import { enumerateThemes, getOrderedThemes, setTheme } from "./theme";
+import SdkConfig from "./SdkConfig";
+import { enumerateThemes, getBabacomLayout, getOrderedThemes, setTheme } from "./theme";
 
 describe("theme", () => {
     afterEach(() => {
@@ -276,6 +277,52 @@ describe("theme", () => {
                 { id: "custom-Apple Green", name: "Apple Green" },
                 { id: "custom-Zebra Striped", name: "Zebra Striped" },
             ]);
+        });
+    });
+
+    describe("with custom_themes_only", () => {
+        afterEach(() => SdkConfig.reset());
+
+        it("lists only the custom themes, in the order the config gives them", () => {
+            SdkConfig.put({ custom_themes_only: true });
+            vi.spyOn(SettingsStore, "getValue").mockReturnValue([{ name: "Zebra Striped" }, { name: "Apple Green" }]);
+            expect(getOrderedThemes()).toEqual([
+                { id: "custom-Zebra Striped", name: "Zebra Striped" },
+                { id: "custom-Apple Green", name: "Apple Green" },
+            ]);
+        });
+
+        it("keeps Element's themes when the flag is off", () => {
+            SdkConfig.put({ custom_themes_only: false });
+            vi.spyOn(SettingsStore, "getValue").mockReturnValue([{ name: "Zebra Striped" }]);
+            expect(getOrderedThemes().map((t) => t.id)).toEqual(["light", "dark", "custom-Zebra Striped"]);
+        });
+    });
+
+    describe("getBabacomLayout", () => {
+        beforeEach(() => {
+            vi.spyOn(SettingsStore, "getValue").mockReturnValue([
+                { name: "Signal", babacom: { id: "signal", layout: "irc", compact: true } },
+                { name: "Ink", babacom: { id: "ink", layout: "group" } },
+                { name: "Plain" },
+            ]);
+        });
+
+        it("reads a theme's layout and compact flag", () => {
+            expect(getBabacomLayout("custom-Signal")).toEqual({ layout: "irc", compact: true });
+        });
+
+        it("treats a missing compact flag as off", () => {
+            expect(getBabacomLayout("custom-Ink")).toEqual({ layout: "group", compact: false });
+        });
+
+        it.each(["custom-Plain", "custom-Missing", "light"])("has no layout for %s", (id) => {
+            expect(getBabacomLayout(id)).toBeUndefined();
+        });
+
+        // The setting can come back unset, or as a non-string when a test double answers every setting alike.
+        it.each([false, null, undefined])("has no layout when the theme setting is %s", (id) => {
+            expect(getBabacomLayout(id as unknown as string)).toBeUndefined();
         });
     });
 

@@ -12,11 +12,13 @@ import { Field, HelpMessage, InlineField, Label, RadioControl, Root, ToggleContr
 import { SettingsSubsection } from "./shared/SettingsSubsection";
 import { _t } from "../../../languageHandler";
 import SettingsStore from "../../../settings/SettingsStore";
-import { SettingLevel } from "../../../settings/SettingLevel";
 import { useSettingValue } from "../../../hooks/useSettings";
 import { Layout } from "../../../settings/enums/Layout";
 import EventTilePreview from "../elements/EventTilePreview";
 import { useMatrixClientContext } from "../../../contexts/MatrixClientContext";
+import { useTheme } from "../../../hooks/useTheme";
+import { getBabacomLayout } from "../../../theme";
+import { setCompactByHand, setFollowingTheme, setLayoutByHand } from "../../../themeLayout";
 
 /**
  * A section to switch between different message layouts.
@@ -24,9 +26,37 @@ import { useMatrixClientContext } from "../../../contexts/MatrixClientContext";
 export function LayoutSwitcher(): JSX.Element {
     return (
         <SettingsSubsection heading={_t("common|message_layout")} legacy={false} data-testid="layoutPanel">
+            <FollowTheme />
             <LayoutSelector />
             <ToggleCompactLayout />
         </SettingsSubsection>
+    );
+}
+
+/**
+ * A switch to let the theme set the message layout. Only a theme that names a layout can do so, so there is nothing to
+ * switch for Element's own themes.
+ */
+function FollowTheme(): JSX.Element | null {
+    const { theme } = useTheme();
+    const follows = useSettingValue("babacom.layoutFollowsTheme");
+    if (!getBabacomLayout(theme)) return null;
+
+    return (
+        <Root>
+            <InlineField
+                name="followTheme"
+                control={
+                    <ToggleControl
+                        name="followTheme"
+                        checked={follows}
+                        onChange={(evt) => setFollowingTheme(evt.currentTarget.checked, theme)}
+                    />
+                }
+            >
+                <Label>{SettingsStore.getDisplayName("babacom.layoutFollowsTheme")}</Label>
+            </InlineField>
+        </Root>
     );
 }
 
@@ -40,7 +70,7 @@ function LayoutSelector(): JSX.Element {
             onChange={async (evt) => {
                 // We don't have any file in the form, we can cast it as Layout safely
                 const newLayout = new FormData(evt.currentTarget).get("layout") as Layout;
-                await SettingsStore.setValue("layout", null, SettingLevel.DEVICE, newLayout);
+                await setLayoutByHand(newLayout);
             }}
         >
             <LayoutRadio layout={Layout.Group} label={_t("common|modern")} />
@@ -77,7 +107,7 @@ function LayoutRadio({ layout, label }: LayoutRadioProps): JSX.Element {
         <Field name="layout" className="mxLayoutSwitcher_LayoutSelector_LayoutRadio">
             <Label aria-label={label}>
                 <div className="mxLayoutSwitcher_LayoutSelector_LayoutRadio_inline">
-                    <RadioControl name="layout" value={layout} defaultChecked={currentLayout === layout} />
+                    <RadioControl name="layout" value={layout} checked={currentLayout === layout} />
                     <span>{label}</span>
                 </div>
                 <hr className="mxLayoutSwitcher_LayoutSelector_LayoutRadio_separator" />
@@ -141,7 +171,7 @@ function ToggleCompactLayout(): JSX.Element {
         <Root
             onChange={async (evt) => {
                 const checked = new FormData(evt.currentTarget).get("compactLayout") === "on";
-                await SettingsStore.setValue("useCompactLayout", null, SettingLevel.DEVICE, checked);
+                await setCompactByHand(checked);
             }}
         >
             <InlineField
@@ -150,7 +180,7 @@ function ToggleCompactLayout(): JSX.Element {
                     <ToggleControl
                         disabled={layout !== Layout.Group}
                         name="compactLayout"
-                        defaultChecked={compactLayoutEnabled}
+                        checked={compactLayoutEnabled}
                     />
                 }
             >

@@ -17,6 +17,7 @@ test.use({
     // Serve the themes exactly as BabaCom ships them, not a copy of them.
     config: {
         default_theme: babacomConfig.default_theme,
+        custom_themes_only: babacomConfig.custom_themes_only,
         setting_defaults: babacomConfig.setting_defaults,
     },
 });
@@ -96,6 +97,53 @@ test("previews each theme in its own colours while Ember Den is active", async (
         (theme.compound as Record<string, string>)["--cpd-color-bg-canvas-default"];
     const shown = await Promise.all(themes.map(async (theme) => [theme.name, await previewCanvas(theme.name)]));
     expect(Object.fromEntries(shown)).toEqual(Object.fromEntries(themes.map((theme) => [theme.name, canvasOf(theme)])));
-    // Element's own themes keep Compound's colours rather than taking on the active theme's.
-    expect(await previewCanvas("Light")).not.toBe(canvasOf(ember));
+    // Each card keeps its own colours rather than taking on the active theme's.
+    expect(await previewCanvas("Signal")).not.toBe(canvasOf(ember));
+});
+
+test("offers only BabaCom's themes, in config order", async ({ page, user, util }) => {
+    await util.openAppearanceTab();
+    const settings = page.getByRole("dialog", { name: "Settings: Appearance" });
+
+    const cards = settings.locator("[data-theme-preview]");
+    await expect(cards).toHaveCount(themes.length);
+    expect(await cards.allTextContents()).toEqual(themes.map((theme) => theme.name));
+});
+
+test.describe("message layout follows the theme", () => {
+    const signal = themes.find((theme) => theme.babacom.id === "signal")!;
+
+    test("picking Signal switches the layout to IRC", async ({ page, user, util }) => {
+        await util.openAppearanceTab();
+        const settings = page.getByRole("dialog", { name: "Settings: Appearance" });
+        const follow = settings.getByRole("switch", { name: "Follow the theme" });
+        await expect(follow).toBeChecked();
+        await expect(settings.getByRole("radio", { name: "Modern" })).toBeChecked();
+
+        await settings.getByRole("radio", { name: signal.name }).click();
+
+        await expect(settings.getByRole("radio", { name: "IRC (experimental)" })).toBeChecked();
+        // Compact is a Modern-only option, so Element shows it off and locked while IRC is the layout.
+        await expect(settings.getByRole("switch", { name: "Show compact text and messages" })).toBeDisabled();
+        await expect(follow).toBeChecked();
+    });
+
+    test("choosing a layout by hand stops the theme from setting it", async ({ page, user, util }) => {
+        await util.openAppearanceTab();
+        const settings = page.getByRole("dialog", { name: "Settings: Appearance" });
+        await settings.getByRole("radio", { name: signal.name }).click();
+        await expect(settings.getByRole("radio", { name: "IRC (experimental)" })).toBeChecked();
+
+        await settings.getByRole("radio", { name: "Modern" }).click();
+        await expect(settings.getByRole("switch", { name: "Follow the theme" })).not.toBeChecked();
+
+        // Another theme no longer touches the layout.
+        await settings.getByRole("radio", { name: "Night" }).click();
+        await expect(settings.getByRole("radio", { name: "Night" })).toBeChecked();
+        await expect(settings.getByRole("radio", { name: "Modern" })).toBeChecked();
+
+        // Switching following back on applies the current theme's layout straight away.
+        await settings.getByRole("switch", { name: "Follow the theme" }).click();
+        await expect(settings.getByRole("radio", { name: "Message bubbles" })).toBeChecked();
+    });
 });

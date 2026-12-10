@@ -132,6 +132,7 @@ import { LoginSplashView } from "./auth/LoginSplashView";
 import { cleanUpDraftsIfRequired } from "../../DraftCleaner";
 import { InitialCryptoSetupStore } from "../../stores/InitialCryptoSetupStore";
 import { setTheme } from "../../theme";
+import { onThemeChange } from "../../themeLayout";
 import { type OpenForwardDialogPayload } from "../../dispatcher/payloads/OpenForwardDialogPayload";
 import { ShareFormat, type SharePayload } from "../../dispatcher/payloads/SharePayload";
 import Markdown from "../../Markdown";
@@ -476,6 +477,7 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
         this.fontWatcher = new FontWatcher();
         this.themeWatcher.start();
         this.themeWatcher.on(ThemeWatcherEvent.Change, setTheme);
+        this.themeWatcher.on(ThemeWatcherEvent.Change, onThemeChange);
         void this.fontWatcher.start();
 
         void initSentry(SdkConfig.get("sentry"));
@@ -515,6 +517,7 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
         Lifecycle.stopMatrixClient();
         dis.unregister(this.dispatcherRef);
         this.themeWatcher?.off(ThemeWatcherEvent.Change, setTheme);
+        this.themeWatcher?.off(ThemeWatcherEvent.Change, onThemeChange);
         this.themeWatcher?.stop();
         this.fontWatcher?.stop();
         UIStore.destroy();
