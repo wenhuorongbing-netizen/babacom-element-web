@@ -44,7 +44,8 @@
                 "babacom": {
                     "id": "ember",
                     "layout": "group",
-                    "compact": false
+                    "compact": false,
+                    "callLayout": "spotlight"
                 },
                 "colors": {
                     "accent-color": "#B35A1B",
@@ -205,7 +206,8 @@
                 "babacom": {
                     "id": "night",
                     "layout": "bubble",
-                    "compact": false
+                    "compact": false,
+                    "callLayout": "grid"
                 },
                 "colors": {
                     "accent-color": "#0E7A5C",

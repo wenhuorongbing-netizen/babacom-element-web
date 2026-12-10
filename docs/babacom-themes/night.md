@@ -38,6 +38,7 @@ Artboards: `C-Main` (text channel) and `C-Voice` (voice channel) on the [design 
 - Header: large title with the topic below it. The timeline is bottom-anchored with a 24px gap between groups.
 - Composer: 56px tall, radius 16, 1px `#666D7A` boundary that turns mint on focus. The send button is ghost.
 - Voice channel: shell unchanged. The room list is kept and the call room is the selected row with its live timer. The main sheet holds a 3-column participant **tile grid**, rows `3fr 2fr`, gap 12. The **share tile spans two columns** and carries a `全屏` button and a caption chip (`Lena 正在共享屏幕 · 含游戏声音 / 管理员可接管共享`). Each tile shows the name large, a state line, and state icons top-right. The **speaking tile gets a 2px mint inset ring**, a pulsing halo and level bars. Controls sit centred below the grid: mic, headphones, camera, share, then Leave, all 56px with 16px radius (no pills).
+- Calls open in Element Call's **grid** layout (`babacom.callLayout: "grid"`), the closest to the tile grid; the user's own layout switch wins.
 - Density: comfortable. Rows are 40px, every control is at least 44px, call controls are 56px.
 - Radii: 20 for sheet and bubbles, 16 for tiles, composer and call controls, 12 for rows, buttons and chips, 14 for space tile and CTA. Bubble tail corner is 6.
 - No borders anywhere except the composer and the call controls, where the 3:1 boundary is the accessibility requirement.
