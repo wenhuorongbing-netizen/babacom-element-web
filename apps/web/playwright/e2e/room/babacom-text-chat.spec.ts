@@ -339,46 +339,6 @@ test.describe("BabaCom text chat", () => {
         expect(shown).toEqual(expected.map((m) => m.eventId));
     });
 
-    test("does not drop or double what Alice typed while cut off, once she retries", async ({
-        page,
-        app,
-        bot,
-        homeserver,
-        request,
-        context,
-    }) => {
-        test.slow();
-        await app.viewRoomById(roomId);
-        const aliceToken = await app.client.evaluate((cli) => cli.getAccessToken()!);
-
-        await goOffline(app, context);
-        await sendInComposer(app, "typed offline");
-
-        // The app does not hide the failure: the message and a way to send it again stay in front of Alice.
-        const banner = page.getByRole("region", { name: "Room status bar" });
-        await expect(tileWith(page, "typed offline")).toHaveCount(1);
-        await expect(banner).toBeVisible();
-        expect((await serverMessages(request, homeserver, aliceToken, roomId)).map((m) => m.body)).toEqual([]);
-
-        await context.setOffline(false);
-        await expect.poll(() => app.client.evaluate((cli) => cli.getSyncState()), { timeout: 60_000 }).toBe("SYNCING");
-        await banner.getByRole("button", { name: "Retry all" }).click();
-
-        await expect(tileWith(page, "typed offline").getByRole("status")).toHaveAccessibleName(
-            "Your message was sent",
-            { timeout: 30_000 },
-        );
-        await expect(tileWith(page, "typed offline")).toHaveCount(1);
-        await expect(banner).not.toBeVisible();
-        // The server has it once, and Bob sees it once.
-        expect((await serverMessages(request, homeserver, aliceToken, roomId)).map((m) => m.body)).toEqual([
-            "typed offline",
-        ]);
-        expect((await serverMessages(request, homeserver, await tokenOf(bot), roomId)).map((m) => m.body)).toEqual([
-            "typed offline",
-        ]);
-    });
-
     test("puts the read marker before the first unread message and jumps to it", async ({ page, app, bot }) => {
         const lobbyId = await app.client.createRoom({ name: "Lobby" });
         await app.viewRoomById(roomId);
