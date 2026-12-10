@@ -53,6 +53,7 @@ import defaultDispatcher from "../../dispatcher/dispatcher";
 import { Action } from "../../dispatcher/actions";
 import { SDKContextClass } from "../../contexts/SDKContextClass";
 import { UPDATE_EVENT } from "../AsyncStore";
+import { type CustomTheme } from "../../theme";
 import { type IApp } from "../../utils/WidgetUtils-types";
 import { ModalWidgetStore } from "../ModalWidgetStore";
 import { ElementWidgetActions, type IViewRoomApiRequest } from "./ElementWidgetActions";
@@ -218,6 +219,50 @@ describe("WidgetMessaging", () => {
         } finally {
             settingsSpy.mockRestore();
         }
+    });
+
+    describe("theme messages for custom themes", () => {
+        const ember: CustomTheme = {
+            name: "Ember Den",
+            is_dark: true,
+            babacom: { id: "ember", callLayout: "spotlight" },
+            fonts: { faces: [], general: "Inter, sans-serif", monospace: "Plex Mono, monospace" },
+            compound: { "--cpd-color-bg-canvas-default": "#1C1712", "not-a-token": "red" },
+        };
+
+        function themeUpdatesFor(theme: string, customThemes: CustomTheme[]): void {
+            const settingsSpy = vi.spyOn(SettingsStore, "getValue").mockImplementation((name) => {
+                if (name === "theme") return theme;
+                if (name === "custom_themes") return customThemes;
+                return null;
+            });
+            try {
+                findLast(messaging.once.mock.calls, ([eventName]) => eventName === "ready")![1]();
+            } finally {
+                settingsSpy.mockRestore();
+            }
+        }
+
+        it("sends a custom theme's tokens, fonts and BabaCom block", () => {
+            themeUpdatesFor("custom-Ember Den", [ember]);
+            expect(messaging.updateTheme).toHaveBeenLastCalledWith({
+                name: "custom-Ember Den",
+                is_dark: true,
+                compound: { "--cpd-color-bg-canvas-default": "#1C1712" },
+                fonts: { general: "Inter, sans-serif", monospace: "Plex Mono, monospace" },
+                babacom: { id: "ember", callLayout: "spotlight" },
+            });
+        });
+
+        it("sends only the name for a built-in theme", () => {
+            themeUpdatesFor("dark", [ember]);
+            expect(messaging.updateTheme).toHaveBeenLastCalledWith({ name: "dark" });
+        });
+
+        it("sends only the name for a custom theme that is not in the config", () => {
+            themeUpdatesFor("custom-Gone", [ember]);
+            expect(messaging.updateTheme).toHaveBeenLastCalledWith({ name: "custom-Gone" });
+        });
     });
 
     describe("feed event", () => {
