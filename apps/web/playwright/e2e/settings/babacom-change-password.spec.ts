@@ -28,12 +28,12 @@ test("a changed password signs in and the old one no longer does", async ({ page
     await logIntoElement(page, credentials);
     await expect(page.getByRole("button", { name: "User menu", exact: true })).toBeVisible();
 
-    const account = await app.settings.openUserSettings("Account");
-    const section = account.getByTestId("accountSection");
-    await section.getByLabel("Current password").fill(OLD_PASSWORD);
-    await section.getByLabel("New Password").fill(NEW_PASSWORD);
-    await section.getByLabel("Confirm password").fill(NEW_PASSWORD);
-    await section.getByRole("button", { name: "Change Password" }).click();
+    // Find the form by its labels: CI runs the shipped build, which strips test IDs such as "accountSection".
+    const settingsDialog = await app.settings.openUserSettings("Account");
+    await settingsDialog.getByLabel("Current password").fill(OLD_PASSWORD);
+    await settingsDialog.getByLabel("New Password").fill(NEW_PASSWORD);
+    await settingsDialog.getByLabel("Confirm password").fill(NEW_PASSWORD);
+    await settingsDialog.getByRole("button", { name: "Change Password" }).click();
 
     const success = page.getByRole("dialog").filter({ hasText: "Your password was successfully changed." });
     await expect(success).toBeVisible();
