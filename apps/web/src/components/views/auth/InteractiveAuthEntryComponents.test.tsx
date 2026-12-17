@@ -19,6 +19,7 @@ import { createTestClient } from "test-utils";
 import {
     EmailIdentityAuthEntry,
     MasUnlockCrossSigningAuthEntry,
+    RegistrationTokenAuthEntry,
     TermsAuthEntry,
 } from "./InteractiveAuthEntryComponents";
 
@@ -134,5 +135,32 @@ describe("<TermsAuthEntry/>", () => {
             },
         });
         expect(container).toMatchSnapshot();
+    });
+});
+
+describe("<RegistrationTokenAuthEntry/>", () => {
+    const renderAuth = (props = {}) =>
+        render(
+            <RegistrationTokenAuthEntry
+                matrixClient={createTestClient()}
+                loginType={AuthType.RegistrationToken}
+                onPhaseChange={vi.fn()}
+                submitAuthDict={vi.fn()}
+                fail={vi.fn()}
+                clientSecret="my secret"
+                {...props}
+            />,
+        );
+
+    test("explains a rejected token in our own words instead of the server's", () => {
+        renderAuth({ errorText: "Invalid registration token", errorCode: "M_UNAUTHORIZED" });
+        expect(screen.getByRole("alert")).toHaveTextContent(
+            "This registration token is not valid. It may be mistyped, used up or withdrawn.",
+        );
+    });
+
+    test("shows the server's message for any other error", () => {
+        renderAuth({ errorText: "Too many requests", errorCode: "M_LIMIT_EXCEEDED" });
+        expect(screen.getByRole("alert")).toHaveTextContent("Too many requests");
     });
 });
