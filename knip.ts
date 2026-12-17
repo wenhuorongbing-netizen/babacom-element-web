@@ -65,8 +65,6 @@ export default {
                 // count tests as entry points. NewTimelinePanel picks it up in a follow-up PR,
                 // at which point this line can go.
                 "src/viewmodels/room/timeline/RoomTimelineViewModel.ts!",
-                // BabaCom account admin: only its own tests use it until the admin page follow-up PR.
-                "src/babacom/admin/SynapseAccountAdmin.ts!",
             ],
             project: [
                 "**/*.{js,cjs,mjs,jsx,ts,cts,mts,tsx,pcss}!",

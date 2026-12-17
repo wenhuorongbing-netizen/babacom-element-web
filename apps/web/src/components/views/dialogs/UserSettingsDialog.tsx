@@ -23,6 +23,7 @@ import LockIcon from "@vector-im/compound-design-tokens/assets/web/icons/lock";
 import LabsIcon from "@vector-im/compound-design-tokens/assets/web/icons/labs";
 import BlockIcon from "@vector-im/compound-design-tokens/assets/web/icons/block";
 import HelpIcon from "@vector-im/compound-design-tokens/assets/web/icons/help";
+import AdminIcon from "@vector-im/compound-design-tokens/assets/web/icons/admin";
 import { ToastContext, useActiveToast } from "@element-hq/web-shared-components";
 
 import TabbedView, { Tab, useActiveTabWithDefault } from "../../structures/TabbedView";
@@ -49,6 +50,8 @@ import { type SDKContextClass } from "../../../contexts/SDKContextClass";
 import { useSettingValue } from "../../../hooks/useSettings";
 import { NoChange, useEventEmitterAsyncState, type AsyncStateCallbackResult } from "../../../hooks/useEventEmitter";
 import { EncryptionUserSettingsTab, type State } from "../settings/tabs/user/EncryptionUserSettingsTab";
+import { AccountAdminUserSettingsTab } from "../settings/tabs/user/AccountAdminUserSettingsTab";
+import { useAccountAdmin } from "../../../babacom/admin/useAccountAdmin";
 
 interface IProps {
     initialTabId?: UserTab;
@@ -98,12 +101,16 @@ function titleForTabID(tabId: UserTab): React.ReactNode {
             return _t("settings|labs_mjolnir|dialog_title", undefined, subs);
         case UserTab.Help:
             return _t("setting|help_about|dialog_title", undefined, subs);
+        case UserTab.AccountAdmin:
+            return _t("settings|account_admin|dialog_title", undefined, subs);
     }
 }
 
 export default function UserSettingsDialog(props: IProps): JSX.Element {
     const voipEnabled = useSettingValue(UIFeature.Voip);
     const mjolnirEnabled = useSettingValue("feature_mjolnir");
+    // Only set for a server admin while the admin API is reachable (through the SSH tunnel).
+    const accountAdmin = useAccountAdmin(props.sdkContext.client);
     // store these props in state as changing tabs back and forth should clear them
     const [showMsc4108QrCode, setShowMsc4108QrCode] = useState(props.showMsc4108QrCode);
     const [initialEncryptionState, setInitialEncryptionState] = useState(props.initialEncryptionState);
@@ -242,6 +249,20 @@ export default function UserSettingsDialog(props: IProps): JSX.Element {
                     <BlockIcon />,
                     <MjolnirUserSettingsTab />,
                     "UserSettingMjolnir",
+                ),
+            );
+        }
+        if (accountAdmin && props.sdkContext.client) {
+            tabs.push(
+                new Tab(
+                    UserTab.AccountAdmin,
+                    _td("settings|account_admin|title"),
+                    <AdminIcon />,
+                    <AccountAdminUserSettingsTab
+                        admin={accountAdmin}
+                        ownUserId={props.sdkContext.client.getSafeUserId()}
+                    />,
+                    // No analytics screen name: the analytics schema has none for a BabaCom-only tab.
                 ),
             );
         }

@@ -265,5 +265,8 @@
     "map_style_url": "",
     "privacy_policy_url": "",
     "terms_and_conditions_links": [],
-    "custom_translations_url": "babacom-translations.json"
+    "custom_translations_url": "babacom-translations.json",
+    "babacom": {
+        "admin_api_base_url": "http://127.0.0.1:18760"
+    }
 }
