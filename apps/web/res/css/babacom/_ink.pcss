@@ -57,8 +57,11 @@ Please see LICENSE files in the repository root for full details.
         }
     }
 
-    /* ---- Room header: no bar, the name as a 64px serif title over a 2px ink rule ---- */
-    .mx_RoomHeader {
+    /* ---- Room header: no bar, the name as a 64px serif title over a 2px ink rule ----
+       The masthead belongs to the text channel. A room showing a call or a maximised widget ("immersive") keeps
+       Element's own header bar: the masthead would take 32px more from the call, and Element Call treats a frame
+       600px high or less as a flat window, which opens in spotlight instead of Ink's stage. */
+    .mx_RoomView:not(.mx_RoomView_immersive) .mx_RoomHeader {
         box-sizing: border-box;
         height: auto;
         min-height: 112px;
@@ -88,7 +91,7 @@ Please see LICENSE files in the repository root for full details.
         }
     }
 
-    .mx_RoomHeader_heading {
+    .mx_RoomView:not(.mx_RoomView_immersive) .mx_RoomHeader_heading {
         font-family: var(--babacom-ink-display-font);
         font-size: 64px;
         line-height: 72px;
@@ -254,7 +257,8 @@ Please see LICENSE files in the repository root for full details.
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .mx_RoomHeader,
+        /* As specific as the masthead rule that sets its animation. */
+        .mx_RoomView:not(.mx_RoomView_immersive) .mx_RoomHeader,
         .mx_RoomView_timeline,
         .mx_MessageComposer,
         .mx_RightPanel {
