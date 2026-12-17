@@ -25,7 +25,7 @@
     "default_theme": "custom-Ember Den",
     "custom_themes_only": true,
     "setting_defaults": {
-        "UIFeature.registration": false,
+        "UIFeature.registration": true,
         "UIFeature.feedback": false,
         "UIFeature.shareSocial": false,
         "UIFeature.identityServer": false,

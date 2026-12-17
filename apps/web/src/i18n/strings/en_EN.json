@@ -377,6 +377,7 @@
             "msisdn_token_prompt": "Please enter the code it contains:",
             "password_prompt": "Confirm your identity by entering your account password below.",
             "recaptcha_missing_params": "Missing captcha public key in homeserver configuration. Please report this to your homeserver administrator.",
+            "registration_token_invalid": "This registration token is not valid. It may be mistyped, used up or withdrawn.",
             "registration_token_label": "Registration token",
             "registration_token_prompt": "Enter a registration token provided by the homeserver administrator.",
             "sso_body": "Confirm adding this email address by using Single Sign On to prove your identity.",
