@@ -83,6 +83,7 @@ jobs:
                   pnpm test:playwright --project=Chrome \
                       playwright/e2e/voip/babacom-voice-controls.spec.ts \
                       playwright/e2e/voip/babacom-screen-share.spec.ts \
+                      playwright/e2e/voip/babacom-call-theme.spec.ts \
                       playwright/e2e/login/babacom-translations.spec.ts \
                       playwright/e2e/login/babacom-auth-page.spec.ts \
                       playwright/e2e/register/babacom-open-signup.spec.ts \
