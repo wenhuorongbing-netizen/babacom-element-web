@@ -63,6 +63,13 @@
         "view_source": "View Source"
     },
     "babacom_server": {
+        "channel_header": {
+            "info": "Details of %(name)s",
+            "members": "Member list",
+            "pins": "Pinned messages",
+            "search": "Search %(name)s",
+            "threads": "Threads"
+        },
         "create": {
             "add_icon": "Add a server icon",
             "change_icon": "Change the server icon",

@@ -38,6 +38,8 @@ import { type ThreePIDInvite } from "../../../models/rooms/ThreePIDInvite";
 import { type XOR } from "../../../@types/common";
 import { useTypedEventEmitter } from "../../../hooks/useEventEmitter";
 import { useRoomMemberCount } from "../../../hooks/useRoomMembers";
+import { useChannelServer } from "../../../babacom/server/useChannelServer";
+import { groupServerMembers } from "../../../babacom/server/groupServerMembers";
 
 type Member = XOR<{ member: RoomMember }, { threePidInvite: ThreePIDInvite }>;
 
@@ -97,7 +99,12 @@ export function sdkRoomMemberToRoomMember(member: SdkRoomMember): Member {
 }
 
 export const SEPARATOR = "SEPARATOR";
-export type MemberWithSeparator = Member | typeof SEPARATOR;
+/** A heading in a BabaCom server channel's member list, e.g. "Online — 3". Not a focusable item. */
+export interface MemberListSection {
+    section: "online" | "offline";
+    count: number;
+}
+export type MemberWithSeparator = Member | typeof SEPARATOR | MemberListSection;
 
 export interface MemberListViewState {
     members: MemberWithSeparator[];
@@ -264,8 +271,15 @@ export function useMemberListViewModel(roomId: string): MemberListViewState {
         })();
     }, [loadMembers]);
 
+    // Discord-style Online/Offline sections, only in channels of a BabaCom server
+    const isServerChannel = !!useChannelServer(cli, roomId);
+    const members = useMemo(() => {
+        const list = Array.from(memberMap.values());
+        return isServerChannel ? groupServerMembers(list, isPresenceEnabled) : list;
+    }, [memberMap, isServerChannel, isPresenceEnabled]);
+
     return {
-        members: Array.from(memberMap.values()),
+        members,
         memberCount,
         search: loadMembers,
         shouldShowInvite,

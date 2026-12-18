@@ -6,7 +6,7 @@ Please see LICENSE files in the repository root for full details.
 */
 
 import { Form } from "@vector-im/compound-web";
-import React, { type JSX, useCallback } from "react";
+import React, { type JSX, useCallback, useMemo } from "react";
 import { Flex, type VirtualizedListContext, FlatVirtualizedList } from "@element-hq/web-shared-components";
 
 import {
@@ -42,12 +42,22 @@ const MemberListView: React.FC<IProps> = (props: IProps) => {
     const getItemKey = useCallback((item: MemberWithSeparator): string => {
         if (item === SEPARATOR) {
             return "separator";
+        } else if ("section" in item) {
+            return `section-${item.section}`;
         } else if (item.member) {
             return `member-${item.member.userId}`;
         } else {
             return `threePidInvite-${item.threePidInvite.event.getStateKey()}`;
         }
     }, []);
+
+    // Headings are not members, so tiles after them must not count them in their position
+    const headingsBefore = useMemo(() => {
+        let count = 0;
+        return vm.members.map((item) => (item !== SEPARATOR && "section" in item ? ++count : count));
+    }, [vm.members]);
+
+    const hasSections = headingsBefore.length > 0 && headingsBefore[headingsBefore.length - 1] > 0;
 
     const getItemComponent = useCallback(
         (
@@ -61,19 +71,30 @@ const MemberListView: React.FC<IProps> = (props: IProps) => {
             const focused = isRovingItem && context.focused;
             if (item === SEPARATOR) {
                 return <hr className="mx_MemberListView_separator" />;
-            } else if (item.member) {
+            } else if ("section" in item) {
                 return (
+                    <div className="mx_MemberListView_heading">
+                        {item.section === "online"
+                            ? _t("babacom_server|member_list|online", { count: item.count })
+                            : _t("babacom_server|member_list|offline", { count: item.count })}
+                    </div>
+                );
+            } else if (item.member) {
+                const tile = (
                     <RoomMemberTileView
                         item={item}
                         member={item.member}
                         showPresence={isPresenceEnabled}
                         focused={focused}
                         tabIndex={isRovingItem ? 0 : -1}
-                        index={index}
+                        index={index - (headingsBefore[index] ?? 0)}
                         memberCount={memberCount}
                         onFocus={onFocus}
                     />
                 );
+                const state = item.member.presenceState;
+                const isOffline = !item.member.isInvite && state !== "online" && state !== "unavailable";
+                return isOffline && hasSections ? <div className="mx_MemberListView_offline">{tile}</div> : tile;
             } else {
                 return (
                     <ThreePidInviteTileView
@@ -81,18 +102,18 @@ const MemberListView: React.FC<IProps> = (props: IProps) => {
                         threePidInvite={item.threePidInvite}
                         focused={focused}
                         tabIndex={isRovingItem ? 0 : -1}
-                        memberIndex={index - 1} // Adjust as invites are below the separator
+                        memberIndex={index - 1 - (headingsBefore[index] ?? 0)} // Adjust as invites are below the separator
                         memberCount={memberCount}
                         onFocus={onFocus}
                     />
                 );
             }
         },
-        [isPresenceEnabled, getItemKey, memberCount],
+        [isPresenceEnabled, getItemKey, memberCount, headingsBefore, hasSections],
     );
 
     const isItemFocusable = useCallback((item: MemberWithSeparator): boolean => {
-        return item !== SEPARATOR;
+        return item !== SEPARATOR && !("section" in item);
     }, []);
 
     return (
