@@ -22,7 +22,7 @@ test.use({
     permissions: ["microphone", "camera"],
     config: {
         default_theme: babacomConfig.default_theme,
-        setting_defaults: babacomConfig.setting_defaults,
+        setting_defaults: { ...babacomConfig.setting_defaults, language: "en" },
     },
 });
 
