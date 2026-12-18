@@ -56,6 +56,9 @@ import { LocalRoom } from "../../../../models/LocalRoom.ts";
 import { useIsEncrypted } from "../../../../hooks/useIsEncrypted.ts";
 import { useUserStatus } from "../../../../hooks/useUserStatus.ts";
 import { SDKContext } from "../../../../contexts/SDKContext.ts";
+import { useMatrixClientContext } from "../../../../contexts/MatrixClientContext";
+import { getChannelServer } from "../../../../babacom/server/channelServer";
+import { ServerChannelHeader } from "../../babacom-server/ServerChannelHeader";
 
 function RoomHeaderButtons({ room, extraButtons }: { room: Room; extraButtons?: JSX.Element }): JSX.Element {
     const sdkContext = useContext(SDKContext);
@@ -403,16 +406,23 @@ function historyVisibilityIcon(historyVisibility: HistoryVisibility): JSX.Elemen
     }
 }
 
-export default function RoomHeader({
-    room,
-    extraButtons,
-    oobData,
-}: {
+interface RoomHeaderProps {
     room: Room | LocalRoom;
     // Extra buttons added by a new element web module API module
     extraButtons?: JSX.Element;
     oobData?: IOOBData;
-}): JSX.Element {
+}
+
+/** A channel of a BabaCom server gets a Discord-style header; every other room keeps Element's. */
+export default function RoomHeader(props: RoomHeaderProps): JSX.Element {
+    const client = useMatrixClientContext();
+    if (!(props.room instanceof LocalRoom) && getChannelServer(client, props.room.roomId)) {
+        return <ServerChannelHeader key={props.room.roomId} room={props.room} />;
+    }
+    return <ElementRoomHeader {...props} />;
+}
+
+function ElementRoomHeader({ room, extraButtons, oobData }: RoomHeaderProps): JSX.Element {
     const sdkContext = useContext(SDKContext);
     const roomName = useRoomName(room);
     const joinRule = useRoomState(room, (state) => state.getJoinRule());
