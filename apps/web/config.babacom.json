@@ -276,7 +276,9 @@
     "privacy_policy_url": "",
     "terms_and_conditions_links": [],
     "custom_translations_url": "babacom-translations.json",
+    "permalink_prefix": "https://app.beidi.games",
     "babacom": {
-        "admin_api_base_url": "http://127.0.0.1:18760"
+        "admin_api_base_url": "http://127.0.0.1:18760",
+        "servers": true
     }
 }

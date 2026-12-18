@@ -36,6 +36,9 @@ import { useCreateAutoDisposedViewModel, UserMenu } from "@element-hq/web-shared
 import { _t } from "../../../languageHandler";
 import { useContextMenu } from "../../structures/ContextMenu";
 import SpaceCreateMenu from "./SpaceCreateMenu";
+import Modal from "../../../Modal";
+import { CreateServerDialog } from "../dialogs/babacom/CreateServerDialog";
+import { serversEnabled } from "../../../babacom/server/serverState";
 import { SpaceButton, SpaceItem } from "./SpaceTreeLevel";
 import { useEventEmitter, useEventEmitterState } from "../../../hooks/useEventEmitter";
 import {
@@ -227,12 +230,16 @@ const CreateSpaceButton: React.FC<Pick<IInnerSpacePanelProps, "isPanelCollapsed"
         contextMenu = <SpaceCreateMenu onFinished={closeMenu} />;
     }
 
-    const onNewClick = menuDisplayed
-        ? closeMenu
-        : () => {
-              if (!isPanelCollapsed) setPanelCollapsed(true);
-              openMenu();
-          };
+    // BabaCom creates a server with its starter channels in a dialog instead of Element's space menu
+    const createsServers = serversEnabled();
+    const onNewClick = createsServers
+        ? () => Modal.createDialog(CreateServerDialog)
+        : menuDisplayed
+          ? closeMenu
+          : () => {
+                if (!isPanelCollapsed) setPanelCollapsed(true);
+                openMenu();
+            };
 
     return (
         <li
@@ -247,7 +254,13 @@ const CreateSpaceButton: React.FC<Pick<IInnerSpacePanelProps, "isPanelCollapsed"
                 className={classNames("mx_SpaceButton_new", {
                     mx_SpaceButton_newCancel: menuDisplayed,
                 })}
-                label={menuDisplayed ? _t("action|cancel") : _t("create_space|label")}
+                label={
+                    menuDisplayed
+                        ? _t("action|cancel")
+                        : createsServers
+                          ? _t("babacom_server|create|title")
+                          : _t("create_space|label")
+                }
                 onClick={onNewClick}
                 isNarrow={isPanelCollapsed}
                 innerRef={handle}
