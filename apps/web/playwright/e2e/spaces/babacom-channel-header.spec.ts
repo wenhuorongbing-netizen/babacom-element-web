@@ -44,11 +44,12 @@ test.describe("BabaCom channel header", () => {
         await expect(members).toHaveAttribute("aria-pressed", "false");
         await expect(memberList).toHaveCount(0);
         await page.reload();
-        await expect(page.getByRole("button", { name: "Member list" })).toHaveAttribute("aria-pressed", "false");
-        await expect(page.getByRole("listbox", { name: "Member list" })).toHaveCount(0);
+        await expect(members).toHaveAttribute("aria-pressed", "false");
+        await expect(memberList).toHaveCount(0);
 
-        // Threads open from the header like on Discord, and the button shows it
-        await page.getByRole("button", { name: "Threads" }).click();
-        await expect(page.getByRole("button", { name: "Threads" })).toHaveAttribute("aria-pressed", "true");
+        // Threads open from the header like on Discord, and the button shows it (the server bar has its own Threads)
+        const threads = header.getByRole("button", { name: "Threads" });
+        await threads.click();
+        await expect(threads).toHaveAttribute("aria-pressed", "true");
     });
 });
