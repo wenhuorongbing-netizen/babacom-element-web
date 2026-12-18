@@ -11,13 +11,14 @@ import classNames from "classnames";
 import { VoiceControlView, useCreateAutoDisposedViewModel } from "@element-hq/web-shared-components";
 
 import type ResizeNotifier from "../../utils/ResizeNotifier";
-import { type SpaceKey, UPDATE_SELECTED_SPACE } from "../../stores/spaces";
+import { MetaSpace, type SpaceKey, UPDATE_SELECTED_SPACE } from "../../stores/spaces";
 import { RoomListPanel } from "../views/rooms/RoomListPanel";
 import { SDKContext } from "../../contexts/SDKContext.ts";
 import { useMatrixClientContext } from "../../contexts/MatrixClientContext";
 import { VoiceControlViewModel } from "../../viewmodels/room/VoiceControlViewModel";
 import { isBabacomServer, serversEnabled } from "../../babacom/server/serverState";
 import { ServerSidebar } from "../views/babacom-server/ServerSidebar";
+import { HomeSidebar } from "../views/babacom-home/HomeSidebar";
 
 function VoiceControls(): React.JSX.Element {
     const client = useMatrixClientContext();
@@ -62,6 +63,7 @@ export default class LeftPanel extends React.Component<IProps, IState> {
     private renderList(): React.ReactNode {
         const space = serversEnabled() ? this.context.spaceStore.activeSpaceRoom : null;
         if (space && isBabacomServer(space)) return <ServerSidebar key={space.roomId} space={space} />;
+        if (serversEnabled() && this.state.activeSpace === MetaSpace.Home) return <HomeSidebar />;
         return <RoomListPanel activeSpace={this.state.activeSpace} />;
     }
 
