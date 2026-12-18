@@ -38,7 +38,7 @@ const meta = {
             { id: "@ez-gamer:matrix.beidi.games", displayName: "EZ", isAdmin: true, deactivated: false, isSelf: true },
             {
                 id: "@mingyu:matrix.beidi.games",
-                displayName: "明宇",
+                displayName: "Mingyu",
                 isAdmin: false,
                 deactivated: false,
                 isSelf: false,
@@ -72,12 +72,12 @@ export const TemporaryPassword: Story = {
     args: {
         temporaryPassword: {
             userId: "@mingyu:matrix.beidi.games",
-            userName: "明宇",
+            userName: "Mingyu",
             password: "Kp7xQm2RtW9vHn4Z",
         },
     },
 };
 
 export const ConfirmDeactivate: Story = {
-    args: { confirmDeactivate: { userId: "@mingyu:matrix.beidi.games", userName: "明宇" } },
+    args: { confirmDeactivate: { userId: "@mingyu:matrix.beidi.games", userName: "Mingyu" } },
 };
