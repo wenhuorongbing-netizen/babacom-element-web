@@ -1,0 +1,212 @@
+/*
+ * Copyright 2026 Jack
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
+ * Please see LICENSE files in the repository root for full details.
+ */
+
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-width: 0;
+    background: var(--cpd-color-bg-canvas-default);
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    gap: var(--cpd-space-2x);
+    min-height: 48px;
+    padding: 0 var(--cpd-space-4x);
+    border: none;
+    border-bottom: 1px solid var(--cpd-color-border-interactive-secondary);
+    background: transparent;
+    color: var(--cpd-color-text-primary);
+    cursor: pointer;
+    text-align: start;
+}
+
+.header:hover,
+.header[aria-expanded="true"] {
+    background: var(--cpd-color-bg-subtle-secondary);
+}
+
+.serverName {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.channels {
+    flex: 1;
+    overflow-y: auto;
+    padding: var(--cpd-space-2x) var(--cpd-space-2x) var(--cpd-space-4x);
+}
+
+.category + .category {
+    margin-top: var(--cpd-space-4x);
+}
+
+.categoryHeading {
+    display: flex;
+    align-items: center;
+    color: var(--cpd-color-text-secondary);
+}
+
+.categoryToggle {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    align-items: center;
+    gap: var(--cpd-space-1x);
+    min-height: 36px;
+    padding: 0 var(--cpd-space-1x);
+    border: none;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+.categoryToggle:hover {
+    color: var(--cpd-color-text-primary);
+}
+
+.chevron {
+    flex: none;
+    transition: transform 0.15s ease-out;
+}
+
+.chevronCollapsed {
+    transform: rotate(-90deg);
+}
+
+.addChannel,
+.iconButton {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: var(--cpd-space-2x);
+    background: transparent;
+    color: var(--cpd-color-icon-secondary);
+    cursor: pointer;
+}
+
+.addChannel:hover,
+.iconButton:hover {
+    background: var(--cpd-color-bg-subtle-secondary);
+    color: var(--cpd-color-icon-primary);
+}
+
+.channelList,
+.participants {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.channel {
+    display: flex;
+    align-items: center;
+    gap: var(--cpd-space-2x);
+    width: 100%;
+    min-height: 36px;
+    padding: 0 var(--cpd-space-2x);
+    border: none;
+    border-radius: var(--cpd-space-2x);
+    background: transparent;
+    color: var(--cpd-color-text-secondary);
+    cursor: pointer;
+    text-align: start;
+}
+
+.channel:hover {
+    background: var(--cpd-color-bg-subtle-secondary);
+    color: var(--cpd-color-text-primary);
+}
+
+.channel.unread {
+    color: var(--cpd-color-text-primary);
+}
+
+.channel.selected {
+    background: var(--cpd-color-bg-action-secondary-pressed);
+    color: var(--cpd-color-text-primary);
+}
+
+.channelIcon {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    color: var(--cpd-color-icon-tertiary);
+    font-size: var(--cpd-font-size-heading-sm);
+    line-height: 1;
+}
+
+.mentions {
+    flex: none;
+    min-width: 20px;
+    margin-inline-start: auto;
+    padding: 0 var(--cpd-space-1-5x);
+    border-radius: 10px;
+    background: var(--cpd-color-bg-critical-primary);
+    color: var(--cpd-color-text-on-solid-primary);
+    font: var(--cpd-font-body-xs-semibold);
+    line-height: 20px;
+    text-align: center;
+}
+
+.participants {
+    padding-inline-start: var(--cpd-space-8x);
+}
+
+.participant {
+    display: flex;
+    align-items: center;
+    gap: var(--cpd-space-2x);
+    min-height: 32px;
+    color: var(--cpd-color-text-secondary);
+}
+
+.userPanel {
+    display: flex;
+    align-items: center;
+    gap: var(--cpd-space-2x);
+    min-height: 52px;
+    padding: 0 var(--cpd-space-2x);
+    background: var(--cpd-color-bg-subtle-secondary);
+}
+
+.userText {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.ellipsis {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.muted {
+    color: var(--cpd-color-text-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .chevron {
+        transition: none;
+    }
+}

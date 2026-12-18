@@ -11,6 +11,7 @@ export * from "./audio/Clock";
 export * from "./audio/PlayPauseButton";
 export * from "./audio/SeekBar";
 export * from "./babacom-server/CreateServerView";
+export * from "./babacom-server/ServerSidebarView";
 export * from "./babacom-server/CreateChannelView";
 export * from "./babacom-server/CreateCategoryView";
 export * from "./core/AvatarWithDetails";

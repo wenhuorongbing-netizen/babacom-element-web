@@ -16,6 +16,8 @@ import { RoomListPanel } from "../views/rooms/RoomListPanel";
 import { SDKContext } from "../../contexts/SDKContext.ts";
 import { useMatrixClientContext } from "../../contexts/MatrixClientContext";
 import { VoiceControlViewModel } from "../../viewmodels/room/VoiceControlViewModel";
+import { isBabacomServer, serversEnabled } from "../../babacom/server/serverState";
+import { ServerSidebar } from "../views/babacom-server/ServerSidebar";
 
 function VoiceControls(): React.JSX.Element {
     const client = useMatrixClientContext();
@@ -56,6 +58,13 @@ export default class LeftPanel extends React.Component<IProps, IState> {
         this.setState({ activeSpace });
     };
 
+    /** A BabaCom server gets its Discord-style channel sidebar; everything else keeps Element's room list. */
+    private renderList(): React.ReactNode {
+        const space = serversEnabled() ? this.context.spaceStore.activeSpaceRoom : null;
+        if (space && isBabacomServer(space)) return <ServerSidebar key={space.roomId} space={space} />;
+        return <RoomListPanel activeSpace={this.state.activeSpace} />;
+    }
+
     public render(): React.ReactNode {
         const containerClasses = classNames({
             mx_LeftPanel: true,
@@ -65,7 +74,7 @@ export default class LeftPanel extends React.Component<IProps, IState> {
         return (
             <div className={containerClasses}>
                 <div className="mx_LeftPanel_roomListContainer">
-                    <RoomListPanel activeSpace={this.state.activeSpace} />
+                    {this.renderList()}
                     <VoiceControls />
                 </div>
             </div>
