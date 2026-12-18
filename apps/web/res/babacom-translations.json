@@ -125,6 +125,72 @@
     "auth|uia|registration_token_prompt": {
         "zh-hans": "请输入管理员给你的邀请码。"
     },
+    "babacom_server|create_category|creating": {
+        "zh-hans": "创建中…"
+    },
+    "babacom_server|create_category|failed": {
+        "zh-hans": "分类创建失败，请检查网络后重试。"
+    },
+    "babacom_server|create_category|failed_title": {
+        "zh-hans": "无法创建分类"
+    },
+    "babacom_server|create_category|name_label": {
+        "zh-hans": "分类名称"
+    },
+    "babacom_server|create_category|name_placeholder": {
+        "zh-hans": "新分类"
+    },
+    "babacom_server|create_category|name_required": {
+        "zh-hans": "请输入名称"
+    },
+    "babacom_server|create_category|submit": {
+        "zh-hans": "创建分类"
+    },
+    "babacom_server|create_category|title": {
+        "zh-hans": "创建分类"
+    },
+    "babacom_server|create_channel|creating": {
+        "zh-hans": "创建中…"
+    },
+    "babacom_server|create_channel|failed": {
+        "zh-hans": "频道创建失败，请检查网络后重试。"
+    },
+    "babacom_server|create_channel|failed_title": {
+        "zh-hans": "无法创建频道"
+    },
+    "babacom_server|create_channel|kind_label": {
+        "zh-hans": "频道类型"
+    },
+    "babacom_server|create_channel|name_label": {
+        "zh-hans": "频道名称"
+    },
+    "babacom_server|create_channel|name_required": {
+        "zh-hans": "请输入名称"
+    },
+    "babacom_server|create_channel|submit": {
+        "zh-hans": "创建频道"
+    },
+    "babacom_server|create_channel|text": {
+        "zh-hans": "文字"
+    },
+    "babacom_server|create_channel|text_hint": {
+        "zh-hans": "发送消息、图片和链接"
+    },
+    "babacom_server|create_channel|text_placeholder": {
+        "zh-hans": "新频道"
+    },
+    "babacom_server|create_channel|title": {
+        "zh-hans": "创建频道"
+    },
+    "babacom_server|create_channel|voice": {
+        "zh-hans": "语音"
+    },
+    "babacom_server|create_channel|voice_hint": {
+        "zh-hans": "聊天和共享屏幕"
+    },
+    "babacom_server|create_channel|voice_placeholder": {
+        "zh-hans": "新频道"
+    },
     "babacom_server|create|add_icon": {
         "zh-hans": "添加服务器图标"
     },
@@ -169,6 +235,42 @@
     },
     "babacom_server|create|title": {
         "zh-hans": "创建服务器"
+    },
+    "babacom_server|sidebar|channel_mentions": {
+        "zh-hans": "%(name)s，%(count)s 条提及未读"
+    },
+    "babacom_server|sidebar|channel_unread": {
+        "zh-hans": "%(name)s，有未读消息"
+    },
+    "babacom_server|sidebar|connected": {
+        "zh-hans": "正在 %(name)s 中"
+    },
+    "babacom_server|sidebar|create_category": {
+        "zh-hans": "创建分类"
+    },
+    "babacom_server|sidebar|create_channel": {
+        "zh-hans": "创建频道"
+    },
+    "babacom_server|sidebar|create_channel_in": {
+        "zh-hans": "在 %(category)s 中创建频道"
+    },
+    "babacom_server|sidebar|invite": {
+        "zh-hans": "邀请好友"
+    },
+    "babacom_server|sidebar|label": {
+        "zh-hans": "%(serverName)s 的频道"
+    },
+    "babacom_server|sidebar|leave": {
+        "zh-hans": "离开服务器"
+    },
+    "babacom_server|sidebar|server_menu": {
+        "zh-hans": "%(serverName)s 服务器菜单"
+    },
+    "babacom_server|sidebar|server_settings": {
+        "zh-hans": "服务器设置"
+    },
+    "babacom_server|sidebar|user_settings": {
+        "zh-hans": "用户设置"
     },
     "babacom_server|starter|text_category": {
         "zh-hans": "文字频道"

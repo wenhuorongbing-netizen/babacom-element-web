@@ -50,9 +50,18 @@ test.describe("BabaCom servers", () => {
         const serverButton = page.getByRole("button", { name: "Game night", exact: true });
         await expect(serverButton).toHaveClass(/mx_SpaceButton_active/);
         await expect(page.locator(".mx_RoomHeader")).toContainText("general");
-        const aliceRooms = page.getByTestId("room-list");
-        await expect(aliceRooms.locator('[title="general"]').first()).toBeVisible();
-        await expect(aliceRooms.locator('[title="Voice"]').first()).toBeVisible();
+        // The server's own channel sidebar replaces the room list: categories, with the open channel marked
+        const aliceChannels = page.getByRole("navigation", { name: "Game night channels" });
+        await expect(aliceChannels.getByRole("region", { name: "Text channels" })).toBeVisible();
+        await expect(aliceChannels.getByRole("button", { name: "general", exact: true })).toHaveAttribute(
+            "aria-current",
+            "page",
+        );
+        await expect(
+            aliceChannels
+                .getByRole("region", { name: "Voice channels" })
+                .getByRole("button", { name: "Voice", exact: true }),
+        ).toBeVisible();
 
         // The invite link points at BabaCom, not at matrix.to
         await serverButton.click({ button: "right" });
@@ -92,9 +101,11 @@ test.describe("BabaCom servers", () => {
                 { timeout: 30_000 },
             )
             .toBe(3);
-        const bobRooms = bobPage.getByTestId("room-list");
-        await expect(bobRooms.locator('[title="general"]').first()).toBeVisible();
-        await expect(bobRooms.locator('[title="Voice"]').first()).toBeVisible();
+        const bobChannels = bobPage.getByRole("navigation", { name: "Game night channels" });
+        await expect(bobChannels.getByRole("button", { name: "general", exact: true })).toBeVisible();
+        await expect(bobChannels.getByRole("button", { name: "Voice", exact: true })).toBeVisible();
+        // Bob may not manage channels, so the category "+" is not offered to him
+        await expect(bobChannels.getByRole("button", { name: "Create channel in Text channels" })).toHaveCount(0);
 
         await bobContext.close();
     });
