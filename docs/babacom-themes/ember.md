@@ -53,7 +53,7 @@ Comfortable: rows 44px, message gap 20px, day-group gap 36px. Radii: 6px on rows
 ## Signature elements
 
 1. **The one orange field**: a solid `#E8833A` block with dark text that moves to whatever is live.
-2. **The timestamp gutter**: a hard left column of tabular times and day labels that the whole timeline hangs from.
+2. **Quiet tabular times**: every message shows its time in tabular figures at the column's right edge, and day labels sit at the left edge instead of a rule.
 3. **Big quiet headline**: a 40px room name with no header bar.
 
 ## Motion

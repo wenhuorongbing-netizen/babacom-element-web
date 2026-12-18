@@ -94,22 +94,28 @@ test.describe("Ember layout", () => {
         await expect(header.locator("> .mx_BaseAvatar")).toBeHidden();
     });
 
-    test("hangs the timeline from a 56px time gutter with a 16px gap and no avatars", async ({ page }) => {
+    test("puts the avatar in a 56px gutter, the text after it and the time at the right edge", async ({ page }) => {
         const tile = tileOf(page, "房间密码还是老的");
         const time = tile.getByRole("link").first();
         await expect(time).toHaveText(/^\d{1,2}:\d{2}/);
 
-        // Avatars are hidden: the sender's avatar button, which Element titles with the Matrix ID.
-        await expect(tile.getByTitle(channel.mingId)).toBeHidden();
+        // The sender's avatar button, which Element titles with the Matrix ID.
+        const avatar = tile.getByTitle(channel.mingId);
+        await expect(avatar).toBeVisible();
 
         const tileBox = (await tile.boundingBox())!;
+        const avatarBox = (await avatar.boundingBox())!;
         const timeBox = (await time.boundingBox())!;
         const bodyBox = (await tile.getByText("房间密码还是老的").boundingBox())!;
-        // The time starts at the gutter's left edge, and the text starts 56px + 16px from it.
-        expect(timeBox.x - tileBox.x).toBe(0);
-        expect(bodyBox.x - tileBox.x).toBe(72);
-        // The slot around the time is the gutter. It has only a hashed class, so go up from the link.
-        await expect(time.locator("..")).toHaveJSProperty("offsetWidth", 56);
+        const fieldBox = (await composerField(page).boundingBox())!;
+        // The avatar fits inside the gutter, and the text starts 56px from the tile's edge, in line with the composer.
+        expect(avatarBox.x).toBeGreaterThanOrEqual(tileBox.x);
+        expect(avatarBox.x + avatarBox.width).toBeLessThanOrEqual(tileBox.x + 56);
+        expect(bodyBox.x - tileBox.x).toBe(56);
+        expect(Math.abs(bodyBox.x - fieldBox.x)).toBeLessThan(2);
+        // The time ends at the right edge of the column, past the end of the text.
+        expect(timeBox.x).toBeGreaterThan(bodyBox.x + bodyBox.width);
+        expect(Math.abs(timeBox.x + timeBox.width - (fieldBox.x + fieldBox.width))).toBeLessThan(2);
     });
 
     test("shows each time on its sender's row, quietly", async ({ page }) => {

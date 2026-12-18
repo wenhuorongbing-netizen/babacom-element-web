@@ -95,20 +95,26 @@ test.describe("Ink layout", () => {
         const bodyBox = (await tileOf(page, "我九点准时上").getByText("我九点准时上").boundingBox())!;
         const fieldBox = (await composerField(page).boundingBox())!;
         const nameBox = (await page.getByRole("heading", { name: "大厅", level: 1 }).boundingBox())!;
-        // Same left edge for all three.
-        expect(bodyBox.x).toBe(fieldBox.x);
+        // The title and the composer share the column's left edge; message text starts after the 56px avatar gutter.
         expect(nameBox.x).toBe(fieldBox.x);
+        expect(bodyBox.x - fieldBox.x).toBe(56);
         // The column is the timeline's width minus 48px or more at each side, and never wider than 680px.
         expect(fieldBox.width).toBeLessThanOrEqual(680);
         const timeline = (await page.locator(".mx_RoomView_MessageList").boundingBox())!;
         expect(Math.abs(fieldBox.x - timeline.x - (timeline.width - fieldBox.width) / 2)).toBeLessThan(2);
     });
 
-    test("has no avatars in the timeline and puts the time at the column's right edge on the sender's row", async ({
+    test("puts the avatar in the 56px gutter and the time at the column's right edge on the sender's row", async ({
         page,
     }) => {
         const tile = tileOf(page, "Ich bin da");
-        await expect(tile.getByTitle(channel.lenaId)).toBeHidden();
+        // The sender's avatar button, which Element titles with the Matrix ID, sits inside the gutter.
+        const avatar = tile.getByTitle(channel.lenaId);
+        await expect(avatar).toBeVisible();
+        const avatarBox = (await avatar.boundingBox())!;
+        const columnBox = (await composerField(page).boundingBox())!;
+        expect(avatarBox.x).toBeGreaterThanOrEqual(columnBox.x);
+        expect(avatarBox.x + avatarBox.width).toBeLessThanOrEqual(columnBox.x + 56);
 
         const sender = tile.getByText("Lena", { exact: true });
         const time = tile.getByRole("link").first();
