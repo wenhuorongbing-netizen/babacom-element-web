@@ -21,7 +21,14 @@ describe("<AuthHeaderLogo />", () => {
         expect(asFragment()).toMatchSnapshot();
     });
 
-    it("should show the brand name and tagline beside the mark for other brands", () => {
+    it("should keep the Element wordmark alone when only the brand name changes", () => {
+        SdkConfig.add({ brand: "Test" });
+        render(<AuthHeaderLogo />);
+        expect(screen.getByRole("img")).toHaveAttribute("alt", "Element");
+        expect(screen.queryByText("Test")).not.toBeInTheDocument();
+    });
+
+    it("should show the brand name and tagline beside a deployment's own logo", () => {
         SdkConfig.add({ brand: "BabaCom", branding: { auth_header_logo_url: "vector-icons/babacom-mark.svg" } });
         const { container } = render(<AuthHeaderLogo />);
         expect(screen.getByText("BabaCom")).toBeInTheDocument();

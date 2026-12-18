@@ -9,17 +9,18 @@ Please see LICENSE files in the repository root for full details.
 import React from "react";
 
 import SdkConfig from "../../../SdkConfig";
-import { isElementBranded } from "../../../branding";
 import { _t } from "../../../languageHandler";
+
+const ELEMENT_LOGO_URL = "themes/element/img/logos/element-logo.svg";
 
 export default class AuthHeaderLogo extends React.PureComponent {
     public render(): React.ReactElement {
         const brandingConfig = SdkConfig.getObject("branding");
-        const logoUrl = brandingConfig?.get("auth_header_logo_url") ?? "themes/element/img/logos/element-logo.svg";
+        const logoUrl = brandingConfig?.get("auth_header_logo_url") ?? ELEMENT_LOGO_URL;
         const brand = SdkConfig.get("brand");
 
-        // Element's logo is a wordmark. Other brands use a square mark, so their name and tagline go beside it.
-        if (isElementBranded()) {
+        // Element's logo is a wordmark. A deployment's own logo is a square mark, so its name and tagline go beside it.
+        if (logoUrl === ELEMENT_LOGO_URL) {
             return (
                 <aside className="mx_AuthHeaderLogo">
                     <img src={logoUrl} alt="Element" />
