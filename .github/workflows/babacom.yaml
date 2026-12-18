@@ -91,7 +91,8 @@ jobs:
                       playwright/e2e/room/babacom-stable-identity.spec.ts \
                       playwright/e2e/babacom-themes/ \
                       playwright/e2e/settings/appearance-user-settings-tab/babacom-themes.spec.ts \
-                      playwright/e2e/settings/babacom-account-admin.spec.ts
+                      playwright/e2e/settings/babacom-account-admin.spec.ts \
+                      playwright/e2e/spaces/babacom-create-server.spec.ts
 
             - name: Upload BabaCom web app
               uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
