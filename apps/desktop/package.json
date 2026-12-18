@@ -96,6 +96,13 @@
     "nx": {
         "includedScripts": [
             "lint:types"
-        ]
+        ],
+        "targets": {
+            "lint:types": {
+                "dependsOn": [
+                    "@element-hq/element-web-playwright-common:build:playwright"
+                ]
+            }
+        }
     }
 }
