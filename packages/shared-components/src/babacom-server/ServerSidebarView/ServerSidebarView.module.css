@@ -85,8 +85,7 @@
     transform: rotate(-90deg);
 }
 
-.addChannel,
-.iconButton {
+.addChannel {
     display: flex;
     flex: none;
     align-items: center;
@@ -100,8 +99,7 @@
     cursor: pointer;
 }
 
-.addChannel:hover,
-.iconButton:hover {
+.addChannel:hover {
     background: var(--cpd-color-bg-subtle-secondary);
     color: var(--cpd-color-icon-primary);
 }
@@ -178,31 +176,11 @@
     color: var(--cpd-color-text-secondary);
 }
 
-.userPanel {
-    display: flex;
-    align-items: center;
-    gap: var(--cpd-space-2x);
-    min-height: 52px;
-    padding: 0 var(--cpd-space-2x);
-    background: var(--cpd-color-bg-subtle-secondary);
-}
-
-.userText {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    min-width: 0;
-}
-
 .ellipsis {
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-}
-
-.muted {
-    color: var(--cpd-color-text-secondary);
 }
 
 @media (prefers-reduced-motion: reduce) {

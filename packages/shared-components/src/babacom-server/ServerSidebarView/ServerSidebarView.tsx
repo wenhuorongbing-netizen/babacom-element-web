@@ -18,6 +18,7 @@ import VolumeOnIcon from "@vector-im/compound-design-tokens/assets/web/icons/vol
 
 import { type ViewModel, useViewModel } from "../../core/viewmodel";
 import { useI18n } from "../../core/i18n/i18nContext";
+import { type SidebarUser, SidebarUserPanel } from "../SidebarUserPanel";
 import styles from "./ServerSidebarView.module.css";
 
 /** Someone connected to a voice channel. */
@@ -63,7 +64,7 @@ export interface ServerSidebarViewSnapshot {
     /** Whether the person may invite others. */
     canInvite: boolean;
     /** The signed-in person, shown in the panel at the bottom. */
-    user: { id: string; name: string; avatarUrl?: string };
+    user: SidebarUser;
 }
 
 /** What the sidebar can ask for. */
@@ -158,25 +159,7 @@ export function ServerSidebarView({ vm }: { vm: ServerSidebarViewModel }): JSX.E
                 ))}
             </div>
 
-            <div className={styles.userPanel}>
-                <Avatar id={user.id} name={user.name} src={user.avatarUrl} type="round" size="32px" />
-                <div className={styles.userText}>
-                    <Text as="span" size="sm" weight="semibold" className={styles.ellipsis}>
-                        {user.name}
-                    </Text>
-                    <Text as="span" size="xs" className={classNames(styles.ellipsis, styles.muted)}>
-                        {user.id}
-                    </Text>
-                </div>
-                <button
-                    type="button"
-                    className={styles.iconButton}
-                    aria-label={_t("babacom_server|sidebar|user_settings")}
-                    onClick={vm.openUserSettings}
-                >
-                    <SettingsIcon width={20} height={20} />
-                </button>
-            </div>
+            <SidebarUserPanel user={user} onOpenSettings={vm.openUserSettings} />
         </nav>
     );
 }
