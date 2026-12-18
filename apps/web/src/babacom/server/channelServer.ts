@@ -5,7 +5,7 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import { type MatrixClient, type Room } from "matrix-js-sdk/src/matrix";
+import { EventType, type MatrixClient, type Room } from "matrix-js-sdk/src/matrix";
 
 import { SDKContextClass } from "../../contexts/SDKContextClass";
 import { isBabacomServer, serversEnabled } from "./serverState";
@@ -28,7 +28,14 @@ export function getChannelServer(
     spaces: ParentLookup = SDKContextClass.instance.spaceStore,
 ): Room | null {
     if (!serversEnabled()) return null;
-    for (const parentId of spaces.getKnownParents(roomId)) {
+    // The space store learns parents from the servers' child lists only after it has loaded, which can be after the
+    // channel first renders on a reload, so the channel's own parent events count too.
+    const parentEvents = client.getRoom(roomId)?.currentState.getStateEvents(EventType.SpaceParent) ?? [];
+    const parentIds = new Set([
+        ...spaces.getKnownParents(roomId),
+        ...parentEvents.map((event) => event.getStateKey()!),
+    ]);
+    for (const parentId of parentIds) {
         const parent = client.getRoom(parentId);
         if (isBabacomServer(parent)) return parent;
     }
