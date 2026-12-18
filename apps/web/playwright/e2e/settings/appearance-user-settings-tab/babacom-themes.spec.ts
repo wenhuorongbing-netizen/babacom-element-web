@@ -18,7 +18,7 @@ test.use({
     config: {
         default_theme: babacomConfig.default_theme,
         custom_themes_only: babacomConfig.custom_themes_only,
-        setting_defaults: babacomConfig.setting_defaults,
+        setting_defaults: { ...babacomConfig.setting_defaults, language: "en" },
     },
 });
 

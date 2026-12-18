@@ -15,7 +15,7 @@ import { logIntoElement, logOutOfElement } from "../crypto/utils";
  */
 test.use({
     // BabaCom's feature flags, so the Account tab looks as it ships.
-    config: { setting_defaults: babacomConfig.setting_defaults },
+    config: { setting_defaults: { ...babacomConfig.setting_defaults, language: "en" } },
 });
 
 const OLD_PASSWORD = "first password for babacom";

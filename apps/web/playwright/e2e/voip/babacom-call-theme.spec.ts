@@ -24,7 +24,7 @@ test.use({
     // Serve the themes exactly as BabaCom ships them, not a copy of them.
     config: {
         default_theme: babacomConfig.default_theme,
-        setting_defaults: babacomConfig.setting_defaults,
+        setting_defaults: { ...babacomConfig.setting_defaults, language: "en" },
     },
 });
 

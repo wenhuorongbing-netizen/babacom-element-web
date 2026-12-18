@@ -25,7 +25,7 @@ test.use({
     displayName: "Jack",
     config: {
         default_theme: "custom-Signal",
-        setting_defaults: babacomConfig.setting_defaults,
+        setting_defaults: { ...babacomConfig.setting_defaults, language: "en" },
     },
 });
 
