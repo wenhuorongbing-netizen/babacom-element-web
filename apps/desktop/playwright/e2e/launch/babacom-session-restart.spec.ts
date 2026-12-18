@@ -209,7 +209,8 @@ test.describe("BabaCom desktop session across a restart", () => {
         // Second run: signed in as the same device with the same keys, and the message still decrypts
         const second = await launch(profileDir, configPath);
         await expect.poll(() => currentSession(second.page), { timeout: 60_000 }).toEqual(before);
-        await expect(second.page.locator(".mx_Welcome")).toHaveCount(0);
+        // BabaCom opens signed-out visitors on the sign-in page rather than the welcome page; both use AuthPage.
+        await expect(second.page.locator(".mx_AuthPage")).toHaveCount(0);
         await expect.poll(() => decryptedBody(second.page, roomId, eventId), { timeout: 30_000 }).toBe(message);
         const whoami = await second.page.evaluate(() => window.mxMatrixClientPeg!.get()!.whoami());
         expect(whoami.device_id).toBe(before.deviceId);

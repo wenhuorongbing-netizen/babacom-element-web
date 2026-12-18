@@ -44,9 +44,11 @@ export default class AuthPage extends React.PureComponent<React.PropsWithChildre
     }
 
     public render(): React.ReactElement {
-        const pageStyle = {
-            background: `center/cover fixed url(${AuthPage.getWelcomeBackgroundUrl()})`,
-        };
+        // An empty `welcome_background_url` turns the photo off and leaves the theme's page colour.
+        const backgroundUrl = AuthPage.getWelcomeBackgroundUrl();
+        const pageStyle: React.CSSProperties = backgroundUrl
+            ? { background: `center/cover fixed url(${backgroundUrl})` }
+            : {};
 
         const modalStyle: React.CSSProperties = {
             position: "relative",

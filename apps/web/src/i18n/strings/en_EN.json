@@ -164,6 +164,7 @@
         "autodiscovery_no_well_known": "No .well-known JSON file found",
         "autodiscovery_unexpected_error_hs": "Unexpected error resolving homeserver configuration",
         "autodiscovery_unexpected_error_is": "Unexpected error resolving identity server configuration",
+        "brand_tagline": "Voice, chat and screen sharing with your friends.",
         "captcha_description": "This homeserver would like to make sure you are not a robot.",
         "change_account_server": "Change account server",
         "change_password_action": "Change Password",

@@ -74,8 +74,14 @@
     "account_admin|users_heading": {
         "zh-hans": "成员"
     },
+    "action|create_account": {
+        "zh-hans": "创建账号"
+    },
     "auth|account_server": {
         "zh-hans": "账户服务器"
+    },
+    "auth|brand_tagline": {
+        "zh-hans": "和朋友开黑、聊天、共享屏幕。"
     },
     "auth|change_account_server": {
         "zh-hans": "更改账户服务器"
@@ -86,8 +92,14 @@
     "auth|create_account_prompt": {
         "zh-hans": "第一次来？<a>注册账号</a>"
     },
+    "auth|create_account_title": {
+        "zh-hans": "创建账号"
+    },
     "auth|password_field_keep_going_prompt": {
         "zh-hans": "还不够安全，继续输入…"
+    },
+    "auth|register_action": {
+        "zh-hans": "创建账号"
     },
     "auth|server_picker_custom": {
         "zh-hans": "其他账户服务器"
@@ -100,6 +112,9 @@
     },
     "auth|server_picker_title": {
         "zh-hans": "选择账户服务器"
+    },
+    "auth|sign_in_instead_prompt": {
+        "zh-hans": "已有账号？<a>登录</a>"
     },
     "auth|uia|registration_token_invalid": {
         "zh-hans": "邀请码无效：可能输错了、已用完或已被撤销。请向管理员要一个新的邀请码。"
