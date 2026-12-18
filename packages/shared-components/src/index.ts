@@ -15,6 +15,7 @@ export * from "./babacom-server/ServerSidebarView";
 export * from "./babacom-server/ChannelHeaderView";
 export * from "./babacom-server/CreateChannelView";
 export * from "./babacom-server/CreateCategoryView";
+export * from "./babacom-server/SidebarUserPanel";
 export * from "./core/AvatarWithDetails";
 export * from "./core/MemberAvatar/MemberAvatarView.tsx";
 export * from "./core/EmojiPicker";
