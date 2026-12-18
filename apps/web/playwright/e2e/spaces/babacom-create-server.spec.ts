@@ -47,14 +47,15 @@ test.describe("BabaCom servers", () => {
         await expect(dialog).toHaveCount(0);
 
         // She lands in the new server's text channel, with the voice channel next to it
-        await expect(await app.getSpacePanelButton("Game night")).toHaveAttribute("aria-selected", "true");
+        const serverButton = page.getByRole("button", { name: "Game night", exact: true });
+        await expect(serverButton).toHaveClass(/mx_SpaceButton_active/);
         await expect(page.locator(".mx_RoomHeader")).toContainText("general");
         const aliceRooms = page.getByTestId("room-list");
         await expect(aliceRooms.locator('[title="general"]').first()).toBeVisible();
         await expect(aliceRooms.locator('[title="Voice"]').first()).toBeVisible();
 
         // The invite link points at BabaCom, not at matrix.to
-        await (await app.getSpacePanelButton("Game night")).click({ button: "right" });
+        await serverButton.click({ button: "right" });
         await page.locator(".mx_SpacePanel_contextMenu").getByRole("menuitem", { name: "Invite" }).click();
         await page.locator(".mx_SpacePublicShare").getByRole("button", { name: "Share invite link" }).click();
         const link = await app.getClipboard();
