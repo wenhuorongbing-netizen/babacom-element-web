@@ -82,7 +82,7 @@ test.describe("BabaCom server sidebar", () => {
         await expect(sidebar.getByRole("button", { name: "general", exact: true })).toHaveCount(0);
     });
 
-    test("the server menu offers the invite and the settings", async ({ page }) => {
+    test("the server menu offers the invite and the settings", async ({ page, user: _user }) => {
         await createServer(page, "Study group");
         const sidebar = page.getByRole("navigation", { name: "Study group channels" });
         await sidebar.getByRole("button", { name: "Study group server menu" }).click();
