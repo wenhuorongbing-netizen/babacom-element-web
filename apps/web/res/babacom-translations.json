@@ -125,6 +125,147 @@
     "auth|uia|registration_token_prompt": {
         "zh-hans": "请输入管理员给你的邀请码。"
     },
+    "babacom_home|friends|accept": {
+        "zh-hans": "接受 %(name)s"
+    },
+    "babacom_home|friends|add_already": {
+        "zh-hans": "你们已经是好友，或者有一个请求在等待回复。"
+    },
+    "babacom_home|friends|add_description": {
+        "zh-hans": "用对方的 Matrix ID 添加好友，例如 %(example)s。"
+    },
+    "babacom_home|friends|add_failed": {
+        "zh-hans": "请求没有发出去，请检查网络后重试。"
+    },
+    "babacom_home|friends|add_invalid": {
+        "zh-hans": "请输入类似 @名字:服务器 的 Matrix ID。"
+    },
+    "babacom_home|friends|add_label": {
+        "zh-hans": "Matrix ID"
+    },
+    "babacom_home|friends|add_not_found": {
+        "zh-hans": "找不到这个 Matrix ID，请检查拼写。"
+    },
+    "babacom_home|friends|add_self": {
+        "zh-hans": "这是你自己的 Matrix ID。"
+    },
+    "babacom_home|friends|add_send": {
+        "zh-hans": "发送好友请求"
+    },
+    "babacom_home|friends|add_sending": {
+        "zh-hans": "正在发送…"
+    },
+    "babacom_home|friends|add_sent": {
+        "zh-hans": "已向 %(userId)s 发送好友请求。"
+    },
+    "babacom_home|friends|add_title": {
+        "zh-hans": "添加好友"
+    },
+    "babacom_home|friends|cancel": {
+        "zh-hans": "取消发给 %(name)s 的请求"
+    },
+    "babacom_home|friends|count_all": {
+        "zh-hans": "全部好友 — %(count)s"
+    },
+    "babacom_home|friends|count_blocked": {
+        "zh-hans": "已屏蔽 — %(count)s"
+    },
+    "babacom_home|friends|count_online": {
+        "zh-hans": "在线 — %(count)s"
+    },
+    "babacom_home|friends|count_pending": {
+        "zh-hans": "待处理 — %(count)s"
+    },
+    "babacom_home|friends|decline": {
+        "zh-hans": "拒绝 %(name)s"
+    },
+    "babacom_home|friends|empty_all": {
+        "zh-hans": "还没有好友。用对方的 Matrix ID 添加一个吧。"
+    },
+    "babacom_home|friends|empty_blocked": {
+        "zh-hans": "你还没有屏蔽任何人。"
+    },
+    "babacom_home|friends|empty_online": {
+        "zh-hans": "现在没有好友在线。"
+    },
+    "babacom_home|friends|empty_pending": {
+        "zh-hans": "没有待处理的好友请求。"
+    },
+    "babacom_home|friends|message": {
+        "zh-hans": "给 %(name)s 发消息"
+    },
+    "babacom_home|friends|status_blocked": {
+        "zh-hans": "已屏蔽"
+    },
+    "babacom_home|friends|status_incoming": {
+        "zh-hans": "收到的好友请求"
+    },
+    "babacom_home|friends|status_outgoing": {
+        "zh-hans": "发出的好友请求"
+    },
+    "babacom_home|friends|tab_add": {
+        "zh-hans": "添加好友"
+    },
+    "babacom_home|friends|tab_all": {
+        "zh-hans": "全部"
+    },
+    "babacom_home|friends|tab_blocked": {
+        "zh-hans": "已屏蔽"
+    },
+    "babacom_home|friends|tab_online": {
+        "zh-hans": "在线"
+    },
+    "babacom_home|friends|tab_pending": {
+        "zh-hans": "待处理"
+    },
+    "babacom_home|friends|title": {
+        "zh-hans": "好友"
+    },
+    "babacom_home|friends|unblock": {
+        "zh-hans": "解除屏蔽"
+    },
+    "babacom_home|presence|idle": {
+        "zh-hans": "离开"
+    },
+    "babacom_home|presence|offline": {
+        "zh-hans": "离线"
+    },
+    "babacom_home|presence|online": {
+        "zh-hans": "在线"
+    },
+    "babacom_home|sidebar|direct_messages": {
+        "zh-hans": "私信"
+    },
+    "babacom_home|sidebar|empty": {
+        "zh-hans": "还没有私信。加个好友就能开始聊。"
+    },
+    "babacom_home|sidebar|friends": {
+        "zh-hans": "好友"
+    },
+    "babacom_home|sidebar|invited": {
+        "zh-hans": "邀请"
+    },
+    "babacom_home|sidebar|label": {
+        "zh-hans": "私信和好友"
+    },
+    "babacom_home|sidebar|members": {
+        "zh-hans": "%(count)s 位成员"
+    },
+    "babacom_home|sidebar|notifications": {
+        "zh-hans": "%(count)s 条通知"
+    },
+    "babacom_home|sidebar|requests": {
+        "zh-hans": "%(count)s 个好友请求"
+    },
+    "babacom_home|sidebar|search": {
+        "zh-hans": "查找或开始对话"
+    },
+    "babacom_home|sidebar|start_conversation": {
+        "zh-hans": "发起私信"
+    },
+    "babacom_home|sidebar|unread": {
+        "zh-hans": "未读"
+    },
     "babacom_server|channel_header|info": {
         "zh-hans": "%(name)s 的详情"
     },

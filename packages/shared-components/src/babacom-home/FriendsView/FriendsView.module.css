@@ -1,0 +1,210 @@
+/*
+ * Copyright 2026 Jack
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
+ * Please see LICENSE files in the repository root for full details.
+ */
+
+.page {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    height: 100%;
+    background: var(--cpd-color-bg-canvas-default);
+}
+
+.header {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--cpd-space-3x);
+    min-height: 48px;
+    padding: 0 var(--cpd-space-4x);
+    border-bottom: 1px solid var(--cpd-color-border-interactive-secondary);
+}
+
+.headerIcon {
+    flex: none;
+    color: var(--cpd-color-icon-secondary);
+}
+
+.title {
+    flex: none;
+    margin: 0;
+    color: var(--cpd-color-text-primary);
+}
+
+.divider {
+    flex: none;
+    width: 1px;
+    height: 24px;
+    background: var(--cpd-color-border-interactive-secondary);
+}
+
+/* The tabs scroll sideways on a phone rather than wrapping */
+.tabs {
+    display: flex;
+    gap: var(--cpd-space-2x);
+    min-width: 0;
+    overflow-x: auto;
+}
+
+.tab {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--cpd-space-1-5x);
+    min-height: 36px;
+    padding: 0 var(--cpd-space-3x);
+    border: none;
+    border-radius: var(--cpd-space-1x);
+    background: transparent;
+    color: var(--cpd-color-text-secondary);
+    font: var(--cpd-font-body-md-medium);
+    cursor: pointer;
+}
+
+.tab:hover {
+    background: var(--cpd-color-bg-subtle-secondary);
+    color: var(--cpd-color-text-primary);
+}
+
+.tab.selected {
+    background: var(--cpd-color-bg-action-secondary-pressed);
+    color: var(--cpd-color-text-primary);
+}
+
+.addTab {
+    background: var(--cpd-color-bg-action-primary-rest);
+    color: var(--cpd-color-text-on-solid-primary);
+}
+
+.addTab:hover {
+    background: var(--cpd-color-bg-action-primary-hovered);
+    color: var(--cpd-color-text-on-solid-primary);
+}
+
+/* The selected "Add friend" tab turns plain, with the accent moving to its text, as on Discord */
+.addTab.selected {
+    background: transparent;
+    color: var(--cpd-color-text-action-accent);
+}
+
+.badge {
+    min-width: 20px;
+    padding: 0 var(--cpd-space-1-5x);
+    border-radius: 10px;
+    background: var(--cpd-color-bg-critical-primary);
+    color: var(--cpd-color-text-on-solid-primary);
+    font: var(--cpd-font-body-xs-semibold);
+    line-height: 20px;
+    text-align: center;
+}
+
+.body {
+    flex: 1;
+    overflow-y: auto;
+    padding: var(--cpd-space-4x) var(--cpd-space-6x);
+}
+
+.count {
+    margin: 0 0 var(--cpd-space-2x);
+    color: var(--cpd-color-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+.list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.person {
+    display: flex;
+    align-items: center;
+    gap: var(--cpd-space-3x);
+    min-height: 62px;
+    padding: var(--cpd-space-2x);
+    border-top: 1px solid var(--cpd-color-border-interactive-secondary);
+    border-radius: var(--cpd-space-2x);
+}
+
+.person:hover {
+    background: var(--cpd-color-bg-subtle-secondary);
+}
+
+.personText {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.userId {
+    margin-inline-start: var(--cpd-space-2x);
+    color: var(--cpd-color-text-secondary);
+    font: var(--cpd-font-body-sm-regular);
+}
+
+.status {
+    color: var(--cpd-color-text-secondary);
+}
+
+.ellipsis {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.actions {
+    display: flex;
+    flex: none;
+    gap: var(--cpd-space-2x);
+}
+
+.rowButton {
+    background: var(--cpd-color-bg-subtle-secondary);
+}
+
+.empty {
+    margin: var(--cpd-space-8x) auto;
+    color: var(--cpd-color-text-secondary);
+    text-align: center;
+}
+
+.addFriend {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cpd-space-2x);
+    max-width: 640px;
+}
+
+.addTitle {
+    margin: 0;
+    color: var(--cpd-color-text-primary);
+}
+
+.addRow {
+    display: flex;
+    gap: var(--cpd-space-2x);
+    align-items: center;
+}
+
+.addInput {
+    flex: 1;
+    min-width: 0;
+}
+
+@media (max-width: 480px) {
+    .body {
+        padding: var(--cpd-space-3x);
+    }
+
+    .addRow {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}

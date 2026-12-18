@@ -62,6 +62,70 @@
         "unpin": "Unpin",
         "view_source": "View Source"
     },
+    "babacom_home": {
+        "friends": {
+            "accept": "Accept %(name)s",
+            "add_already": "You're already friends, or a request is waiting.",
+            "add_description": "You can add friends with their Matrix ID, such as %(example)s.",
+            "add_failed": "The request could not be sent. Check your connection and try again.",
+            "add_invalid": "Enter a Matrix ID like @name:server.",
+            "add_label": "Matrix ID",
+            "add_not_found": "No one has that Matrix ID. Check the spelling.",
+            "add_self": "That's your own Matrix ID.",
+            "add_send": "Send friend request",
+            "add_sending": "Sending…",
+            "add_sent": "Friend request sent to %(userId)s.",
+            "add_title": "Add friend",
+            "cancel": "Cancel request to %(name)s",
+            "count_all": "All friends — %(count)s",
+            "count_blocked": "Blocked — %(count)s",
+            "count_online": "Online — %(count)s",
+            "count_pending": "Pending — %(count)s",
+            "decline": "Decline %(name)s",
+            "empty_all": "No friends yet. Add one with their Matrix ID.",
+            "empty_blocked": "You haven't blocked anyone.",
+            "empty_online": "No friends are online right now.",
+            "empty_pending": "There are no pending friend requests.",
+            "message": "Message %(name)s",
+            "status_blocked": "Blocked",
+            "status_incoming": "Incoming friend request",
+            "status_outgoing": "Outgoing friend request",
+            "tab_add": "Add friend",
+            "tab_all": "All",
+            "tab_blocked": "Blocked",
+            "tab_online": "Online",
+            "tab_pending": "Pending",
+            "title": "Friends",
+            "unblock": "Unblock"
+        },
+        "presence": {
+            "idle": "Idle",
+            "offline": "Offline",
+            "online": "Online"
+        },
+        "sidebar": {
+            "direct_messages": "Direct messages",
+            "empty": "No direct messages yet. Add a friend to start one.",
+            "friends": "Friends",
+            "invited": "Invitation",
+            "label": "Direct messages and friends",
+            "members": {
+                "one": "%(count)s member",
+                "other": "%(count)s members"
+            },
+            "notifications": {
+                "one": "%(count)s notification",
+                "other": "%(count)s notifications"
+            },
+            "requests": {
+                "one": "%(count)s friend request",
+                "other": "%(count)s friend requests"
+            },
+            "search": "Find or start a conversation",
+            "start_conversation": "Start a direct message",
+            "unread": "unread"
+        }
+    },
     "babacom_server": {
         "channel_header": {
             "info": "Details of %(name)s",
