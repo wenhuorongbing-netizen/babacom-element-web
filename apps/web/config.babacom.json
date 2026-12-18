@@ -1,8 +1,8 @@
 {
     "default_server_config": {
         "m.homeserver": {
-            "base_url": "http://127.0.0.1:18008",
-            "server_name": "proof.babacom.test"
+            "base_url": "https://matrix.beidi.games",
+            "server_name": "matrix.beidi.games"
         }
     },
     "disable_custom_urls": true,
@@ -18,7 +18,7 @@
         "servers": []
     },
     "enable_presence_by_hs_url": {
-        "http://127.0.0.1:18008": false
+        "https://matrix.beidi.games": false
     },
     "show_labs_settings": false,
     "default_federate": false,

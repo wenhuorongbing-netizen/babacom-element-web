@@ -18,9 +18,9 @@ The build is unsigned, so Windows reports an unknown publisher; keep that check.
 acceptance. The variant installs as "BabaCom Internal Test" with its own app ID, link scheme and profile, so it does not
 replace an Element installation.
 
-The embedded configuration targets `http://127.0.0.1:18008` (`proof.babacom.test`).
-Voice and widgets are enabled. Sign-up is on, but the server only accepts it with an invite code (a Synapse
-registration token). Guests, password reset by email and external integrations are disabled.
+The embedded configuration targets `https://matrix.beidi.games` (server name `matrix.beidi.games`).
+Voice and widgets are enabled. Sign-up is open to everyone, with no invite code, and new members are joined to the BabaCom space and its default
+channels by the server (Synapse `auto_join_rooms`). Guests, password reset by email and external integrations are disabled.
 Element Call is bundled locally and needs the dedicated Matrix and RTC services for calls.
 BabaCom's Chinese strings load from `apps/web/res/babacom-translations.json`. Keep BabaCom strings there, not in
 `src/i18n/strings/`, whose non-English files come from Element's translation service.
