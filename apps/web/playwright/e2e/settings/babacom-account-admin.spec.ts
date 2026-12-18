@@ -12,14 +12,17 @@ import { type HomeserverInstance } from "../../plugins/homeserver";
 import { type ElementAppPage } from "../../pages/ElementAppPage";
 
 /**
- * BabaCom's admin page in user settings: invite codes and member accounts, through the Synapse admin API. On the real
+ * BabaCom's admin page in user settings: member accounts, through the Synapse admin API. On the real
  * server the API is reached through an SSH tunnel; here the client's `babacom.admin_api_base_url` points straight at
  * the test homeserver, which is just as cross-site for the browser.
  */
 test.use({
     _homeserver: [
         async ({ _homeserver: container }, use) => {
-            container.withConfig({ enable_registration: true, registration_requires_token: true });
+            container.withConfig({
+                enable_registration: true,
+                enable_registration_without_verification: true,
+            });
             await use(container);
         },
         { scope: "worker" },
@@ -39,25 +42,12 @@ function newUsername(prefix: string): string {
     return `${prefix}${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
 }
 
-/** Signs up through the client-server API with an invite code, completing every stage Synapse asks for. */
-async function signUp(
-    request: APIRequestContext,
-    homeserver: HomeserverInstance,
-    username: string,
-    code: string,
-): Promise<number> {
+/** Signs up through the client-server API the way the open sign-up page does: a password and no invite code. */
+async function signUp(request: APIRequestContext, homeserver: HomeserverInstance, username: string): Promise<number> {
     const url = `${homeserver.baseUrl}/_matrix/client/v3/register`;
     const first = await request.post(url, { data: { username, password: FRIEND_PASSWORD } });
     if (first.status() !== 401) return first.status();
     const { session } = (await first.json()) as { session: string };
-    const withCode = await request.post(url, {
-        data: {
-            username,
-            password: FRIEND_PASSWORD,
-            auth: { type: "m.login.registration_token", token: code, session },
-        },
-    });
-    if (withCode.status() !== 401) return withCode.status();
     const done = await request.post(url, {
         data: { username, password: FRIEND_PASSWORD, auth: { type: "m.login.dummy", session } },
     });
@@ -108,44 +98,23 @@ test.describe("as a server admin", () => {
         },
     });
 
-    test("manages invite codes and friends' accounts", async ({ page, app, user, homeserver, request }) => {
+    test("resets passwords and deactivates friends' accounts", async ({ page, app, user, homeserver, request }) => {
         test.slow();
+        // A friend signs up with nothing but a password: sign-up is open to anyone.
+        const friend = newUsername("friend");
+        expect(await signUp(request, homeserver, friend)).toBe(200);
+        const friendId = `@${friend}:${user.userId.split(":").slice(1).join(":")}`;
+
         const dialog = await openSettingsAfterAdminCheck(page, app);
         await dialog.getByRole("tab", { name: "Admin" }).click();
-        await expect(dialog.getByRole("heading", { name: "Invite codes" })).toBeVisible();
+        await expect(dialog.getByRole("heading", { name: "Members" })).toBeVisible();
 
         // The admin's own row shows the Matrix ID and offers no actions.
         const self = dialog.getByRole("listitem", { name: user.userId });
         await expect(self).toContainText(user.userId);
         await expect(self.getByRole("button")).toHaveCount(0);
 
-        // Create a one-use code; it is listed first.
-        await dialog.getByLabel("Uses").fill("1");
-        await dialog.getByRole("button", { name: "Create invite code" }).click();
-        await expect(dialog.getByRole("status")).toHaveText("Invite code created.");
-        const codeRow = dialog.getByRole("list", { name: "Invite codes" }).getByRole("listitem").first();
-        const code = (await codeRow.getAttribute("aria-label"))!;
-        await expect(codeRow).toContainText("Usable · 0 of 1 used");
-
-        // A friend signs up with it, and the page shows the friend after a refresh.
-        const friend = newUsername("friend");
-        expect(await signUp(request, homeserver, friend, code)).toBe(200);
-        const friendId = `@${friend}:${user.userId.split(":").slice(1).join(":")}`;
-
-        // A second code, revoked before anyone uses it, no longer signs anyone up.
-        await dialog.getByRole("button", { name: "Create invite code" }).click();
-        await expect(dialog.getByRole("status")).toHaveText("Invite code created.");
-        const revokedRow = dialog.getByRole("list", { name: "Invite codes" }).getByRole("listitem").first();
-        const revoked = (await revokedRow.getAttribute("aria-label"))!;
-        expect(revoked).not.toBe(code);
-        await revokedRow.getByRole("button", { name: "Revoke" }).click();
-        await expect(dialog.getByRole("status")).toHaveText("Invite code revoked.");
-        await expect(dialog.getByRole("listitem", { name: revoked })).toHaveCount(0);
-        expect(await signUp(request, homeserver, newUsername("late"), revoked)).not.toBe(200);
-
-        // Reopen the tab to load the new account.
-        await dialog.getByRole("tab", { name: "Help & About" }).click();
-        await dialog.getByRole("tab", { name: "Admin" }).click();
+        // The friend is listed with their Matrix ID.
         const friendRow = dialog.getByRole("listitem", { name: friendId });
         await expect(friendRow).toContainText(friendId);
 

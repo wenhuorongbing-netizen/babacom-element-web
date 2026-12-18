@@ -14,11 +14,6 @@ import { useMockedViewModel } from "../../core/viewmodel";
 
 const actions = {
     refresh: fn(),
-    setNewInviteUses: fn(),
-    setNewInviteExpiry: fn(),
-    createInvite: fn(),
-    copyInvite: fn(),
-    revokeInvite: fn(),
     resetPassword: fn(),
     copyTemporaryPassword: fn(),
     dismissTemporaryPassword: fn(),
@@ -39,16 +34,6 @@ const meta = {
     args: {
         loading: false,
         error: null,
-        invites: [
-            { code: "k3Hd9QwZ", usesAllowed: 1, completed: 0, usesLeft: 1, expiresText: "2026/12/24", expired: false },
-            { code: "Rm2xP7vL", usesAllowed: 5, completed: 2, usesLeft: 3, expiresText: null, expired: false },
-            { code: "a8TnB4cY", usesAllowed: 1, completed: 1, usesLeft: 0, expiresText: "2026/12/20", expired: false },
-            { code: "Wq5eJ1sK", usesAllowed: 3, completed: 0, usesLeft: 3, expiresText: "2026/12/10", expired: true },
-        ],
-        newInviteUses: "1",
-        newInviteUsesInvalid: false,
-        newInviteExpiry: "7",
-        creatingInvite: false,
         users: [
             { id: "@ez-gamer:matrix.beidi.games", displayName: "EZ", isAdmin: true, deactivated: false, isSelf: true },
             {
@@ -79,11 +64,9 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-export const Loading: Story = { args: { loading: true, invites: [], users: [] } };
+export const Loading: Story = { args: { loading: true, users: [] } };
 
-export const Empty: Story = { args: { invites: [], newInviteUses: "0", newInviteUsesInvalid: true } };
-
-export const TunnelClosed: Story = { args: { error: { reason: "unreachable" }, invites: [], users: [] } };
+export const TunnelClosed: Story = { args: { error: { reason: "unreachable" }, users: [] } };
 
 export const TemporaryPassword: Story = {
     args: {

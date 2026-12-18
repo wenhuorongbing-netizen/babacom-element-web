@@ -5,20 +5,8 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import React, { type JSX, type FormEvent, useId } from "react";
-import {
-    Alert,
-    Button,
-    Dropdown,
-    Field,
-    H3,
-    InlineSpinner,
-    Label,
-    Root,
-    Text,
-    TextControl,
-    ErrorMessage,
-} from "@vector-im/compound-web";
+import React, { type JSX, useId } from "react";
+import { Alert, Button, H3, InlineSpinner, Text } from "@vector-im/compound-web";
 import CopyIcon from "@vector-im/compound-design-tokens/assets/web/icons/copy";
 
 import { type ViewModel, useViewModel } from "../../core/viewmodel";
@@ -27,24 +15,6 @@ import styles from "./AccountAdminView.module.css";
 
 /** Why loading or an action failed. Matches the kinds of error the admin service reports. */
 export type AccountAdminViewErrorReason = "unreachable" | "notAdmin" | "notFound" | "rejected";
-
-/** How long a new invite code stays valid, in days, or `never`. */
-export type AccountAdminInviteExpiry = "never" | "1" | "7" | "30";
-
-/** One invite code as the page lists it. */
-export interface AccountAdminInviteItem {
-    code: string;
-    /** Sign-ups the code allows in total, or `null` for no limit. */
-    usesAllowed: number | null;
-    /** Sign-ups that finished with the code. */
-    completed: number;
-    /** Sign-ups the code still allows, or `null` for no limit. */
-    usesLeft: number | null;
-    /** When the code stops working, already formatted for display, or `null` if it never expires. */
-    expiresText: string | null;
-    /** Whether the expiry date has passed. */
-    expired: boolean;
-}
 
 /** One member account as the page lists it. */
 export interface AccountAdminUserItem {
@@ -58,13 +28,7 @@ export interface AccountAdminUserItem {
 }
 
 /** Short confirmations shown after an action succeeds. */
-export type AccountAdminNotice =
-    | "inviteCreated"
-    | "inviteCopied"
-    | "inviteRevoked"
-    | "passwordCopied"
-    | "copyFailed"
-    | "userDeactivated";
+export type AccountAdminNotice = "passwordCopied" | "copyFailed" | "userDeactivated";
 
 /** Display state of the admin page. */
 export interface AccountAdminViewSnapshot {
@@ -72,15 +36,8 @@ export interface AccountAdminViewSnapshot {
     loading: boolean;
     /** Why the last load or action failed, with the server's own reason for `rejected`. */
     error: { reason: AccountAdminViewErrorReason; detail?: string } | null;
-    invites: AccountAdminInviteItem[];
-    /** The text in the "uses" field of the new invite form. */
-    newInviteUses: string;
-    /** Whether {@link newInviteUses} is not a whole number from 1 to 100. */
-    newInviteUsesInvalid: boolean;
-    newInviteExpiry: AccountAdminInviteExpiry;
-    creatingInvite: boolean;
     users: AccountAdminUserItem[];
-    /** The invite code or user ID an action is running on, which disables that row's buttons. */
+    /** The user ID an action is running on, which disables that row's buttons. */
     busyId: string | null;
     /** A password that was just reset. Shown once, until dismissed. */
     temporaryPassword: { userId: string; userName: string; password: string } | null;
@@ -90,13 +47,8 @@ export interface AccountAdminViewSnapshot {
 }
 
 interface AccountAdminViewActions {
-    /** Load the invite codes and accounts again. */
+    /** Load the accounts again. */
     refresh: () => void;
-    setNewInviteUses: (uses: string) => void;
-    setNewInviteExpiry: (expiry: AccountAdminInviteExpiry) => void;
-    createInvite: () => void;
-    copyInvite: (code: string) => void;
-    revokeInvite: (code: string) => void;
     resetPassword: (userId: string) => void;
     copyTemporaryPassword: () => void;
     dismissTemporaryPassword: () => void;
@@ -108,10 +60,8 @@ interface AccountAdminViewActions {
 /** The admin page's data and actions. */
 export type AccountAdminViewModel = ViewModel<AccountAdminViewSnapshot> & AccountAdminViewActions;
 
-const EXPIRY_VALUES: AccountAdminInviteExpiry[] = ["never", "1", "7", "30"];
-
 /**
- * The BabaCom admin page: invite codes and member accounts.
+ * The BabaCom admin page: member accounts.
  *
  * Only shown to a server admin. Every destructive action is either undoable (revoking a code only stops new sign-ups)
  * or asks first (deactivating an account).
@@ -119,7 +69,6 @@ const EXPIRY_VALUES: AccountAdminInviteExpiry[] = ["never", "1", "7", "30"];
 export function AccountAdminView({ vm }: { vm: AccountAdminViewModel }): JSX.Element {
     const state = useViewModel(vm);
     const { translate: _t } = useI18n();
-    const invitesHeadingId = useId();
     const usersHeadingId = useId();
 
     const errorText = (error: NonNullable<AccountAdminViewSnapshot["error"]>): string => {
@@ -139,12 +88,6 @@ export function AccountAdminView({ vm }: { vm: AccountAdminViewModel }): JSX.Ele
 
     const noticeText = (notice: AccountAdminNotice): string => {
         switch (notice) {
-            case "inviteCreated":
-                return _t("account_admin|notice_invite_created");
-            case "inviteCopied":
-                return _t("account_admin|notice_invite_copied");
-            case "inviteRevoked":
-                return _t("account_admin|notice_invite_revoked");
             case "passwordCopied":
                 return _t("account_admin|notice_password_copied");
             case "copyFailed":
@@ -152,24 +95,6 @@ export function AccountAdminView({ vm }: { vm: AccountAdminViewModel }): JSX.Ele
             case "userDeactivated":
                 return _t("account_admin|notice_user_deactivated");
         }
-    };
-
-    const expiryLabel = (expiry: AccountAdminInviteExpiry | null): string => {
-        switch (expiry) {
-            case "1":
-                return _t("account_admin|expiry_1_day");
-            case "7":
-                return _t("account_admin|expiry_7_days");
-            case "30":
-                return _t("account_admin|expiry_30_days");
-            default:
-                return _t("account_admin|expiry_never");
-        }
-    };
-
-    const onCreate = (event: FormEvent): void => {
-        event.preventDefault();
-        vm.createInvite();
     };
 
     return (
@@ -237,66 +162,6 @@ export function AccountAdminView({ vm }: { vm: AccountAdminViewModel }): JSX.Ele
                 {state.notice ? noticeText(state.notice) : ""}
             </Text>
 
-            <section className={styles.section} aria-labelledby={invitesHeadingId}>
-                <H3 id={invitesHeadingId} className={styles.heading}>
-                    {_t("account_admin|invites_heading")}
-                </H3>
-                <Text as="p" size="sm" className={styles.hint}>
-                    {_t("account_admin|invites_description")}
-                </Text>
-
-                <Root onSubmit={onCreate}>
-                    <div className={styles.form}>
-                        <Field name="uses" className={styles.usesField}>
-                            <Label>{_t("account_admin|uses_label")}</Label>
-                            <TextControl
-                                type="number"
-                                inputMode="numeric"
-                                min={1}
-                                max={100}
-                                value={state.newInviteUses}
-                                onChange={(e) => vm.setNewInviteUses(e.currentTarget.value)}
-                                aria-invalid={state.newInviteUsesInvalid}
-                            />
-                            {state.newInviteUsesInvalid && (
-                                <ErrorMessage>{_t("account_admin|uses_invalid")}</ErrorMessage>
-                            )}
-                        </Field>
-                        <Dropdown
-                            className={styles.expiry}
-                            label={_t("account_admin|expiry_label")}
-                            values={EXPIRY_VALUES}
-                            value={state.newInviteExpiry}
-                            onValueChange={(value) => vm.setNewInviteExpiry(value)}
-                            renderItem={(value) => expiryLabel(value)}
-                        />
-                        <Button
-                            type="submit"
-                            kind="primary"
-                            size="md"
-                            className={styles.create}
-                            disabled={state.creatingInvite || state.newInviteUsesInvalid}
-                        >
-                            {_t("account_admin|create_invite")}
-                        </Button>
-                    </div>
-                </Root>
-
-                {state.loading && <InlineSpinner aria-label={_t("account_admin|loading")} />}
-                {!state.loading && state.invites.length === 0 && (
-                    <Text as="p" size="sm" className={styles.hint}>
-                        {_t("account_admin|no_invites")}
-                    </Text>
-                )}
-                {state.invites.length > 0 && (
-                    <ul className={styles.list} aria-labelledby={invitesHeadingId}>
-                        {state.invites.map((invite) => (
-                            <InviteRow key={invite.code} invite={invite} vm={vm} busy={state.busyId === invite.code} />
-                        ))}
-                    </ul>
-                )}
-            </section>
-
             <section className={styles.section} aria-labelledby={usersHeadingId}>
                 <H3 id={usersHeadingId} className={styles.heading}>
                     {_t("account_admin|users_heading")}
@@ -304,6 +169,7 @@ export function AccountAdminView({ vm }: { vm: AccountAdminViewModel }): JSX.Ele
                 <Text as="p" size="sm" className={styles.hint}>
                     {_t("account_admin|users_description")}
                 </Text>
+                {state.loading && <InlineSpinner aria-label={_t("account_admin|loading")} />}
                 {state.users.length > 0 && (
                     <ul className={styles.list} aria-labelledby={usersHeadingId}>
                         {state.users.map((user) => (
@@ -313,56 +179,6 @@ export function AccountAdminView({ vm }: { vm: AccountAdminViewModel }): JSX.Ele
                 )}
             </section>
         </div>
-    );
-}
-
-function InviteRow({
-    invite,
-    vm,
-    busy,
-}: {
-    invite: AccountAdminInviteItem;
-    vm: AccountAdminViewModel;
-    busy: boolean;
-}): JSX.Element {
-    const { translate: _t } = useI18n();
-    const usedUp = invite.usesLeft === 0;
-    const status = invite.expired
-        ? _t("account_admin|invite_expired")
-        : usedUp
-          ? _t("account_admin|invite_used_up")
-          : _t("account_admin|invite_usable");
-    const uses =
-        invite.usesAllowed === null
-            ? _t("account_admin|uses_unlimited", { completed: invite.completed })
-            : _t("account_admin|uses_count", { completed: invite.completed, allowed: invite.usesAllowed });
-    const expiry = invite.expiresText
-        ? _t("account_admin|expires_at", { date: invite.expiresText })
-        : _t("account_admin|expiry_never");
-
-    return (
-        <li className={styles.row} aria-label={invite.code}>
-            <div className={styles.details}>
-                <code className={styles.code}>{invite.code}</code>
-                <Text as="span" size="sm" className={styles.hint}>
-                    {status} · {uses} · {expiry}
-                </Text>
-            </div>
-            <div className={styles.actions}>
-                <Button kind="secondary" size="md" Icon={CopyIcon} onClick={() => vm.copyInvite(invite.code)}>
-                    {_t("account_admin|copy_invite")}
-                </Button>
-                <Button
-                    kind="secondary"
-                    destructive
-                    size="md"
-                    onClick={() => vm.revokeInvite(invite.code)}
-                    disabled={busy}
-                >
-                    {_t("account_admin|revoke_invite")}
-                </Button>
-            </div>
-        </li>
     );
 }
 

@@ -19,7 +19,7 @@ interface Props {
     ownUserId: string;
 }
 
-/** The BabaCom admin page in user settings: invite codes and member accounts. */
+/** The BabaCom admin page in user settings: member accounts. */
 export function AccountAdminUserSettingsTab({ admin, ownUserId }: Props): JSX.Element {
     const vm = useCreateAutoDisposedViewModel(() => new AccountAdminViewModel({ admin, ownUserId }));
     return (

@@ -37,25 +37,6 @@
     display: none;
 }
 
-.form {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: var(--cpd-space-4x);
-}
-
-.usesField {
-    width: calc(var(--cpd-space-4x) * 8);
-}
-
-.expiry {
-    min-width: calc(var(--cpd-space-4x) * 10);
-}
-
-.create {
-    flex-shrink: 0;
-}
-
 .list {
     display: flex;
     flex-direction: column;
@@ -87,7 +68,6 @@
     overflow-wrap: anywhere;
 }
 
-.code,
 .secret {
     font-family: var(--cpd-font-family-mono);
     font-size: var(--cpd-font-size-body-md);
