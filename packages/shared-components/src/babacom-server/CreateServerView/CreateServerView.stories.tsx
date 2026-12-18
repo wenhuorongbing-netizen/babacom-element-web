@@ -23,7 +23,7 @@ const Wrapper = (state: CreateServerViewSnapshot) => (
 const meta = {
     title: "BabaCom/CreateServerView",
     component: Wrapper,
-    args: { name: "EZ 的服务器", iconUrl: null, busy: false, error: null },
+    args: { name: "Game night", iconUrl: null, busy: false, error: null },
 } satisfies Meta<typeof Wrapper>;
 
 export default meta;

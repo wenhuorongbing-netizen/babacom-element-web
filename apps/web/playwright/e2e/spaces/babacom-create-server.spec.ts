@@ -39,7 +39,8 @@ test.describe("BabaCom servers", () => {
         await page.getByRole("button", { name: "Create a server" }).click();
         const dialog = page.getByRole("dialog", { name: "Create a server" });
         const name = dialog.getByRole("textbox", { name: "Server name" });
-        await expect(name).toHaveValue("Alice's server");
+        // The suggestion uses her name, or her username until her profile has loaded, never the full account ID
+        await expect(name).toHaveValue(/^(Alice|user_[^:']+)'s server$/);
         await expect(dialog).toContainText("It starts with a text channel and a voice channel.");
         await name.fill("Game night");
         await dialog.getByRole("button", { name: "Create" }).click();
