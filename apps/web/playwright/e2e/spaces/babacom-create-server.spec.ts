@@ -49,7 +49,7 @@ test.describe("BabaCom servers", () => {
         // She lands in the new server's text channel, with the voice channel next to it
         const serverButton = page.getByRole("button", { name: "Game night", exact: true });
         await expect(serverButton).toHaveClass(/mx_SpaceButton_active/);
-        await expect(page.locator(".mx_RoomHeader")).toContainText("general");
+        await expect(page.locator("header").getByRole("heading", { level: 1, name: "general" })).toBeVisible();
         // The server's own channel sidebar replaces the room list: categories, with the open channel marked
         const aliceChannels = page.getByRole("navigation", { name: "Game night channels" });
         await expect(aliceChannels.getByRole("region", { name: "Text channels" })).toBeVisible();
