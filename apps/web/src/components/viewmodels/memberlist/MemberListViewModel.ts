@@ -38,7 +38,7 @@ import { type ThreePIDInvite } from "../../../models/rooms/ThreePIDInvite";
 import { type XOR } from "../../../@types/common";
 import { useTypedEventEmitter } from "../../../hooks/useEventEmitter";
 import { useRoomMemberCount } from "../../../hooks/useRoomMembers";
-import { getChannelServer } from "../../../babacom/server/channelServer";
+import { useChannelServer } from "../../../babacom/server/useChannelServer";
 import { groupServerMembers } from "../../../babacom/server/groupServerMembers";
 
 type Member = XOR<{ member: RoomMember }, { threePidInvite: ThreePIDInvite }>;
@@ -272,7 +272,7 @@ export function useMemberListViewModel(roomId: string): MemberListViewState {
     }, [loadMembers]);
 
     // Discord-style Online/Offline sections, only in channels of a BabaCom server
-    const isServerChannel = useMemo(() => !!getChannelServer(cli, roomId), [cli, roomId]);
+    const isServerChannel = !!useChannelServer(cli, roomId);
     const members = useMemo(() => {
         const list = Array.from(memberMap.values());
         return isServerChannel ? groupServerMembers(list, isPresenceEnabled) : list;
