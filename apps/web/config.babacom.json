@@ -34,6 +34,7 @@
     "default_theme": "custom-Ember Den",
     "custom_themes_only": true,
     "setting_defaults": {
+        "language": "zh-hans",
         "UIFeature.registration": true,
         "UIFeature.feedback": false,
         "UIFeature.shareSocial": false,

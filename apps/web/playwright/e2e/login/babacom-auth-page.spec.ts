@@ -22,7 +22,7 @@ test.use({
         default_theme: babacomConfig.default_theme,
         custom_themes_only: babacomConfig.custom_themes_only,
         custom_translations_url: babacomConfig.custom_translations_url,
-        setting_defaults: { ...babacomConfig.setting_defaults, language: "zh-hans" },
+        setting_defaults: babacomConfig.setting_defaults,
     },
 });
 

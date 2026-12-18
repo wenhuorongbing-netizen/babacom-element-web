@@ -177,7 +177,7 @@ test.describe("Open sign-up in Chinese", () => {
     test.use({
         config: {
             custom_translations_url: babacomConfig.custom_translations_url,
-            setting_defaults: { ...babacomConfig.setting_defaults, language: "zh-hans" },
+            setting_defaults: babacomConfig.setting_defaults,
         },
     });
 
