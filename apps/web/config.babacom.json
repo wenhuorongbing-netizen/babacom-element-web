@@ -8,8 +8,17 @@
     "disable_custom_urls": true,
     "disable_guests": true,
     "disable_login_language_selector": true,
+    "disable_3pid_login": true,
     "default_country_code": "GB",
-    "brand": "Element",
+    "brand": "BabaCom",
+    "branding": {
+        "auth_header_logo_url": "vector-icons/babacom-mark.svg",
+        "welcome_background_url": "",
+        "auth_footer_links": []
+    },
+    "embedded_pages": {
+        "login_for_welcome": true
+    },
     "integrations_ui_url": null,
     "integrations_rest_url": null,
     "integrations_widgets_urls": [],

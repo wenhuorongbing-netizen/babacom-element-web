@@ -1,0 +1,155 @@
+/*
+Copyright 2026 Jack
+
+SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
+Please see LICENSE files in the repository root for full details.
+*/
+
+/*
+ * Sign-in and sign-up pages for every BabaCom theme: the theme's own page colour instead of a photo, and one
+ * card split into a brand column (mark, name, tagline) and the form. Below 720px the brand column becomes a
+ * short bar above the form.
+ */
+[data-babacom-theme] {
+    .mx_AuthPage {
+        background-color: var(--cpd-color-bg-canvas-default);
+    }
+
+    .mx_AuthPage_modal {
+        margin: auto;
+        width: min(880px, calc(100% - 2 * var(--cpd-space-6x)));
+        border-radius: 12px;
+        overflow: hidden;
+        background: none;
+        box-shadow: none;
+    }
+
+    /* Element's frosted-glass layer over the photo; with no photo it only greys the card. */
+    .mx_AuthPage_modalBlur {
+        display: none;
+    }
+
+    .mx_AuthPage_modal_withBlur .mx_AuthPage_modalContent,
+    .mx_AuthPage_modalContent {
+        width: 100%;
+        min-height: 480px;
+        background-color: transparent;
+    }
+
+    .mx_AuthHeader {
+        flex: 0 0 320px;
+        display: flex;
+        flex-direction: column;
+        box-sizing: border-box;
+        padding: var(--cpd-space-12x) var(--cpd-space-10x);
+        background-color: var(--cpd-color-bg-subtle-secondary);
+    }
+
+    /* The mark sits at the top of the brand column and the name at the bottom, on the same left edge. */
+    .mx_AuthHeaderLogo_brand {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        margin: 0;
+        padding: 0;
+
+        img {
+            display: block;
+            width: 48px;
+            height: 48px;
+            margin-bottom: auto;
+        }
+    }
+
+    .mx_AuthHeaderLogo_name {
+        margin: var(--cpd-space-8x) 0 var(--cpd-space-2x);
+        font: var(--cpd-font-heading-xl-semibold);
+        overflow-wrap: anywhere;
+        letter-spacing: -0.02em;
+        color: var(--cpd-color-text-primary);
+    }
+
+    .mx_AuthHeaderLogo_tagline {
+        margin: 0;
+        font: var(--cpd-font-body-lg-regular);
+        color: var(--cpd-color-text-secondary);
+    }
+
+    /* The form is centred in its column, with body-size text and 44px fields and button. */
+    .mx_AuthBody {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        width: auto;
+        min-width: 0;
+        border-radius: 0;
+        padding: var(--cpd-space-12x) var(--cpd-space-14x);
+        font: var(--cpd-font-body-md-regular);
+        background-color: var(--cpd-color-bg-canvas-default);
+
+        h1 {
+            margin: 0 0 var(--cpd-space-6x);
+            font: var(--cpd-font-heading-md-semibold);
+        }
+
+        .mx_Field input {
+            min-height: 44px;
+            box-sizing: border-box;
+        }
+
+        .mx_Login_submit {
+            height: 44px;
+            margin: var(--cpd-space-2x) 0 var(--cpd-space-6x);
+        }
+    }
+
+    /* Which server you sign in to is fixed and means nothing to a new member. */
+    .mx_ServerPicker {
+        display: none;
+    }
+
+    @media only screen and (max-width: 720px) {
+        .mx_AuthPage_modal {
+            width: 100%;
+            margin: 0;
+            border-radius: 0;
+        }
+
+        .mx_AuthPage_modalContent {
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .mx_AuthHeader {
+            flex: none;
+            width: auto;
+            padding: var(--cpd-space-6x);
+        }
+
+        .mx_AuthHeaderLogo_brand {
+            flex-direction: row;
+            align-items: center;
+            gap: var(--cpd-space-3x);
+
+            img {
+                width: 36px;
+                height: 36px;
+                margin: 0;
+            }
+        }
+
+        .mx_AuthHeaderLogo_name {
+            margin: 0;
+            font: var(--cpd-font-heading-sm-semibold);
+        }
+
+        .mx_AuthHeaderLogo_tagline {
+            display: none;
+        }
+
+        .mx_AuthBody {
+            padding: var(--cpd-space-8x) var(--cpd-space-6x);
+        }
+    }
+}
