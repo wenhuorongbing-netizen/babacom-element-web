@@ -9,7 +9,7 @@
         "zh-hans": "继续登录"
     },
     "auth|create_account_prompt": {
-        "zh-hans": "有邀请码？<a>注册账户</a>"
+        "zh-hans": "新朋友？<a>注册账户</a>"
     },
     "auth|password_field_keep_going_prompt": {
         "zh-hans": "还不够安全，继续输入…"
