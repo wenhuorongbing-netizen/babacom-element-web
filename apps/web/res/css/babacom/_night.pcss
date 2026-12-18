@@ -11,7 +11,8 @@ Please see LICENSE files in the repository root for full details.
  * reads tokens without ever setting one. The own-bubble fill has no Compound token, so it comes from the theme's
  * colors.own-bubble-background (set on <body> as --own-bubble-background) through Element's bubble variable.
  * Everything hangs from [data-babacom-theme="night"] on <body>, so no other theme sees any of it. Night uses the
- * bubble message layout; the tile rules only match tiles that carry the bubble layout's class.
+ * Modern layout by default; the bubble rules only match tiles that carry the bubble layout's class, so they apply
+ * only when a user picks that layout by hand.
  */
 
 [data-babacom-theme="night"] {

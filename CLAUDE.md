@@ -7,12 +7,12 @@
 
 ## 主题
 
-| 主题             | 配置里的名字 | `babacom.id` | 底色 | 消息布局      | 规格                                                           |
-| ---------------- | ------------ | ------------ | ---- | ------------- | -------------------------------------------------------------- |
-| 炉火 Ember，默认 | `Ember Den`  | `ember`      | 深色 | 现代 `group`  | [docs/babacom-themes/ember.md](docs/babacom-themes/ember.md)   |
-| 纸墨 Ink         | `Ink`        | `ink`        | 浅色 | 现代 `group`  | [docs/babacom-themes/ink.md](docs/babacom-themes/ink.md)       |
-| 信号 Signal      | `Signal`     | `signal`     | 深色 | IRC `irc`     | [docs/babacom-themes/signal.md](docs/babacom-themes/signal.md) |
-| 夜航 Night       | `Night`      | `night`      | 深色 | 气泡 `bubble` | [docs/babacom-themes/night.md](docs/babacom-themes/night.md)   |
+| 主题             | 配置里的名字 | `babacom.id` | 底色 | 消息布局     | 规格                                                           |
+| ---------------- | ------------ | ------------ | ---- | ------------ | -------------------------------------------------------------- |
+| 炉火 Ember，默认 | `Ember Den`  | `ember`      | 深色 | 现代 `group` | [docs/babacom-themes/ember.md](docs/babacom-themes/ember.md)   |
+| 纸墨 Ink         | `Ink`        | `ink`        | 浅色 | 现代 `group` | [docs/babacom-themes/ink.md](docs/babacom-themes/ink.md)       |
+| 信号 Signal      | `Signal`     | `signal`     | 深色 | 现代 `group` | [docs/babacom-themes/signal.md](docs/babacom-themes/signal.md) |
+| 夜航 Night       | `Night`      | `night`      | 深色 | 现代 `group` | [docs/babacom-themes/night.md](docs/babacom-themes/night.md)   |
 
 改某个主题前先读它的规格。规格写颜色、字体、布局、圆角、密度、动效和对比度；改了值就同时改规格和配置。
 

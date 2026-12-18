@@ -1,13 +1,13 @@
 # 信号 Signal
 
-A dense, dark HUD theme. Square corners, monospaced metadata, IRC timeline, and one signal colour (lime) that appears only where something is live or needs action. Artboards: `B-Main` and `B-Voice` on the [design canvas](https://claude.ai/artifact/QkMwCGtR8Gay5TrTtmpkJ7).
+A dense, dark HUD theme. Square corners, monospaced metadata, Discord-style messages, and one signal colour (lime) that appears only where something is live or needs action. Artboards: `B-Main` and `B-Voice` on the [design canvas](https://claude.ai/artifact/QkMwCGtR8Gay5TrTtmpkJ7).
 
 Reference (principles only, no look or UI borrowed): _Return of the Obra Dinn_, BAFTA Games Award for Artistic Achievement 2019. What we took from it:
 
 1. **Strict colour discipline.** One ink on one ground, plus a single signal colour. No second accent.
 2. **A ledger of identities.** Every person is resolved against a fixed column, so the member list and the participant list are tables keyed by Matrix ID.
 3. **One fixed column grid** shared by every row type. Here that grid is `time 44 / name 192 / text`, gap 12.
-4. **Hierarchy from contrast and weight, not decoration.** No cards, no shadows, no avatars.
+4. **Hierarchy from contrast and weight, not decoration.** No cards, no shadows, no avatars in the room list, header and member list (message avatars stay).
 
 ## Base
 
@@ -38,7 +38,7 @@ Lime is used only for: the unread count, the current-room glyph, active-voice gl
 
 ## Layout and density
 
-- **Message layout: IRC (`irc`).** One line per message in three columns: mono time (44px), name right-aligned in a 192px column (the IRC name width), with the sender's Matrix ID after it, then text. Rows are 28px (20px line + 4px padding top and bottom). Long text wraps under the text column. **The Matrix ID follows every name** (CLAUDE.md's identity rule): after the name, in mono 12px and the meta colour, ending in an ellipsis when it does not fit. The name column is 192px in every room, so the text column starts at the same x on every line and the ID never has to be tooltip-only. The row stays 28px: name and ID share one 20px line. Cost: the name column takes 120px of text width more than a bare name would need.
+- **Message layout: Modern (`group`), not compact.** Jack decided on 2026-12-18 that all four themes use Discord-style messages (avatar, name, time, consecutive messages grouped), so Signal takes Element's Modern layout. The IRC description that follows applies only when a user picks IRC by hand (the Appearance setting 「跟随主题」 is then off); the theme CSS for it hangs from `.mx_IRCLayout` and is kept for that case. **IRC layout:** One line per message in three columns: mono time (44px), name right-aligned in a 192px column (the IRC name width), with the sender's Matrix ID after it, then text. Rows are 28px (20px line + 4px padding top and bottom). Long text wraps under the text column. **The Matrix ID follows every name** (CLAUDE.md's identity rule): after the name, in mono 12px and the meta colour, ending in an ellipsis when it does not fit. The name column is 192px in every room, so the text column starts at the same x on every line and the ID never has to be tooltip-only. The row stays 28px: name and ID share one 20px line. Cost: the name column takes 120px of text width more than a bare name would need.
 - **The same grid carries the other row types.** Day separators put their label on the text column. The pinned bar puts its icon in the time column and "置顶" in the name column. The live call band puts the meter in the time column and the timer in the name column. The composer prompt shows `>` and the sender in the first two columns.
 - **State events** (topic change and the like) are 13px meta rows with a mono `*` in the name column.
 - **Room list:** compact, 208px wide, 32px rows. The voice room lists its participants in 26px rows, each with a 5-segment meter when that person is speaking.
@@ -83,7 +83,7 @@ Lime is used only for: the unread count, the current-room glyph, active-voice gl
 
 ## Notes for engineers
 
-- Use Element's IRC layout with `--name-width: 192px`. Right-align the display name, follow it with the Matrix ID, and drop the avatar column.
+- Only when the user picks IRC by hand: use Element's IRC layout with `--name-width: 192px`. Right-align the display name, follow it with the Matrix ID, and drop the avatar column.
 - For ambiguous display names, Element's disambiguation (`Ming (@ming:…)`) should be shortened to the localpart in the name tooltip and in the member table.
 - Room-list rows are 32px (desktop density). Primary controls (join, toolbar, send, settings, space buttons) stay at 44px or more.
 - The composer is a bordered box (`border-interactive-secondary`). On focus-within the border turns `border-focused`.
