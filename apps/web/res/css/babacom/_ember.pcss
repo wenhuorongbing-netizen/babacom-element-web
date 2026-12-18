@@ -88,15 +88,15 @@ Please see LICENSE files in the repository root for full details.
         letter-spacing: -0.02em;
     }
 
-    /* ---- Timeline: a 56px time gutter, 16px gap, no avatars ---- */
+    /* ---- Timeline: a 56px avatar gutter, the time at the right edge ---- */
     .mx_RoomView {
         --RoomView_MessageList-padding: var(--cpd-space-12x);
     }
 
     .mx_EventTile {
-        /* 56px of time plus the 16px gap. The tile positions its timestamp slot and indents everything from these. */
-        --event-tile-group-gutter: calc(var(--cpd-space-14x) + var(--cpd-space-4x));
-        --event-tile-group-timestamp-width: var(--cpd-space-14x);
+        /* The avatar sits in this gutter and the text starts after it (Discord-style messages, 2026-12-18). */
+        --event-tile-group-gutter: var(--cpd-space-14x);
+        --event-tile-group-timestamp-width: auto;
     }
 
     /* A tile that starts a new sender gets the 20px message gap (the base layout pads these tiles by 18px). */
@@ -104,9 +104,9 @@ Please see LICENSE files in the repository root for full details.
         padding-top: var(--cpd-space-5x);
     }
 
-    /* The slot wrapper has only a hashed class name, so match on its stable part. */
-    .mx_EventTile > [class*="_slotAvatar_"] {
-        display: none;
+    /* The avatar lines up with the sender row, which the 20px tile padding pushes down from the base layout's 18px. */
+    .mx_EventTile:has(.mx_DisambiguatedProfile) > [class*="_slotAvatar_"] {
+        inset-block-start: var(--cpd-space-4x);
     }
 
     /* A block of exactly one line, so the time can be lifted by a known amount to share the sender's row. */
@@ -114,7 +114,7 @@ Please see LICENSE files in the repository root for full details.
         display: flex;
         gap: var(--cpd-space-2x);
         width: fit-content;
-        max-width: 100%;
+        max-width: calc(100% - var(--cpd-space-20x));
         font: var(--cpd-font-body-sm-semibold);
         line-height: 20px;
     }
@@ -140,6 +140,14 @@ Please see LICENSE files in the repository root for full details.
         color: var(--tertiary-content, var(--cpd-color-text-secondary));
     }
 
+    /* The time sits at the column's right edge, clear of the avatar. The line keeps 80px free on its right for read
+       receipts, so reach past it; the sender line stops short of the time. */
+    .mx_EventTile [class*="_slotTimestamp_"] {
+        inset-inline: auto -80px;
+        justify-content: flex-end;
+        text-align: end;
+    }
+
     /* The time belongs to the sender line, so lift it by that line's height when a tile has one. */
     .mx_EventTile:has(.mx_DisambiguatedProfile) [class*="_slotTimestamp_"] {
         inset-block-start: -21px;
@@ -154,13 +162,7 @@ Please see LICENSE files in the repository root for full details.
         color: var(--tertiary-content, var(--cpd-color-text-secondary));
     }
 
-    /* The slot centres its text; the gutter is a hard left edge. */
-    .mx_EventTile [class*="_slotTimestamp_"] {
-        justify-content: flex-start;
-        text-align: start;
-    }
-
-    /* Day labels sit in the same gutter instead of a rule across the timeline. */
+    /* Day labels sit at the left edge instead of a rule across the timeline. */
     .mx_TimelineSeparator {
         justify-content: flex-start;
         margin-top: var(--cpd-space-9x);
@@ -182,8 +184,7 @@ Please see LICENSE files in the repository root for full details.
     /* ---- Composer: one field aligned with the text column ---- */
     .mx_MessageComposer_wrapper {
         border-top: none;
-        padding: 0 var(--cpd-space-12x) var(--cpd-space-6x)
-            calc(var(--cpd-space-12x) + var(--cpd-space-14x) + var(--cpd-space-4x));
+        padding: 0 var(--cpd-space-12x) var(--cpd-space-6x) calc(var(--cpd-space-12x) + var(--cpd-space-14x));
     }
 
     .mx_MessageComposer_row {
