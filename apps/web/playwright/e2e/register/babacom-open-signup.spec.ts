@@ -181,6 +181,6 @@ test.describe("Open sign-up in Chinese", () => {
     test("invites people to sign up without mentioning an invite code", async ({ page }) => {
         // UIFeature.registration in config.babacom.json is what puts this link on the login page.
         await page.goto("/#/login");
-        await expect(page.locator(".mx_AuthBody_changeFlow")).toHaveText("新朋友？注册账户");
+        await expect(page.locator(".mx_AuthBody_changeFlow")).toHaveText("第一次来？注册账号");
     });
 });
