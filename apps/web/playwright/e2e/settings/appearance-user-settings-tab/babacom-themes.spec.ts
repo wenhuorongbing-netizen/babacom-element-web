@@ -111,39 +111,40 @@ test("offers only BabaCom's themes, in config order", async ({ page, user, util 
 });
 
 test.describe("message layout follows the theme", () => {
-    const signal = themes.find((theme) => theme.babacom.id === "signal")!;
-
-    test("picking Signal switches the layout to IRC", async ({ page, user, util }) => {
+    // Every BabaCom theme asks for Modern, so these tests move the layout by hand to see the theme put it back.
+    test("every theme keeps the Modern layout while following", async ({ page, user, util }) => {
         await util.openAppearanceTab();
         const settings = page.getByRole("dialog", { name: "Settings: Appearance" });
-        const follow = settings.getByRole("switch", { name: "Follow the theme" });
-        await expect(follow).toBeChecked();
-        await expect(settings.getByRole("radio", { name: "Modern" })).toBeChecked();
+        await expect(settings.getByRole("switch", { name: "Follow the theme" })).toBeChecked();
 
-        await settings.getByRole("radio", { name: signal.name }).click();
-
-        await expect(settings.getByRole("radio", { name: "IRC (experimental)" })).toBeChecked();
-        // Compact is a Modern-only option, so Element shows it off and locked while IRC is the layout.
-        await expect(settings.getByRole("switch", { name: "Show compact text and messages" })).toBeDisabled();
-        await expect(follow).toBeChecked();
+        for (const theme of themes) {
+            await settings.getByRole("radio", { name: theme.name }).click();
+            await expect(settings.getByRole("radio", { name: theme.name })).toBeChecked();
+            await expect(settings.getByRole("radio", { name: "Modern" })).toBeChecked();
+            await expect(settings.getByRole("switch", { name: "Follow the theme" })).toBeChecked();
+        }
     });
 
     test("choosing a layout by hand stops the theme from setting it", async ({ page, user, util }) => {
         await util.openAppearanceTab();
         const settings = page.getByRole("dialog", { name: "Settings: Appearance" });
-        await settings.getByRole("radio", { name: signal.name }).click();
-        await expect(settings.getByRole("radio", { name: "IRC (experimental)" })).toBeChecked();
-
-        await settings.getByRole("radio", { name: "Modern" }).click();
+        await settings.getByRole("radio", { name: "IRC (experimental)" }).click();
         await expect(settings.getByRole("switch", { name: "Follow the theme" })).not.toBeChecked();
 
         // Another theme no longer touches the layout.
         await settings.getByRole("radio", { name: "Night" }).click();
         await expect(settings.getByRole("radio", { name: "Night" })).toBeChecked();
-        await expect(settings.getByRole("radio", { name: "Modern" })).toBeChecked();
+        await expect(settings.getByRole("radio", { name: "IRC (experimental)" })).toBeChecked();
+    });
+
+    test("turning following back on puts the theme's layout back", async ({ page, user, util }) => {
+        await util.openAppearanceTab();
+        const settings = page.getByRole("dialog", { name: "Settings: Appearance" });
+        await settings.getByRole("radio", { name: "IRC (experimental)" }).click();
+        await expect(settings.getByRole("switch", { name: "Follow the theme" })).not.toBeChecked();
 
         // Switching following back on applies the current theme's layout straight away.
         await settings.getByRole("switch", { name: "Follow the theme" }).click();
-        await expect(settings.getByRole("radio", { name: "Message bubbles" })).toBeChecked();
+        await expect(settings.getByRole("radio", { name: "Modern" })).toBeChecked();
     });
 });
