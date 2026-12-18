@@ -58,10 +58,10 @@ afterEach(() => {
 describe("SynapseAccountAdmin", () => {
     describe("requests", () => {
         it("sends the admin's access token and trims a trailing slash from the base URL", async () => {
-            fetchMock.mockResolvedValue(json(200, { registration_tokens: [] }));
-            await admin.listInvites();
+            fetchMock.mockResolvedValue(json(200, { users: [] }));
+            await admin.listUsers();
             const [url, init] = lastCall();
-            expect(url).toBe(`${BASE_URL}/_synapse/admin/v1/registration_tokens`);
+            expect(url).toBe(`${BASE_URL}/_synapse/admin/v2/users?guests=false&deactivated=true&limit=100`);
             expect(init.method).toBe("GET");
             expect(init.headers).toEqual({ Authorization: `Bearer ${TOKEN}` });
             expect(init.body).toBeUndefined();
@@ -89,108 +89,6 @@ describe("SynapseAccountAdmin", () => {
         it("still rejects when the server cannot be reached", async () => {
             fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
             await expectError(admin.isAdmin(), "unreachable");
-        });
-    });
-
-    describe("listInvites", () => {
-        it("maps registration tokens to invites", async () => {
-            fetchMock.mockResolvedValue(
-                json(200, {
-                    registration_tokens: [
-                        { token: "abcd", uses_allowed: 3, pending: 1, completed: 1, expiry_time: 1_800_000_000_000 },
-                        { token: "open", uses_allowed: null, pending: 0, completed: 5, expiry_time: null },
-                        { token: "over", uses_allowed: 1, pending: 1, completed: 1, expiry_time: null },
-                    ],
-                }),
-            );
-            await expect(admin.listInvites()).resolves.toEqual([
-                {
-                    code: "abcd",
-                    usesAllowed: 3,
-                    pending: 1,
-                    completed: 1,
-                    usesLeft: 1,
-                    expiresAt: new Date(1_800_000_000_000),
-                },
-                { code: "open", usesAllowed: null, pending: 0, completed: 5, usesLeft: null, expiresAt: null },
-                { code: "over", usesAllowed: 1, pending: 1, completed: 1, usesLeft: 0, expiresAt: null },
-            ]);
-        });
-
-        it("rejects as unreachable when the answer has no token list", async () => {
-            fetchMock.mockResolvedValue(json(200, { something: "else" }));
-            await expectError(admin.listInvites(), "unreachable");
-        });
-    });
-
-    describe("createInvite", () => {
-        const created = { token: "newcode", uses_allowed: 5, pending: 0, completed: 0, expiry_time: null };
-
-        it("posts the number of uses and returns the new invite", async () => {
-            fetchMock.mockResolvedValue(json(200, created));
-            await expect(admin.createInvite({ uses: 5 })).resolves.toEqual({
-                code: "newcode",
-                usesAllowed: 5,
-                pending: 0,
-                completed: 0,
-                usesLeft: 5,
-                expiresAt: null,
-            });
-            const [url, init] = lastCall();
-            expect(url).toBe(`${BASE_URL}/_synapse/admin/v1/registration_tokens/new`);
-            expect(init.method).toBe("POST");
-            expect(init.headers).toEqual({ "Authorization": `Bearer ${TOKEN}`, "Content-Type": "application/json" });
-            expect(JSON.parse(init.body as string)).toEqual({ uses_allowed: 5 });
-        });
-
-        it("sends the expiry date in milliseconds", async () => {
-            const expiresAt = new Date("2027-01-01T00:00:00Z");
-            fetchMock.mockResolvedValue(json(200, { ...created, expiry_time: expiresAt.getTime() }));
-            const invite = await admin.createInvite({ uses: 5, expiresAt });
-            expect(JSON.parse(lastCall()[1].body as string)).toEqual({
-                uses_allowed: 5,
-                expiry_time: expiresAt.getTime(),
-            });
-            expect(invite.expiresAt).toEqual(expiresAt);
-        });
-
-        it.each([0, -1, 1.5, Number.NaN])("rejects %s uses without calling the server", async (uses) => {
-            await expectError(admin.createInvite({ uses }), "rejected");
-            expect(fetchMock).not.toHaveBeenCalled();
-        });
-
-        it("rejects an invalid expiry date without calling the server", async () => {
-            await expectError(admin.createInvite({ uses: 1, expiresAt: new Date("nope") }), "rejected");
-            expect(fetchMock).not.toHaveBeenCalled();
-        });
-
-        it("passes on the server's reason when it refuses, without its error code", async () => {
-            fetchMock.mockResolvedValue(
-                json(400, { errcode: "M_INVALID_PARAM", error: "expiry_time must not be in the past" }),
-            );
-            const error = await expectError(admin.createInvite({ uses: 1, expiresAt: new Date(0) }), "rejected");
-            expect(error.message).toBe("expiry_time must not be in the past");
-            expect(error.message).not.toContain("M_");
-        });
-
-        it("rejects as unreachable when the answer has no code", async () => {
-            fetchMock.mockResolvedValue(json(200, {}));
-            await expectError(admin.createInvite({ uses: 1 }), "unreachable");
-        });
-    });
-
-    describe("revokeInvite", () => {
-        it("deletes the code with it encoded", async () => {
-            fetchMock.mockResolvedValue(json(200, {}));
-            await admin.revokeInvite("a/b c");
-            const [url, init] = lastCall();
-            expect(url).toBe(`${BASE_URL}/_synapse/admin/v1/registration_tokens/a%2Fb%20c`);
-            expect(init.method).toBe("DELETE");
-        });
-
-        it("rejects as notFound for an unknown code", async () => {
-            fetchMock.mockResolvedValue(json(404, { errcode: "M_NOT_FOUND", error: "No such registration token" }));
-            await expectError(admin.revokeInvite("gone"), "notFound");
         });
     });
 
@@ -295,12 +193,12 @@ describe("SynapseAccountAdmin", () => {
 
         it("rejects as unreachable when the server fails", async () => {
             fetchMock.mockResolvedValue(json(502, { error: "Bad gateway" }));
-            await expectError(admin.listInvites(), "unreachable");
+            await expectError(admin.listUsers(), "unreachable");
         });
 
         it("rejects as unreachable when a success answer is not JSON", async () => {
             fetchMock.mockResolvedValue(new Response("<html></html>", { status: 200 }));
-            await expectError(admin.listInvites(), "unreachable");
+            await expectError(admin.listUsers(), "unreachable");
         });
 
         it.each([
@@ -321,13 +219,13 @@ describe("SynapseAccountAdmin", () => {
 
         it("rejects other client errors with the status when the server gives no reason", async () => {
             fetchMock.mockResolvedValue(new Response("", { status: 409 }));
-            const error = await expectError(admin.revokeInvite("x"), "rejected");
+            const error = await expectError(admin.deactivateUser("@x:hs"), "rejected");
             expect(error.message).toBe("Request refused (409).");
         });
 
         it("shortens a long server reason", async () => {
             fetchMock.mockResolvedValue(json(400, { errcode: "M_UNKNOWN", error: "x".repeat(500) }));
-            const error = await expectError(admin.createInvite({ uses: 1 }), "rejected");
+            const error = await expectError(admin.resetPassword("@x:hs"), "rejected");
             expect(error.message).toHaveLength(200);
         });
     });

@@ -141,6 +141,13 @@ export interface WebConfigJson {
     // instead of Element's Light, Dark and Light high contrast too.
     custom_themes_only?: boolean;
 
+    // BabaCom settings outside the themes.
+    babacom?: {
+        // Base URL of the Synapse admin API, reached only through an SSH tunnel, such as `http://127.0.0.1:18760`.
+        // The admin page in user settings appears only when this is set and the signed-in user is a server admin.
+        admin_api_base_url?: string;
+    };
+
     report_event?: {
         admin_message_md?: string; // message for how to contact the server owner when reporting an event
     };

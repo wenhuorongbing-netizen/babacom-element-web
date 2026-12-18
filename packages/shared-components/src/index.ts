@@ -39,6 +39,7 @@ export * from "./room/timeline/event-tile/EventTileView/TileErrorView";
 export * from "./core/pill-input/Pill";
 export * from "./core/pill-input/PillInput";
 export * from "./settings/ThemePreviewView";
+export * from "./settings/AccountAdminView";
 export * from "./room/RoomStatusBar";
 export * from "./room/WidgetPip";
 export * from "./room/VoiceControlView";

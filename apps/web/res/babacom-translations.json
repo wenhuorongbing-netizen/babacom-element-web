@@ -1,4 +1,79 @@
 {
+    "account_admin|copy_password": {
+        "zh-hans": "复制密码"
+    },
+    "account_admin|deactivate": {
+        "zh-hans": "停用账号"
+    },
+    "account_admin|deactivate_confirm": {
+        "zh-hans": "确认停用"
+    },
+    "account_admin|deactivate_title": {
+        "zh-hans": "停用 %(name)s？"
+    },
+    "account_admin|deactivate_warning": {
+        "zh-hans": "%(userId)s 会被登出，并且再也不能登录。停用后无法撤销。"
+    },
+    "account_admin|error_not_admin": {
+        "zh-hans": "你的账号不是服务器管理员，或者登录已过期。请重新登录后再试。"
+    },
+    "account_admin|error_not_found": {
+        "zh-hans": "该账号已不存在。请刷新列表。"
+    },
+    "account_admin|error_rejected": {
+        "zh-hans": "服务器拒绝了这个请求。"
+    },
+    "account_admin|error_rejected_detail": {
+        "zh-hans": "服务器拒绝了这个请求：%(detail)s"
+    },
+    "account_admin|error_title": {
+        "zh-hans": "出错了"
+    },
+    "account_admin|error_unreachable": {
+        "zh-hans": "连不上管理服务。请确认 SSH 隧道已经打开，然后重试。"
+    },
+    "account_admin|loading": {
+        "zh-hans": "正在加载"
+    },
+    "account_admin|notice_copy_failed": {
+        "zh-hans": "复制失败。请选中文字手动复制。"
+    },
+    "account_admin|notice_password_copied": {
+        "zh-hans": "已复制临时密码。"
+    },
+    "account_admin|notice_user_deactivated": {
+        "zh-hans": "账号已停用。"
+    },
+    "account_admin|password_hint": {
+        "zh-hans": "私下发给本人。他所有设备都已下线，登录后请在「设置 → 账户」里改掉。这个密码只显示这一次。"
+    },
+    "account_admin|password_label": {
+        "zh-hans": "临时密码"
+    },
+    "account_admin|password_title": {
+        "zh-hans": "%(name)s 的临时密码"
+    },
+    "account_admin|reset_password": {
+        "zh-hans": "重置密码"
+    },
+    "account_admin|retry": {
+        "zh-hans": "重试"
+    },
+    "account_admin|user_admin": {
+        "zh-hans": "管理员"
+    },
+    "account_admin|user_deactivated": {
+        "zh-hans": "已停用"
+    },
+    "account_admin|user_self": {
+        "zh-hans": "你"
+    },
+    "account_admin|users_description": {
+        "zh-hans": "帮成员重设忘记的密码，或停用账号，例如垃圾注册的账号。重设密码不会找回加密消息。"
+    },
+    "account_admin|users_heading": {
+        "zh-hans": "成员"
+    },
     "auth|account_server": {
         "zh-hans": "账户服务器"
     },
@@ -34,6 +109,12 @@
     },
     "auth|uia|registration_token_prompt": {
         "zh-hans": "请输入管理员给你的邀请码。"
+    },
+    "settings|account_admin|dialog_title": {
+        "zh-hans": "<strong>设置：</strong>管理后台"
+    },
+    "settings|account_admin|title": {
+        "zh-hans": "管理后台"
     },
     "voip|microphone_change_failed": {
         "zh-hans": "未能切换麦克风。请在通话中检查设备。"

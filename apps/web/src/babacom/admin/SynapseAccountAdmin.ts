@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
 Please see LICENSE files in the repository root for full details.
 */
 
-import { type AccountAdmin, type AccountUser, type Invite, type NewInvite } from "./AccountAdmin";
+import { type AccountAdmin, type AccountUser } from "./AccountAdmin";
 import { AccountAdminError } from "./AccountAdminError";
 import { generateTemporaryPassword } from "./temporaryPassword";
 
@@ -17,15 +17,6 @@ const USERS_PAGE_SIZE = 100;
 
 /** Longest server error text passed on to the admin. */
 const MAX_MESSAGE_LENGTH = 200;
-
-/** A registration token as the Synapse admin API returns it. */
-interface SynapseRegistrationToken {
-    token: string;
-    uses_allowed: number | null;
-    pending: number;
-    completed: number;
-    expiry_time: number | null;
-}
 
 /** A user as the Synapse admin API v2 user list returns it. Older Synapse versions send 0 or 1 for the flags. */
 interface SynapseUser {
@@ -43,18 +34,6 @@ export interface SynapseAccountAdminOptions {
     accessToken: string;
     /** The signed-in admin's own user ID. */
     userId: string;
-}
-
-function toInvite(token: SynapseRegistrationToken): Invite {
-    const usesAllowed = token.uses_allowed ?? null;
-    return {
-        code: token.token,
-        usesAllowed,
-        pending: token.pending,
-        completed: token.completed,
-        usesLeft: usesAllowed === null ? null : Math.max(0, usesAllowed - token.pending - token.completed),
-        expiresAt: token.expiry_time === null || token.expiry_time === undefined ? null : new Date(token.expiry_time),
-    };
 }
 
 function toAccountUser(user: SynapseUser): AccountUser {
@@ -93,38 +72,6 @@ export class SynapseAccountAdmin implements AccountAdmin {
             if (error instanceof AccountAdminError && error.kind === "notAdmin") return false;
             throw error;
         }
-    }
-
-    public async listInvites(): Promise<Invite[]> {
-        const body = await this.request<{ registration_tokens?: SynapseRegistrationToken[] }>(
-            "GET",
-            "/_synapse/admin/v1/registration_tokens",
-        );
-        if (!Array.isArray(body.registration_tokens)) throw this.badResponse();
-        return body.registration_tokens.map(toInvite);
-    }
-
-    public async createInvite(invite: NewInvite): Promise<Invite> {
-        if (!Number.isInteger(invite.uses) || invite.uses < 1) {
-            throw new AccountAdminError("rejected", "Uses must be a whole number of at least 1.");
-        }
-        const request: { uses_allowed: number; expiry_time?: number } = { uses_allowed: invite.uses };
-        if (invite.expiresAt !== undefined) {
-            const expiryTime = invite.expiresAt.getTime();
-            if (Number.isNaN(expiryTime)) throw new AccountAdminError("rejected", "The expiry date is not valid.");
-            request.expiry_time = expiryTime;
-        }
-        const body = await this.request<SynapseRegistrationToken>(
-            "POST",
-            "/_synapse/admin/v1/registration_tokens/new",
-            request,
-        );
-        if (typeof body.token !== "string") throw this.badResponse();
-        return toInvite(body);
-    }
-
-    public async revokeInvite(code: string): Promise<void> {
-        await this.request("DELETE", `/_synapse/admin/v1/registration_tokens/${encodeURIComponent(code)}`);
     }
 
     public async listUsers(): Promise<AccountUser[]> {

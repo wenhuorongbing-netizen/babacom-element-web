@@ -2,6 +2,33 @@
     "a11y": {
         "seek_bar_label": "Audio seek bar"
     },
+    "account_admin": {
+        "copy_password": "Copy password",
+        "deactivate": "Deactivate",
+        "deactivate_confirm": "Deactivate account",
+        "deactivate_title": "Deactivate %(name)s?",
+        "deactivate_warning": "%(userId)s will be signed out and can never sign in again. This cannot be undone.",
+        "error_not_admin": "Your account is not a server admin, or your session has expired. Sign in again and retry.",
+        "error_not_found": "That account no longer exists. Refresh the list.",
+        "error_rejected": "The server refused the request.",
+        "error_rejected_detail": "The server refused the request: %(detail)s",
+        "error_title": "Something went wrong",
+        "error_unreachable": "Can't reach the admin service. Check that the SSH tunnel is open, then retry.",
+        "loading": "Loading",
+        "notice_copy_failed": "Couldn't copy. Select the text and copy it by hand.",
+        "notice_password_copied": "Temporary password copied.",
+        "notice_user_deactivated": "Account deactivated.",
+        "password_hint": "Send it to them privately. They have been signed out everywhere and should change it in Settings, Account after signing in. It will not be shown again.",
+        "password_label": "Temporary password",
+        "password_title": "Temporary password for %(name)s",
+        "reset_password": "Reset password",
+        "retry": "Retry",
+        "user_admin": "Admin",
+        "user_deactivated": "Deactivated",
+        "user_self": "You",
+        "users_description": "Reset a forgotten password, or deactivate an account, for example one made by a spammer. A new password does not bring back encrypted messages.",
+        "users_heading": "Members"
+    },
     "action": {
         "back": "Back",
         "cancel": "Cancel",

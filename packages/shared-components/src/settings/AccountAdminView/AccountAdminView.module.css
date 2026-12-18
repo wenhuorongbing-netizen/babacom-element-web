@@ -1,0 +1,89 @@
+/*
+ * Copyright 2026 Jack
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
+ * Please see LICENSE files in the repository root for full details.
+ */
+
+.page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cpd-space-6x);
+}
+
+.section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cpd-space-3x);
+}
+
+.heading {
+    margin: 0;
+    color: var(--cpd-color-text-primary);
+}
+
+.hint {
+    margin: 0;
+    color: var(--cpd-color-text-secondary);
+}
+
+.notice {
+    margin: 0;
+    min-height: var(--cpd-space-5x);
+    color: var(--cpd-color-text-secondary);
+}
+
+.notice:empty {
+    display: none;
+}
+
+.list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--cpd-color-border-subtle-primary);
+}
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--cpd-space-3x);
+    padding-block: var(--cpd-space-3x);
+    border-bottom: 1px solid var(--cpd-color-border-subtle-primary);
+}
+
+.details {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cpd-space-1x);
+    min-width: 0;
+}
+
+.name {
+    color: var(--cpd-color-text-primary);
+    overflow-wrap: anywhere;
+}
+
+.secret {
+    font-family: var(--cpd-font-family-mono);
+    font-size: var(--cpd-font-size-body-md);
+    color: var(--cpd-color-text-primary);
+    overflow-wrap: anywhere;
+}
+
+.secret {
+    display: block;
+    font-size: var(--cpd-font-size-body-lg);
+    letter-spacing: 0.05em;
+    user-select: all;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cpd-space-2x);
+}
