@@ -11,6 +11,8 @@ export * from "./audio/Clock";
 export * from "./audio/PlayPauseButton";
 export * from "./audio/SeekBar";
 export * from "./babacom-server/CreateServerView";
+export * from "./babacom-server/CreateChannelView";
+export * from "./babacom-server/CreateCategoryView";
 export * from "./core/AvatarWithDetails";
 export * from "./core/MemberAvatar/MemberAvatarView.tsx";
 export * from "./core/EmojiPicker";

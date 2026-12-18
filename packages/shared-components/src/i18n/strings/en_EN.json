@@ -77,6 +77,44 @@
             "remove_icon": "Remove icon",
             "starter_channels": "It starts with a text channel and a voice channel. You can add more later.",
             "submit": "Create"
+        },
+        "create_category": {
+            "creating": "Creating…",
+            "failed": "The category could not be created. Check your connection and try again.",
+            "failed_title": "Could not create the category",
+            "name_label": "Category name",
+            "name_placeholder": "New category",
+            "name_required": "Enter a name",
+            "submit": "Create category"
+        },
+        "create_channel": {
+            "creating": "Creating…",
+            "failed": "The channel could not be created. Check your connection and try again.",
+            "failed_title": "Could not create the channel",
+            "kind_label": "Channel type",
+            "name_label": "Channel name",
+            "name_required": "Enter a name",
+            "submit": "Create channel",
+            "text": "Text",
+            "text_hint": "Send messages, images and links",
+            "text_placeholder": "new-channel",
+            "voice": "Voice",
+            "voice_hint": "Talk and share your screen",
+            "voice_placeholder": "New channel"
+        },
+        "sidebar": {
+            "channel_mentions": "%(name)s, unread mentions: %(count)s",
+            "channel_unread": "%(name)s, unread messages",
+            "connected": "Connected to %(name)s",
+            "create_category": "Create category",
+            "create_channel": "Create channel",
+            "create_channel_in": "Create channel in %(category)s",
+            "invite": "Invite friends",
+            "label": "%(serverName)s channels",
+            "leave": "Leave server",
+            "server_menu": "%(serverName)s server menu",
+            "server_settings": "Server settings",
+            "user_settings": "User settings"
         }
     },
     "common": {

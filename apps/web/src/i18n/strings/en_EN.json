@@ -403,6 +403,12 @@
             "default_name": "%(name)s's server",
             "title": "Create a server"
         },
+        "create_category": {
+            "title": "Create category"
+        },
+        "create_channel": {
+            "title": "Create channel"
+        },
         "starter": {
             "text_category": "Text channels",
             "text_channel": "general",
