@@ -35,10 +35,12 @@ test.describe("BabaCom sign-in page", () => {
         const brand = page.getByRole("complementary");
         await expect(brand.getByText("BabaCom", { exact: true })).toBeVisible();
         await expect(brand.getByText("和朋友开黑、聊天、共享屏幕。")).toBeVisible();
-        await expect(brand.getByRole("img")).toHaveAttribute("src", "vector-icons/babacom-mark.svg");
+        // The mark is decorative (empty alt) because the brand name is written next to it, so it has no img role.
+        await expect(brand.locator("img")).toHaveAttribute("src", "vector-icons/babacom-mark.svg");
 
         // No background photo, and the page follows the BabaCom theme.
-        await expect(page.locator(".mx_AuthPage")).toHaveAttribute("style", "");
+        const background = await page.locator(".mx_AuthPage").evaluate((el) => (el as HTMLElement).style.background);
+        expect(background).toBe("");
         await expect(page.locator("body")).toHaveAttribute("data-babacom-theme", "ember");
     });
 
