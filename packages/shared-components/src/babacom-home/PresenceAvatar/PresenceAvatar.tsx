@@ -9,6 +9,7 @@ import React, { type JSX } from "react";
 import classNames from "classnames";
 import { Avatar } from "@vector-im/compound-web";
 
+import { _td } from "../../core/i18n/i18n";
 import styles from "./PresenceAvatar.module.css";
 
 /** Whether a person is around: online, idle (away) or offline. */
@@ -16,9 +17,9 @@ export type HomePresence = "online" | "idle" | "offline";
 
 /** Presence in words, so the dot's colour is never the only cue. */
 export const PRESENCE_LABELS = {
-    online: "babacom_home|presence|online",
-    idle: "babacom_home|presence|idle",
-    offline: "babacom_home|presence|offline",
+    online: _td("babacom_home|presence|online"),
+    idle: _td("babacom_home|presence|idle"),
+    offline: _td("babacom_home|presence|offline"),
 } as const;
 
 interface PresenceAvatarProps {

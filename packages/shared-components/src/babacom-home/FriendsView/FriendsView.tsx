@@ -15,6 +15,7 @@ import UserProfileIcon from "@vector-im/compound-design-tokens/assets/web/icons/
 
 import { type ViewModel, useViewModel } from "../../core/viewmodel";
 import { useI18n } from "../../core/i18n/i18nContext";
+import { _td } from "../../core/i18n/i18n";
 import { type HomePresence, PRESENCE_LABELS, PresenceAvatar } from "../PresenceAvatar";
 import styles from "./FriendsView.module.css";
 
@@ -71,32 +72,32 @@ export interface FriendsViewActions {
 export type FriendsViewModel = ViewModel<FriendsViewSnapshot, FriendsViewActions>;
 
 const LIST_TABS = [
-    ["online", "babacom_home|friends|tab_online"],
-    ["all", "babacom_home|friends|tab_all"],
-    ["pending", "babacom_home|friends|tab_pending"],
-    ["blocked", "babacom_home|friends|tab_blocked"],
+    ["online", _td("babacom_home|friends|tab_online")],
+    ["all", _td("babacom_home|friends|tab_all")],
+    ["pending", _td("babacom_home|friends|tab_pending")],
+    ["blocked", _td("babacom_home|friends|tab_blocked")],
 ] as const;
 
 const COUNT_LABELS = {
-    online: "babacom_home|friends|count_online",
-    all: "babacom_home|friends|count_all",
-    pending: "babacom_home|friends|count_pending",
-    blocked: "babacom_home|friends|count_blocked",
+    online: _td("babacom_home|friends|count_online"),
+    all: _td("babacom_home|friends|count_all"),
+    pending: _td("babacom_home|friends|count_pending"),
+    blocked: _td("babacom_home|friends|count_blocked"),
 } as const;
 
 const EMPTY_LABELS = {
-    online: "babacom_home|friends|empty_online",
-    all: "babacom_home|friends|empty_all",
-    pending: "babacom_home|friends|empty_pending",
-    blocked: "babacom_home|friends|empty_blocked",
+    online: _td("babacom_home|friends|empty_online"),
+    all: _td("babacom_home|friends|empty_all"),
+    pending: _td("babacom_home|friends|empty_pending"),
+    blocked: _td("babacom_home|friends|empty_blocked"),
 } as const;
 
 const ADD_FRIEND_ERRORS = {
-    invalid: "babacom_home|friends|add_invalid",
-    notFound: "babacom_home|friends|add_not_found",
-    self: "babacom_home|friends|add_self",
-    already: "babacom_home|friends|add_already",
-    failed: "babacom_home|friends|add_failed",
+    invalid: _td("babacom_home|friends|add_invalid"),
+    notFound: _td("babacom_home|friends|add_not_found"),
+    self: _td("babacom_home|friends|add_self"),
+    already: _td("babacom_home|friends|add_already"),
+    failed: _td("babacom_home|friends|add_failed"),
 } as const;
 
 /**
