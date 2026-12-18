@@ -78,17 +78,20 @@ async function clientApi(
  * channels Lobby and Voice as its children. Safe to run again on the same worker homeserver.
  */
 async function createCommunity(request: APIRequestContext, homeserver: HomeserverInstance): Promise<void> {
-    const result = await homeserver.exec([
-        "register_new_matrix_user",
-        "-c",
-        "/data/homeserver.yaml",
-        "-u",
-        ADMIN_LOCALPART,
-        "-p",
-        ADMIN_PASSWORD,
-        "--admin",
-        "http://localhost:8008",
-    ]);
+    // The Synapse test container has exec; the shared HomeserverInstance type does not declare it.
+    const result = await (homeserver as HomeserverInstance & { exec(cmd: string[]): Promise<{ output: string }> }).exec(
+        [
+            "register_new_matrix_user",
+            "-c",
+            "/data/homeserver.yaml",
+            "-u",
+            ADMIN_LOCALPART,
+            "-p",
+            ADMIN_PASSWORD,
+            "--admin",
+            "http://localhost:8008",
+        ],
+    );
     // A later test in the same worker finds the admin already there.
     if (!/Success|already taken/i.test(result.output)) throw new Error(`Could not create admin: ${result.output}`);
     const { accessToken } = await homeserver.loginUser(ADMIN_LOCALPART, ADMIN_PASSWORD);
