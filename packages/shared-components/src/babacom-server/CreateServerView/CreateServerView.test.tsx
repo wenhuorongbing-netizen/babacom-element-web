@@ -74,7 +74,7 @@ describe("CreateServerView", () => {
     it("disables the form while creating and explains a failure", () => {
         const { rerender } = render(<CreateServerView vm={createViewModel(createSnapshot({ busy: true }))} />);
         expect(screen.getByRole("button", { name: "Creating…" })).toBeDisabled();
-        expect(screen.getByRole("textbox", { name: "Server name" })).toBeDisabled();
+        expect(screen.getByRole("textbox", { name: "Server name" })).toHaveAttribute("readonly");
 
         rerender(<CreateServerView vm={createViewModel(createSnapshot({ error: "failed" }))} />);
         expect(screen.getByText("Could not create the server")).toBeInTheDocument();

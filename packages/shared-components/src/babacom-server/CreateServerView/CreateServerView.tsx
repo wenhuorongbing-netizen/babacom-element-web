@@ -120,7 +120,10 @@ export function CreateServerView({ vm }: { vm: CreateServerViewModel }): JSX.Ele
                 <Form.TextControl
                     value={name}
                     onChange={(event) => vm.setName(event.target.value)}
-                    disabled={busy}
+                    // Read-only rather than disabled while creating: Compound greys out a disabled field's hint
+                    // below the contrast minimum, and the name still must not change mid-request
+                    readOnly={busy}
+                    aria-busy={busy}
                     maxLength={100}
                     aria-describedby={hintId}
                     autoFocus
