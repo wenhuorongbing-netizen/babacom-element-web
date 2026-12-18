@@ -34,4 +34,10 @@ describe("<AuthPage />", () => {
             background: "center/cover fixed url(https://example.com/image.png)",
         });
     });
+
+    it("should leave the theme's page colour when the background url is empty", () => {
+        SdkConfig.add({ branding: { welcome_background_url: "" } });
+        const { container } = render(<AuthPage />);
+        expect(container.querySelector<HTMLElement>(".mx_AuthPage")?.style.background).toBe("");
+    });
 });

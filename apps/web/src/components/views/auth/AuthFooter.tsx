@@ -12,13 +12,15 @@ import React, { type JSX, type ReactElement } from "react";
 import SdkConfig from "../../../SdkConfig";
 import { _t } from "../../../languageHandler";
 
-const AuthFooter = (): ReactElement => {
+const AuthFooter = (): ReactElement | null => {
     const brandingConfig = SdkConfig.getObject("branding");
     const links = brandingConfig?.get("auth_footer_links") ?? [
         { text: "Blog", url: "https://element.io/blog" },
         { text: "Mastodon", url: "https://mastodon.matrix.org/@Element" },
         { text: "GitHub", url: "https://github.com/element-hq/element-web" },
     ];
+    // An empty `auth_footer_links` list hides the whole footer, the Matrix link included.
+    if (links.length === 0) return null;
 
     const authFooterLinks: JSX.Element[] = [];
     for (const linkEntry of links) {
