@@ -96,14 +96,14 @@ Please see LICENSE files in the repository root for full details.
         letter-spacing: -0.02em;
     }
 
-    /* ---- Timeline: one column, 32px between messages, the time at the column's right edge, no avatars ---- */
+    /* ---- Timeline: one column, 32px between messages, the time at the column's right edge, avatars in a gutter ---- */
     .mx_RoomView_MessageList {
         padding-inline: var(--babacom-ink-column-padding);
     }
 
     .mx_EventTile {
-        /* The text starts at the column edge: there is no avatar and no time gutter. */
-        --event-tile-group-gutter: 0px;
+        /* The avatar sits in this gutter and the text starts after it (Discord-style messages, 2026-12-18). */
+        --event-tile-group-gutter: var(--cpd-space-14x);
         --event-tile-group-timestamp-width: auto;
         --event-tile-thread-spacing-inline-start: 0px;
     }
@@ -113,13 +113,9 @@ Please see LICENSE files in the repository root for full details.
         padding-top: var(--cpd-space-8x);
     }
 
-    /* The slot wrapper has only a hashed class name, so match on its stable part. */
-    .mx_EventTile > [class*="_slotAvatar_"] {
-        display: none;
-    }
-
-    .mx_EventTile .mx_EventTile_line {
-        padding-inline-start: 0;
+    /* The avatar lines up with the sender row, which the 32px tile padding pushes down from the base layout's 18px. */
+    .mx_EventTile:has(.mx_DisambiguatedProfile) > [class*="_slotAvatar_"] {
+        inset-block-start: var(--cpd-space-7x);
     }
 
     /* A block of exactly one line, so the time can be lifted by a known amount to share the sender's row. */
@@ -129,7 +125,7 @@ Please see LICENSE files in the repository root for full details.
         display: flex;
         gap: var(--cpd-space-2x);
         width: fit-content;
-        max-width: calc(100% - var(--cpd-space-20x));
+        max-width: calc(100% - var(--event-tile-group-gutter) - var(--cpd-space-20x));
         font: var(--cpd-font-body-md-semibold);
         font-weight: 700;
         line-height: 20px;

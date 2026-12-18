@@ -163,8 +163,8 @@
                 "is_dark": true,
                 "babacom": {
                     "id": "signal",
-                    "layout": "irc",
-                    "compact": true,
+                    "layout": "group",
+                    "compact": false,
                     "callLayout": "table"
                 },
                 "colors": {
@@ -219,7 +219,7 @@
                 "is_dark": true,
                 "babacom": {
                     "id": "night",
-                    "layout": "bubble",
+                    "layout": "group",
                     "compact": false,
                     "callLayout": "grid"
                 },

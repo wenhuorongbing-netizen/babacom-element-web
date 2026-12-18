@@ -56,8 +56,8 @@ describe("BabaCom themes in config.babacom.json", () => {
         expect(themes.map((t) => [t.babacom?.id, t.babacom?.layout, t.babacom?.compact])).toEqual([
             ["ember", "group", false],
             ["ink", "group", false],
-            ["signal", "irc", true],
-            ["night", "bubble", false],
+            ["signal", "group", false],
+            ["night", "group", false],
         ]);
     });
 

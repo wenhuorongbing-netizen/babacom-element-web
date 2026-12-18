@@ -10,8 +10,8 @@ Please see LICENSE files in the repository root for full details.
  * Colours and fonts come from the theme's tokens in config.babacom.json; this file only places things.
  * Everything hangs from [data-babacom-theme="signal"] on <body>, so no other theme sees any of it.
  *
- * Signal's message layout is Element's IRC layout, which the user's `layout` setting selects. The timeline rules
- * below hang from .mx_IRCLayout so that they only apply while that layout is on.
+ * Signal uses the Modern layout by default. The timeline rules below hang from .mx_IRCLayout so that they only apply
+ * when a user picks Element's IRC layout by hand.
  */
 
 [data-babacom-theme="signal"] {

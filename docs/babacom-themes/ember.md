@@ -40,7 +40,7 @@ Inter 400/500/600/700 (bundled) + Noto Sans SC / Microsoft YaHei from the system
 
 - **Text channel, three columns:** space bar 64 | room list 240 | timeline (fluid) | member panel 240, open by default and toggled by the member-count button in the room header (`aria-pressed`).
 - **Room header:** no bar and no divider. A 40px room name with the topic under it, on the canvas.
-- **Messages:** Element **Modern (`group`)** layout with avatars hidden. Timestamps are always shown (`alwaysShowTimestamps` is on in `setting_defaults`; Element otherwise shows them on hover) in a fixed **56px left gutter** with a 16px gap. Day separators (`昨天`, `今天`) sit in the same gutter as 12px labels instead of a full-width rule. The sender line shows the display name followed by the Matrix ID in tertiary text, 8px from the name (`Ming @ming_mod:server`), for every sender, as CLAUDE.md's identity rule requires. The line stays one 20px row: the ID is what shrinks, ending in an ellipsis, and the name keeps its width. The composer aligns to the text column.
+- **Messages:** Element **Modern (`group`)** layout with avatars, Discord-style (Jack decided on 2026-12-18 that every theme shows avatar, name and time): the avatar sits in a **56px left gutter** and the text starts after it. Timestamps are always shown (`alwaysShowTimestamps` is on in `setting_defaults`; Element otherwise shows them on hover), on the sender row at the column's right edge. Day separators (`昨天`, `今天`) sit at the left edge as 12px labels instead of a full-width rule. The sender line shows the display name followed by the Matrix ID in tertiary text, 8px from the name (`Ming @ming_mod:server`), for every sender, as CLAUDE.md's identity rule requires. The line stays one 20px row: the ID is what shrinks, ending in an ellipsis, and the name keeps its width. The composer aligns to the text column.
 - **Member panel:** every row shows the full Matrix ID under the name, in tertiary, so the two Mings are told apart.
 - **Voice:** room list stays. Main area: header (40px name + `通话中 12:04 · 4 人 · 连接良好`), then **stage left** (fluid, letterboxed 16:9 share, caption and fullscreen in the letterbox band) and **speaker list right** (264). The speaking person's row becomes the orange field (name 28px, bars, `正在说话`, Matrix ID). The call toolbar sits under the speakers, bottom-aligned with the stage: mic / **camera** / share / headphones (56px squares), then `离开通话` full width.
 - Calls open in Element Call's **spotlight** layout (`babacom.callLayout: "spotlight"`), the closest to stage plus speaker list; the user's own layout switch wins.
@@ -53,7 +53,7 @@ Comfortable: rows 44px, message gap 20px, day-group gap 36px. Radii: 6px on rows
 ## Signature elements
 
 1. **The one orange field**: a solid `#E8833A` block with dark text that moves to whatever is live.
-2. **The timestamp gutter**: a hard left column of tabular times and day labels that the whole timeline hangs from.
+2. **Quiet tabular times**: every message shows its time in tabular figures at the column's right edge, and day labels sit at the left edge instead of a rule.
 3. **Big quiet headline**: a 40px room name with no header bar.
 
 ## Motion
