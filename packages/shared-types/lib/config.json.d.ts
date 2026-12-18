@@ -146,6 +146,8 @@ export interface WebConfigJson {
         // Base URL of the Synapse admin API, reached only through an SSH tunnel, such as `http://127.0.0.1:18760`.
         // The admin page in user settings appears only when this is set and the signed-in user is a server admin.
         admin_api_base_url?: string;
+        // Create spaces as BabaCom servers with categories, channels and roles, and show them Discord-style.
+        servers?: boolean;
     };
 
     report_event?: {

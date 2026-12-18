@@ -125,6 +125,63 @@
     "auth|uia|registration_token_prompt": {
         "zh-hans": "请输入管理员给你的邀请码。"
     },
+    "babacom_server|create|add_icon": {
+        "zh-hans": "添加服务器图标"
+    },
+    "babacom_server|create|change_icon": {
+        "zh-hans": "更换服务器图标"
+    },
+    "babacom_server|create|creating": {
+        "zh-hans": "正在创建…"
+    },
+    "babacom_server|create|default_name": {
+        "zh-hans": "%(name)s 的服务器"
+    },
+    "babacom_server|create|failed": {
+        "zh-hans": "服务器没建成。请检查网络后再试一次。"
+    },
+    "babacom_server|create|failed_title": {
+        "zh-hans": "创建失败"
+    },
+    "babacom_server|create|icon_hint": {
+        "zh-hans": "可以不加，以后也能改。"
+    },
+    "babacom_server|create|icon_label": {
+        "zh-hans": "服务器图标"
+    },
+    "babacom_server|create|intro": {
+        "zh-hans": "服务器是你和朋友聊天、开黑的地方。起个名字就能开始，图标可加可不加。"
+    },
+    "babacom_server|create|name_label": {
+        "zh-hans": "服务器名称"
+    },
+    "babacom_server|create|name_required": {
+        "zh-hans": "请给服务器起个名字。"
+    },
+    "babacom_server|create|remove_icon": {
+        "zh-hans": "移除图标"
+    },
+    "babacom_server|create|starter_channels": {
+        "zh-hans": "建好后自带一个文字频道和一个语音频道，以后可以再加。"
+    },
+    "babacom_server|create|submit": {
+        "zh-hans": "创建"
+    },
+    "babacom_server|create|title": {
+        "zh-hans": "创建服务器"
+    },
+    "babacom_server|starter|text_category": {
+        "zh-hans": "文字频道"
+    },
+    "babacom_server|starter|text_channel": {
+        "zh-hans": "综合"
+    },
+    "babacom_server|starter|voice_category": {
+        "zh-hans": "语音频道"
+    },
+    "babacom_server|starter|voice_channel": {
+        "zh-hans": "语音"
+    },
     "settings|account_admin|dialog_title": {
         "zh-hans": "<strong>设置：</strong>管理后台"
     },

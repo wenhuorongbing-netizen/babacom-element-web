@@ -25,6 +25,9 @@ import SettingsStore from "../../../settings/SettingsStore";
 import UnwrappedSpacePanel from "./SpacePanel";
 import defaultDispatcher from "../../../dispatcher/dispatcher";
 import { Action } from "../../../dispatcher/actions";
+import SdkConfig from "../../../SdkConfig";
+import Modal from "../../../Modal";
+import { CreateServerDialog } from "../dialogs/babacom/CreateServerDialog";
 
 // DND test utilities based on
 // https://github.com/colinrobertbrooks/react-beautiful-dnd-test-utils/issues/18#issuecomment-1373388693
@@ -183,6 +186,19 @@ describe("<SpacePanel />", () => {
             render(<SpacePanel />);
             fireEvent.click(screen.getByTestId("create-space-button"));
             expect(screen.getByTestId("create-space-button")).toBeVisible();
+        });
+
+        it("opens the BabaCom create server dialog when servers are enabled", () => {
+            SdkConfig.add({ babacom: { servers: true } });
+            const createDialog = vi.spyOn(Modal, "createDialog").mockReturnValue({} as any);
+            try {
+                render(<SpacePanel />);
+                fireEvent.click(screen.getByRole("button", { name: "Create a server" }));
+                expect(createDialog).toHaveBeenCalledWith(CreateServerDialog);
+            } finally {
+                createDialog.mockRestore();
+                SdkConfig.reset();
+            }
         });
     });
 

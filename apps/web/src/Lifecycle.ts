@@ -69,6 +69,7 @@ import { clearUploadedMediaCache } from "./utils/UploadedMediaCache";
 import { closeCryptoStoreConnections } from "./utils/CryptoStoreConnections";
 import { CallStatusListener } from "./CallStatusListener.ts";
 import { AutoResender } from "./AutoResender.ts";
+import { ServerAutoJoin } from "./babacom/server/ServerAutoJoin.ts";
 import { CallStore } from "./stores/CallStore.ts";
 import { ModuleApi } from "./modules/Api.ts";
 
@@ -1073,6 +1074,7 @@ async function startMatrixClient(
 
     CallStatusListener.sharedInstance().start(CallStore.instance, client);
     AutoResender.sharedInstance().start(client);
+    ServerAutoJoin.sharedInstance().start(client);
 
     // Similarly, don't start sending presence updates until we've started the client
     if (!SettingsStore.getValue("lowBandwidth")) {
@@ -1189,6 +1191,7 @@ export function stopMatrixClient(unsetClient = true): void {
     DeviceListener.sharedInstance().stop();
     CallStatusListener.sharedInstance().stop();
     AutoResender.sharedInstance().stop();
+    ServerAutoJoin.sharedInstance().stop();
     DMRoomMap.shared()?.stop();
     EventIndexPeg.stop();
     const cli = MatrixClientPeg.get();
