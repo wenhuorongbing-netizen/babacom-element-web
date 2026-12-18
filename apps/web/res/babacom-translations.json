@@ -125,6 +125,21 @@
     "auth|uia|registration_token_prompt": {
         "zh-hans": "请输入管理员给你的邀请码。"
     },
+    "babacom_server|channel_header|info": {
+        "zh-hans": "%(name)s 的详情"
+    },
+    "babacom_server|channel_header|members": {
+        "zh-hans": "成员列表"
+    },
+    "babacom_server|channel_header|pins": {
+        "zh-hans": "置顶消息"
+    },
+    "babacom_server|channel_header|search": {
+        "zh-hans": "搜索 %(name)s"
+    },
+    "babacom_server|channel_header|threads": {
+        "zh-hans": "子区"
+    },
     "babacom_server|create_category|creating": {
         "zh-hans": "创建中…"
     },
@@ -235,6 +250,12 @@
     },
     "babacom_server|create|title": {
         "zh-hans": "创建服务器"
+    },
+    "babacom_server|member_list|offline": {
+        "zh-hans": "离线 — %(count)s"
+    },
+    "babacom_server|member_list|online": {
+        "zh-hans": "在线 — %(count)s"
     },
     "babacom_server|sidebar|channel_mentions": {
         "zh-hans": "%(name)s，%(count)s 条提及未读"

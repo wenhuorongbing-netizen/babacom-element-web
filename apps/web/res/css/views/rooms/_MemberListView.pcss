@@ -20,4 +20,21 @@ Please see LICENSE files in the repository root for full details.
         border: none;
         border-top: 2px solid var(--cpd-color-bg-subtle-primary);
     }
+
+    .mx_MemberListView_heading {
+        height: 100%;
+        box-sizing: border-box;
+        display: flex;
+        align-items: flex-end;
+        padding: var(--cpd-space-2x) var(--cpd-space-4x);
+        font: var(--cpd-font-body-xs-semibold);
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+        color: var(--cpd-color-text-secondary);
+    }
+
+    /* Offline members are dimmed, as in Discord; the Matrix ID stays visible */
+    .mx_MemberListView_offline {
+        opacity: 0.6;
+    }
 }

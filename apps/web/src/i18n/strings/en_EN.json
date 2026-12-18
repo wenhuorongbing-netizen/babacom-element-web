@@ -409,6 +409,10 @@
         "create_channel": {
             "title": "Create channel"
         },
+        "member_list": {
+            "offline": "Offline — %(count)s",
+            "online": "Online — %(count)s"
+        },
         "starter": {
             "text_category": "Text channels",
             "text_channel": "general",
