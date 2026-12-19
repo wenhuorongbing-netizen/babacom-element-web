@@ -13,7 +13,7 @@ import config from "../config.babacom.json";
 
 interface BabaComTheme {
     name: string;
-    babacom?: { id: string; layout?: string; compact?: boolean; callLayout?: string };
+    babacom?: { id: string; callLayout?: string };
     colors?: Record<string, string>;
     // Partial: a theme overrides only some tokens, so the JSON's inferred type has optional keys.
     compound?: Partial<Record<string, string>>;
@@ -50,15 +50,6 @@ describe("BabaCom themes in config.babacom.json", () => {
             ["Night", "night"],
         ]);
         expect(config.default_theme).toBe("custom-Ember Den");
-    });
-
-    it("gives each theme the message layout its spec asks for", () => {
-        expect(themes.map((t) => [t.babacom?.id, t.babacom?.layout, t.babacom?.compact])).toEqual([
-            ["ember", "group", false],
-            ["ink", "group", false],
-            ["signal", "group", false],
-            ["night", "group", false],
-        ]);
     });
 
     it("offers only these themes in the picker", () => {

@@ -53,8 +53,6 @@
                 "is_dark": true,
                 "babacom": {
                     "id": "ember",
-                    "layout": "group",
-                    "compact": false,
                     "callLayout": "spotlight"
                 },
                 "colors": {
@@ -108,8 +106,6 @@
                 "is_dark": false,
                 "babacom": {
                     "id": "ink",
-                    "layout": "group",
-                    "compact": false,
                     "callLayout": "stage"
                 },
                 "colors": {
@@ -163,8 +159,6 @@
                 "is_dark": true,
                 "babacom": {
                     "id": "signal",
-                    "layout": "group",
-                    "compact": false,
                     "callLayout": "table"
                 },
                 "colors": {
@@ -219,8 +213,6 @@
                 "is_dark": true,
                 "babacom": {
                     "id": "night",
-                    "layout": "group",
-                    "compact": false,
                     "callLayout": "grid"
                 },
                 "colors": {
