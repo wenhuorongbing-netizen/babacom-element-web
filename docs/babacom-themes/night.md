@@ -6,22 +6,22 @@ Artboards: `C-Main` (text channel) and `C-Voice` (voice channel) on the [design 
 
 ## Palette (dark base)
 
-| Role                                                                       | Hex                                | Compound token                                                            |
-| -------------------------------------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------- |
-| Window ground (space bar, room list, member rail)                          | `#08090B`                          | `--cpd-color-bg-subtle-secondary`                                         |
-| Timeline sheet (floating)                                                  | `#0E1014`                          | `--cpd-color-bg-canvas-default`                                           |
-| Raised layer: call event, tiles, selected room row, hover                  | `#171A20`                          | `--cpd-color-bg-subtle-primary`                                           |
-| Dimmed tile (muted participant)                                            | `#13161B`                          | none                                                                      |
-| Tooltip, space tile, kbd                                                   | `#232831` / `#2A303A`              | none                                                                      |
-| Text primary                                                               | `#F1F2F5`                          | `--cpd-color-text-primary`                                                |
-| Text secondary                                                             | `#A3A9B5`                          | `--cpd-color-text-secondary`                                              |
-| Meta: times, IDs, section labels, placeholder                              | `#8B919E`                          | `--cpd-color-text-placeholder`                                            |
-| Accent (mint) rest / hovered / pressed                                     | `#62F2C4` / `#8EF7D5` / `#4FD9AE`  | `--cpd-color-bg-action-primary-rest/hovered/pressed`                      |
-| Text on mint                                                               | `#04110C`                          | `--cpd-color-text-on-solid-primary`                                       |
-| Control and input boundary (1.5px on call controls, 1px on composer)       | `#666D7A`                          | `--cpd-color-border-interactive-secondary`                                |
-| Focus ring (2px, offset 2px)                                               | `#62F2C4`                          | `--cpd-color-border-focused`                                              |
-| Critical text and icon (Leave)                                             | `#FF8F8B`                          | `--cpd-color-text-critical-primary`                                       |
-| Critical boundary / hover fill                                             | `#E5484D` / `#C9363C` (white text) | `--cpd-color-border-critical-primary` / `--cpd-color-bg-critical-primary` |
+| Role                                                                 | Hex                                | Compound token                                                            |
+| -------------------------------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------- |
+| Window ground (space bar, room list, member rail)                    | `#08090B`                          | `--cpd-color-bg-subtle-secondary`                                         |
+| Timeline sheet (floating)                                            | `#0E1014`                          | `--cpd-color-bg-canvas-default`                                           |
+| Raised layer: call event, tiles, selected room row, hover            | `#171A20`                          | `--cpd-color-bg-subtle-primary`                                           |
+| Dimmed tile (muted participant)                                      | `#13161B`                          | none                                                                      |
+| Tooltip, space tile, kbd                                             | `#232831` / `#2A303A`              | none                                                                      |
+| Text primary                                                         | `#F1F2F5`                          | `--cpd-color-text-primary`                                                |
+| Text secondary                                                       | `#A3A9B5`                          | `--cpd-color-text-secondary`                                              |
+| Meta: times, IDs, section labels, placeholder                        | `#8B919E`                          | `--cpd-color-text-placeholder`                                            |
+| Accent (mint) rest / hovered / pressed                               | `#62F2C4` / `#8EF7D5` / `#4FD9AE`  | `--cpd-color-bg-action-primary-rest/hovered/pressed`                      |
+| Text on mint                                                         | `#04110C`                          | `--cpd-color-text-on-solid-primary`                                       |
+| Control and input boundary (1.5px on call controls, 1px on composer) | `#666D7A`                          | `--cpd-color-border-interactive-secondary`                                |
+| Focus ring (2px, offset 2px)                                         | `#62F2C4`                          | `--cpd-color-border-focused`                                              |
+| Critical text and icon (Leave)                                       | `#FF8F8B`                          | `--cpd-color-text-critical-primary`                                       |
+| Critical boundary / hover fill                                       | `#E5484D` / `#C9363C` (white text) | `--cpd-color-border-critical-primary` / `--cpd-color-bg-critical-primary` |
 
 ## Type
 
