@@ -53,15 +53,15 @@ const meta = {
     component: Wrapper,
     args: {
         roles: [
-            { id: "admin", name: "管理员", color: "#e74c3c", memberCount: 1 },
-            { id: "mod", name: "版主", color: "#3498db", memberCount: 3 },
-            { id: "fan", name: "老粉", color: null, memberCount: 12 },
+            { id: "admin", name: "Admins", color: "#e74c3c", memberCount: 1 },
+            { id: "mod", name: "Mods", color: "#3498db", memberCount: 3 },
+            { id: "fan", name: "Fans", color: null, memberCount: 12 },
             { id: "everyone", name: "@everyone", color: null, memberCount: 20 },
         ],
         selectedId: "mod",
         editor: {
             id: "mod",
-            name: "版主",
+            name: "Mods",
             color: "#3498db",
             hoist: true,
             editable: true,
@@ -104,7 +104,7 @@ export const AboveOwnRole: Story = {
         editor: {
             ...meta.args.editor,
             id: "admin",
-            name: "管理员",
+            name: "Admins",
             color: "#e74c3c",
             editable: false,
             permissions: ALL.map((id) => ({

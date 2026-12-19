@@ -148,6 +148,8 @@
 }
 
 .swatch.dotDefault {
+    border: 2px solid var(--cpd-color-border-interactive-primary);
+    background-color: transparent;
     color: var(--cpd-color-icon-primary);
 }
 

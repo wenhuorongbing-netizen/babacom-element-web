@@ -20,8 +20,8 @@ const Wrapper = (state: ServerMembersViewSnapshot) => (
     </div>
 );
 
-const mod = { id: "mod", name: "版主", color: "#3498db" };
-const fan = { id: "fan", name: "老粉", color: null };
+const mod = { id: "mod", name: "Mods", color: "#3498db" };
+const fan = { id: "fan", name: "Fans", color: null };
 
 const meta = {
     title: "BabaCom/ServerMembersView",
@@ -29,20 +29,20 @@ const meta = {
     args: {
         members: [
             {
-                userId: "@jack:beidi.games",
-                name: "EZ-gamer",
+                userId: "@alice:example.org",
+                name: "Alice",
                 owner: true,
-                roles: [{ id: "admin", name: "管理员", color: "#e74c3c", removable: false }],
+                roles: [{ id: "admin", name: "Admins", color: "#e74c3c", removable: false }],
                 assignable: [],
             },
             {
-                userId: "@xiaoming:beidi.games",
-                name: "小明",
+                userId: "@ming:example.org",
+                name: "Ming",
                 owner: false,
                 roles: [{ ...mod, removable: true }],
                 assignable: [fan],
             },
-            { userId: "@lin:beidi.games", name: "阿林", owner: false, roles: [], assignable: [mod, fan] },
+            { userId: "@lin:example.org", name: "Lin", owner: false, roles: [], assignable: [mod, fan] },
         ],
         query: "",
         busy: false,
