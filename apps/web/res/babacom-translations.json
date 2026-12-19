@@ -116,15 +116,6 @@
     "auth|sign_in_instead_prompt": {
         "zh-hans": "已有账号？<a>登录</a>"
     },
-    "auth|uia|registration_token_invalid": {
-        "zh-hans": "邀请码无效：可能输错了、已用完或已被撤销。请向管理员要一个新的邀请码。"
-    },
-    "auth|uia|registration_token_label": {
-        "zh-hans": "邀请码"
-    },
-    "auth|uia|registration_token_prompt": {
-        "zh-hans": "请输入管理员给你的邀请码。"
-    },
     "babacom_home|friends|accept": {
         "zh-hans": "接受 %(name)s"
     },
