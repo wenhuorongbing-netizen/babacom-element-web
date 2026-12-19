@@ -1,0 +1,29 @@
+# Text files use LF in the repository and in every checkout, including Windows ones, so patches, scripts and
+# generated files compare equal on any machine.
+* text=auto eol=lf
+
+# Binary files are never converted.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.icns binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.eot binary
+*.mp3 binary
+*.mp4 binary
+*.ogg binary
+*.wav binary
+*.webm binary
+*.zip binary
+*.gz binary
+*.pdf binary
+
+# Already stored with CRLF or mixed endings; leave them byte for byte as they are.
+/CHANGELOG.md -text
+/packages/module-api/element-web-module-api.api.md -text

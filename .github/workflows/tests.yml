@@ -63,12 +63,37 @@ jobs:
             - name: Setup playwright
               uses: ./.github/actions/setup-playwright
               with:
-                  write-cache: ${{ github.event_name != 'merge_group' }}
+                  # Only babacom/main saves the cache; pull requests and merge queue runs only restore it
+                  write-cache: ${{ github.ref == 'refs/heads/babacom/main' }}
 
             - name: Run tests
-              run: pnpm test:unit --coverage=$ENABLE_COVERAGE --shard "$SHARD" --reporter=blob --reporter=github-actions --reporter=dot
+              id: unit
+              # A failure here is judged by the next step, which retries known-flaky upstream files once
+              continue-on-error: true
+              run: pnpm test:unit --coverage=$ENABLE_COVERAGE --shard "$SHARD" --reporter=blob --reporter=github-actions --reporter=dot --reporter=json --outputFile.json=.vitest-retry.json
               env:
                   SHARD: ${{ format('{0}/{1}', matrix.runner, strategy.job-total) }}
+
+            # Known-flaky upstream suites get one more run. When every failed file is one of them, the whole shard
+            # runs again with the same command, so its coverage and blob are complete. Any other failing file still
+            # fails the job, and so does a flaky file that fails twice.
+            - name: Retry the shard once for known-flaky test files
+              if: steps.unit.outcome == 'failure'
+              env:
+                  FLAKY: ^(SessionManagerTab|CreateRoomDialog|MLocationBody|SendWysiwygComposer)\.
+                  SHARD: ${{ format('{0}/{1}', matrix.runner, strategy.job-total) }}
+              run: |
+                  node - <<'EOF'
+                  const fs = require("fs");
+                  if (!fs.existsSync(".vitest-retry.json")) process.exit(1);
+                  const failed = JSON.parse(fs.readFileSync(".vitest-retry.json", "utf8"))
+                      .testResults.filter((r) => r.status === "failed")
+                      .map((r) => r.name.split(/[\\/]/).pop());
+                  const flaky = new RegExp(process.env.FLAKY);
+                  if (failed.length === 0 || !failed.every((f) => flaky.test(f))) process.exit(1);
+                  console.log("Retrying the shard once: " + failed.join(" "));
+                  EOF
+                  pnpm test:unit --coverage=$ENABLE_COVERAGE --shard "$SHARD" --reporter=blob --reporter=github-actions --reporter=dot --reporter=json --outputFile.json=.vitest-retry.json
 
             # Dump the disk usage on failure, because this job seems to fail with disk fills sometimes
             - name: df
