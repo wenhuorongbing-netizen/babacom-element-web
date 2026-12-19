@@ -40,8 +40,9 @@ jobs:
                   echo "dir=$(node scripts/build-babacom-call-widget.mjs --print-dir)" >> "$GITHUB_OUTPUT"
                   echo "livekit=$(node scripts/build-babacom-call-widget.mjs --print-livekit)" >> "$GITHUB_OUTPUT"
 
-            - name: Cache patched Element Call widget
-              uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+            - name: Restore patched Element Call widget cache
+              uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+              id: widget-cache
               with:
                   # The livekit-client build is the screen-share test's raw client; see babacom-call-widget.ts
                   path: |
@@ -53,6 +54,16 @@ jobs:
             - name: Build patched Element Call widget
               working-directory: apps/web
               run: node scripts/build-babacom-call-widget.mjs
+
+            # Pull requests only restore caches; saving them from every PR ref filled the repository's cache cap
+            - name: Save patched Element Call widget cache
+              if: github.ref == 'refs/heads/babacom/main' && steps.widget-cache.outputs.cache-hit != 'true'
+              uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+              with:
+                  path: |
+                      ${{ steps.widget.outputs.dir }}
+                      ${{ steps.widget.outputs.livekit }}
+                  key: babacom-call-widget-${{ hashFiles('patches/babacom-element-call-v0.26.0.patch', 'apps/web/scripts/babacom-call-widget.ts', 'apps/web/scripts/build-babacom-call-widget.mjs') }}
 
             # Fails if the patched widget is missing or stale (see webpack.config.ts)
             - name: Build BabaCom web app
@@ -72,7 +83,7 @@ jobs:
 
             - uses: ./.github/actions/setup-playwright
               with:
-                  write-cache: true
+                  write-cache: ${{ github.ref == 'refs/heads/babacom/main' }}
 
             # test:playwright also builds the shared Playwright helpers (packages/playwright-common) first.
             # The call specs run against the arbiter-enabled service, so they also cover the identities it issues.
@@ -89,7 +100,7 @@ jobs:
               with:
                   name: babacom-webapp
                   path: apps/web/webapp
-                  retention-days: 14
+                  retention-days: 1
                   if-no-files-found: error
 
             - name: Upload Playwright results
@@ -130,8 +141,9 @@ jobs:
                   echo "dir=$(node scripts/build-babacom-call-widget.mjs --print-dir)" >> "$GITHUB_OUTPUT"
                   echo "livekit=$(node scripts/build-babacom-call-widget.mjs --print-livekit)" >> "$GITHUB_OUTPUT"
 
-            - name: Cache patched Element Call widget
-              uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+            - name: Restore patched Element Call widget cache
+              uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+              id: widget-cache
               with:
                   # The livekit-client build is the screen-share test's raw client; see babacom-call-widget.ts
                   path: |
@@ -142,6 +154,16 @@ jobs:
             - name: Build patched Element Call widget
               working-directory: apps/web
               run: node scripts/build-babacom-call-widget.mjs
+
+            # Pull requests only restore caches; saving them from every PR ref filled the repository's cache cap
+            - name: Save patched Element Call widget cache
+              if: github.ref == 'refs/heads/babacom/main' && steps.widget-cache.outputs.cache-hit != 'true'
+              uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+              with:
+                  path: |
+                      ${{ steps.widget.outputs.dir }}
+                      ${{ steps.widget.outputs.livekit }}
+                  key: babacom-call-widget-${{ hashFiles('patches/babacom-element-call-v0.26.0.patch', 'apps/web/scripts/babacom-call-widget.ts', 'apps/web/scripts/build-babacom-call-widget.mjs') }}
 
             - name: Build BabaCom web app with test IDs
               working-directory: apps/web
@@ -249,7 +271,9 @@ jobs:
                   sha256sum -- *.exe *.zip > SHA256SUMS.txt
                   cat BUILD-INFO.txt SHA256SUMS.txt
 
+            # Pull requests build and smoke-test the package but keep no installer; main publishes it as a pre-release below
             - name: Upload Windows package
+              if: github.event_name == 'push'
               uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
               with:
                   name: babacom-windows-unsigned
@@ -258,5 +282,43 @@ jobs:
                       apps/desktop/dist/*.zip
                       apps/desktop/dist/BUILD-INFO.txt
                       apps/desktop/dist/SHA256SUMS.txt
-                  retention-days: 14
+                  retention-days: 1
                   if-no-files-found: error
+
+    # Every babacom/main build becomes a long-lived GitHub pre-release, so a candidate outlives artifact retention.
+    # Unsigned: labelled as such in the title and notes.
+    publish-internal-candidate:
+        name: BabaCom internal test candidate
+        needs: package-windows
+        if: github.event_name == 'push'
+        runs-on: ubuntu-24.04
+        timeout-minutes: 15
+        permissions:
+            contents: write # create the pre-release
+        steps:
+            - name: Download Windows package from this run
+              uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+              with:
+                  name: babacom-windows-unsigned
+                  path: candidate
+
+            - name: Publish pre-release
+              working-directory: candidate
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  GH_REPO: ${{ github.repository }}
+                  SOURCE_SHA: ${{ github.sha }}
+                  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+              run: |
+                  tag="internal-$(date -u +%Y-%m-%d)-${SOURCE_SHA::7}"
+                  {
+                      echo "Unsigned internal test candidate. Not a release."
+                      echo
+                      echo "Source commit: $SOURCE_SHA"
+                      echo "Built by: $RUN_URL"
+                      echo "SHA256 checksums are in SHA256SUMS.txt."
+                      echo "Windows will report an unknown publisher; do not disable that check."
+                  } > notes.md
+                  gh release create "$tag" --prerelease --target "$SOURCE_SHA" \
+                      --title "$tag (unsigned internal test candidate)" --notes-file notes.md \
+                      *.exe *.zip BUILD-INFO.txt SHA256SUMS.txt
