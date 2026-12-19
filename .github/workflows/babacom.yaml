@@ -319,6 +319,11 @@ jobs:
                       echo "SHA256 checksums are in SHA256SUMS.txt."
                       echo "Windows will report an unknown publisher; do not disable that check."
                   } > notes.md
+                  # A rerun of the same push finds the tag already published; never overwrite it
+                  if gh release view "$tag" > /dev/null 2>&1; then
+                      echo "Release $tag already exists; leaving it as it is."
+                      exit 0
+                  fi
                   gh release create "$tag" --prerelease --target "$SOURCE_SHA" \
                       --title "$tag (unsigned internal test candidate)" --notes-file notes.md \
                       *.exe *.zip BUILD-INFO.txt SHA256SUMS.txt
