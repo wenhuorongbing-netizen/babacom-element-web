@@ -26,7 +26,6 @@ const meta = {
     component: Wrapper,
     args: {
         name: "Ember Den",
-        layout: "group",
         isDark: true,
         checked: false,
         disabled: false,
@@ -60,36 +59,6 @@ export const Ink: Story = {
             "--cpd-color-bg-action-primary-rest": "#141412",
             "--cpd-color-text-primary": "#141412",
             "--cpd-color-text-secondary": "#5E5D57",
-        },
-    },
-};
-
-export const Irc: Story = {
-    args: {
-        name: "Signal",
-        layout: "irc",
-        tokens: {
-            "--cpd-color-bg-canvas-default": "#111417",
-            "--cpd-color-bg-subtle-secondary": "#0C0F11",
-            "--cpd-color-bg-subtle-primary": "#181C20",
-            "--cpd-color-bg-action-primary-rest": "#C6F24E",
-            "--cpd-color-text-primary": "#E9ECEE",
-            "--cpd-color-text-secondary": "#A3ACB4",
-        },
-    },
-};
-
-export const Bubble: Story = {
-    args: {
-        name: "Night",
-        layout: "bubble",
-        tokens: {
-            "--cpd-color-bg-canvas-default": "#0E1014",
-            "--cpd-color-bg-subtle-secondary": "#08090B",
-            "--cpd-color-bg-subtle-primary": "#171A20",
-            "--cpd-color-bg-action-primary-rest": "#62F2C4",
-            "--cpd-color-text-primary": "#F1F2F5",
-            "--cpd-color-text-secondary": "#A3A9B5",
         },
     },
 };

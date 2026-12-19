@@ -16,7 +16,6 @@ import { MockViewModel } from "../../core/viewmodel";
 
 const createSnapshot = (overrides: Partial<ThemePreviewViewSnapshot> = {}): ThemePreviewViewSnapshot => ({
     name: "Signal",
-    layout: "irc",
     isDark: true,
     checked: false,
     disabled: false,
@@ -86,12 +85,9 @@ describe("ThemePreviewView", () => {
         expect(card).not.toHaveClass("cpd-theme-dark");
     });
 
-    it.each(["group", "irc", "bubble"] as const)(
-        "draws the %s message layout, hidden from assistive tech",
-        (layout) => {
-            const { container } = render(<ThemePreviewView vm={createViewModel(createSnapshot({ layout }))} />);
-            const sample = container.querySelector(`[data-layout="${layout}"]`);
-            expect(sample).toHaveAttribute("aria-hidden", "true");
-        },
-    );
+    it("hides the drawn sample from assistive tech", () => {
+        const { getByRole } = render(<ThemePreviewView vm={createViewModel(createSnapshot())} />);
+        const label = getByRole("radio", { name: "Signal" }).closest("label")!;
+        expect(label.firstElementChild).toHaveAttribute("aria-hidden", "true");
+    });
 });
