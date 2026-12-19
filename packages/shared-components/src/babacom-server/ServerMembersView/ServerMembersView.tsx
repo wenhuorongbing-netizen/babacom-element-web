@@ -142,7 +142,7 @@ export function ServerMembersView({ vm }: { vm: ServerMembersViewModel }): JSX.E
             )}
 
             {members.length === 0 ? (
-                <Text size="sm" className={styles.empty}>
+                <Text size="md" className={styles.empty}>
                     {_t("babacom_server|members|empty")}
                 </Text>
             ) : (
@@ -163,7 +163,7 @@ export function ServerMembersView({ vm }: { vm: ServerMembersViewModel }): JSX.E
                                         <span className={styles.owner}>{_t("babacom_server|members|owner")}</span>
                                     )}
                                 </Text>
-                                <Text as="span" size="sm" className={styles.userId}>
+                                <Text as="span" size="md" className={styles.userId}>
                                     {member.userId}
                                 </Text>
                             </div>

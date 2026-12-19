@@ -201,7 +201,7 @@ export function ServerRolesView({ vm }: { vm: ServerRolesViewModel }): JSX.Eleme
             <nav className={styles.list} aria-label={_t("babacom_server|roles|list_label")}>
                 <Button
                     kind="secondary"
-                    size="sm"
+                    size="md"
                     Icon={PlusIcon}
                     onClick={() => vm.createRole()}
                     disabled={!canCreate || busy}
@@ -231,18 +231,18 @@ export function ServerRolesView({ vm }: { vm: ServerRolesViewModel }): JSX.Eleme
             </nav>
 
             <section className={styles.editor} aria-labelledby="babacom-role-editor-title">
-                <Heading as="h2" size="sm" weight="semibold" id="babacom-role-editor-title">
+                <Heading as="h2" size="md" weight="semibold" id="babacom-role-editor-title">
                     {isEveryone
                         ? _t("babacom_server|roles|everyone_title")
                         : _t("babacom_server|roles|edit_title", { name: editor.name })}
                 </Heading>
                 {isEveryone && (
-                    <Text size="sm" className={styles.hint}>
+                    <Text size="md" className={styles.hint}>
                         {_t("babacom_server|roles|everyone_description")}
                     </Text>
                 )}
                 {!editor.editable && (
-                    <Text size="sm" className={styles.locked}>
+                    <Text size="md" className={styles.locked}>
                         <LockIcon width={16} height={16} aria-hidden />
                         {_t("babacom_server|roles|locked")}
                     </Text>
@@ -304,7 +304,7 @@ export function ServerRolesView({ vm }: { vm: ServerRolesViewModel }): JSX.Eleme
                         </>
                     )}
 
-                    <Heading as="h3" size="sm" weight="semibold">
+                    <Heading as="h3" size="md" weight="semibold">
                         {_t("babacom_server|roles|permissions_title")}
                     </Heading>
                     {editor.permissions.map((permission) => (
@@ -330,7 +330,7 @@ export function ServerRolesView({ vm }: { vm: ServerRolesViewModel }): JSX.Eleme
                     <div className={styles.actions}>
                         <Button
                             kind="secondary"
-                            size="sm"
+                            size="md"
                             Icon={ChevronUpIcon}
                             onClick={() => vm.moveUp()}
                             disabled={!editor.canMoveUp || busy}
@@ -339,7 +339,7 @@ export function ServerRolesView({ vm }: { vm: ServerRolesViewModel }): JSX.Eleme
                         </Button>
                         <Button
                             kind="secondary"
-                            size="sm"
+                            size="md"
                             Icon={ChevronDownIcon}
                             onClick={() => vm.moveDown()}
                             disabled={!editor.canMoveDown || busy}
@@ -349,7 +349,7 @@ export function ServerRolesView({ vm }: { vm: ServerRolesViewModel }): JSX.Eleme
                         <Button
                             kind="secondary"
                             destructive
-                            size="sm"
+                            size="md"
                             Icon={DeleteIcon}
                             onClick={() => vm.deleteRole()}
                             disabled={!editor.canDelete || busy}
@@ -359,7 +359,7 @@ export function ServerRolesView({ vm }: { vm: ServerRolesViewModel }): JSX.Eleme
                                 : _t("babacom_server|roles|delete")}
                         </Button>
                         {editor.confirmingDelete && (
-                            <Button kind="tertiary" size="sm" onClick={() => vm.cancelDelete()} disabled={busy}>
+                            <Button kind="tertiary" size="md" onClick={() => vm.cancelDelete()} disabled={busy}>
                                 {_t("action|cancel")}
                             </Button>
                         )}
