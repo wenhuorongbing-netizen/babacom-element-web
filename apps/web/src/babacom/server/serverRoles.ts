@@ -23,7 +23,6 @@ import {
     EVERYONE_LEVEL,
     MAX_ROLES,
     OWNER_LEVEL,
-    PERMISSIONS,
     readLedger,
     roleLevel,
     serverPowerLevels,
@@ -250,8 +249,22 @@ export function setMemberRoles(state: RolesState, userId: string, roleIds: strin
     };
 }
 
-/** Every permission a member holds through their power level. */
-export function memberPermissions(state: RolesState, userId: string): Permission[] {
-    const level = state.ledger.users[userId] ?? EVERYONE_LEVEL;
-    return PERMISSIONS.filter((permission) => permissionState(state.ledger.permissions, permission, level) !== "off");
+/**
+ * The state once a change is written. Settings screens use it until sync brings the change back, so a second edit
+ * made in between builds on the first instead of undoing it.
+ */
+export function withChange(state: RolesState, change: RolesChange): RolesState {
+    const roles = change.roles?.roles ?? state.roles;
+    const powerLevels = change.powerLevels ?? state.powerLevels;
+    const ids = new Set(roles.map((role) => role.id));
+    const members = new Map<string, string[]>();
+    const changed = new Map(
+        Object.entries(change.memberRoles ?? {}).map(([userId, content]) => [userId, content.roles]),
+    );
+    for (const [userId, held] of [...state.members, ...changed]) {
+        const valid = roles.filter((role) => held.includes(role.id) && ids.has(role.id)).map((role) => role.id);
+        if (valid.length) members.set(userId, valid);
+        else members.delete(userId);
+    }
+    return { roles, powerLevels, ledger: readLedger(powerLevels), members };
 }

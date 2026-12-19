@@ -14,13 +14,13 @@ import {
     createRole,
     deleteRole,
     levelOf,
-    memberPermissions,
     permissionState,
     readRoles,
     reorderRoles,
     setMemberRoles,
     setPermission,
     updateRole,
+    withChange,
 } from "./serverRoles";
 import { MEMBER_ROLES_EVENT_TYPE, ROLES_EVENT_TYPE, type ServerRole, memberRolesStateKey } from "./serverEvents";
 import {
@@ -128,17 +128,6 @@ describe("permissionState", () => {
     it("shows everything as inherited for an administrator role", () => {
         expect(permissionState(permissions, "administrator", 99)).toBe("own");
         expect(permissionState(permissions, "ban", 99)).toBe("inherited");
-    });
-
-    it("lists what a member holds", () => {
-        expect(memberPermissions(server(), MOD)).toEqual([
-            "manage_channels",
-            "kick",
-            "invite",
-            "send_messages",
-            "connect_voice",
-        ]);
-        expect(memberPermissions(server(), MEMBER)).toEqual(["invite", "send_messages", "connect_voice"]);
     });
 });
 
@@ -255,5 +244,25 @@ describe("levelOf", () => {
         expect(levelOf(server(), EVERYONE)).toBe(0);
         expect(() => levelOf(server(), "nope")).toThrow();
         expect(permissionKey("kick")).toBe("com.babacom.permission.kick");
+    });
+});
+
+describe("withChange", () => {
+    it("shows a change before sync brings it back", () => {
+        const state = server();
+        const after = withChange(state, deleteRole(state, "mod"));
+        expect(after.roles.map((r) => r.id)).toEqual(["admin", "fan"]);
+        expect(after.members.get(MOD)).toEqual(["fan"]);
+        expect(after.ledger.permissions.kick).toBe(99);
+        // fan moves up into the deleted role's level, and MOD with it
+        expect(after.ledger.users[MOD]).toBe(98);
+    });
+
+    it("keeps what the change leaves alone", () => {
+        const state = server();
+        const after = withChange(state, setMemberRoles(state, MEMBER, ["fan"]));
+        expect(after.roles).toBe(state.roles);
+        expect(after.members.get(MEMBER)).toEqual(["fan"]);
+        expect(after.members.get(MOD)).toEqual(state.members.get(MOD));
     });
 });
