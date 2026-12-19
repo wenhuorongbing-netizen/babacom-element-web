@@ -4,7 +4,7 @@
 
 - [炉火 Ember](ember.md)：默认，暖色深底，每屏一块橙色。
 - [纸墨 Ink](ink.md)：唯一的浅色主题，纸面、墨线、一点朱红。
-- [信号 Signal](signal.md)：密集的深色 HUD，IRC 布局，荧光绿只标“正在发生”。
-- [夜航 Night](night.md)：冷色深底，浮起的时间线，气泡布局，薄荷绿。
+- [信号 Signal](signal.md)：密集的深色 HUD，荧光绿只标“正在发生”。
+- [夜航 Night](night.md)：冷色深底，浮起的时间线，薄荷绿。
 
 规格比应用走得远。哪些部分已经做进应用、怎么做，见仓库根目录的 `CLAUDE.md`。颜色以 `apps/web/config.babacom.json` 为准；规格里的值和它不一致时，以配置为准并改规格。

@@ -8,11 +8,8 @@ Please see LICENSE files in the repository root for full details.
 /*
  * 夜航 Night: layout, density, radii and motion. Spec: docs/babacom-themes/night.md.
  * Colours and fonts come from the theme's tokens in config.babacom.json; this file only places things, and it
- * reads tokens without ever setting one. The own-bubble fill has no Compound token, so it comes from the theme's
- * colors.own-bubble-background (set on <body> as --own-bubble-background) through Element's bubble variable.
- * Everything hangs from [data-babacom-theme="night"] on <body>, so no other theme sees any of it. Night uses the
- * Modern layout by default; the bubble rules only match tiles that carry the bubble layout's class, so they apply
- * only when a user picks that layout by hand.
+ * reads tokens without ever setting one. Everything hangs from [data-babacom-theme="night"] on <body>, so no other
+ * theme sees any of it. Message tiles keep Element's own styles in every layout.
  */
 
 [data-babacom-theme="night"] {
@@ -110,7 +107,7 @@ Please see LICENSE files in the repository root for full details.
         letter-spacing: -0.02em;
     }
 
-    /* ---- Timeline: a 36px inset, bubbles on both sides ---- */
+    /* ---- Timeline: a 36px inset ---- */
     .mx_RoomView {
         --RoomView_MessageList-padding: var(--cpd-space-9x);
     }
@@ -136,162 +133,6 @@ Please see LICENSE files in the repository root for full details.
                 letter-spacing: 0.04em;
                 color: var(--tertiary-content, var(--cpd-color-text-secondary));
             }
-        }
-    }
-
-    /* The summary of membership changes keeps the same inset as the tiles, and carries no avatars. */
-    .mx_GenericEventListSummary[data-layout="bubble"] {
-        --EventTile_bubble-margin-inline-start: 0px;
-        --EventTile_bubble-margin-inline-end: 0px;
-
-        .mx_GenericEventListSummary_avatars {
-            display: none;
-        }
-    }
-
-    .mx_EventTile[class*="_layoutBubble_"] {
-        --event-tile-bubble-corner-radius: 20px;
-        --event-tile-bubble-line-max-width: 72%;
-        --event-tile-bubble-line-height: 26px;
-        /* The insets come from the list's padding; the avatar gutter is gone with the avatars. */
-        --event-tile-bubble-margin-inline-start: 0px;
-        --event-tile-bubble-margin-inline-end: 0px;
-        --event-tile-bubble-line-margin-inline-start: 0px;
-        --event-tile-bubble-line-margin-inline-end: 0px;
-        --event-tile-bubble-other-background: var(--cpd-color-bg-subtle-primary);
-        --event-tile-bubble-self-background: var(--own-bubble-background, var(--cpd-color-bg-subtle-primary));
-        --event-tile-bubble-hover-background: transparent;
-
-        /* 24px between groups of messages. Informational rows keep their own spacing. */
-        &:not([class*="_stateInfo_"]):not([class*="_stateBubbleContainer_"]) {
-            margin-block: var(--cpd-space-6x) 0;
-        }
-
-        &[class*="_stateContinuation_"] {
-            margin-block-start: var(--cpd-space-1x);
-        }
-
-        /* Large names, no initial circles. The slot wrapper has only a hashed class name. */
-        > [class*="_slotAvatar_"] {
-            display: none;
-        }
-
-        /* Others' bubbles: 20px corners and a 6px tail at the bottom left. */
-        > .mx_EventTile_line {
-            padding: 10px 17px;
-            border-radius: 20px 20px 20px 6px;
-            color: color-mix(in srgb, var(--cpd-color-text-primary) 94%, var(--cpd-color-bg-subtle-primary));
-            animation: mx_night_in 440ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-        }
-
-        .mx_EventTile_body {
-            font-size: 16px;
-            line-height: 26px;
-        }
-
-        /* Own bubbles: the tail moves to the bottom right. */
-        &[class*="_stateOwnEvent_"] > .mx_EventTile_line {
-            border-radius: 20px 20px 6px 20px;
-            color: var(--cpd-color-text-primary);
-            animation-name: mx_night_out;
-        }
-
-        /* A bubble under a sender line that carries an ID is at least as wide as the row's limit, so the time (at the
-           bubble's right edge) always comes after the ID, even above a one-word message. */
-        --night-sender-row-max-width: 352px;
-
-        &:has(.mx_DisambiguatedProfile_mxid) > .mx_EventTile_line {
-            min-width: min(100%, var(--night-sender-row-max-width));
-        }
-
-        /* A message that continues a group has no sender line to hold its time, so the time stays in the
-           bubble's corner, where the base layout puts it. */
-        &[class*="_stateContinuation_"] > .mx_EventTile_line {
-            padding-inline-end: 60px;
-        }
-
-        /* ---- Sender line: the name, the Matrix ID and the time above the bubble, on one row ---- */
-        [class*="_slotSender_"] {
-            inset: 0;
-            margin-block-end: var(--cpd-space-1-5x);
-            /* The name starts at the bubble's edge. The row's last 56px belong to the time, so a long ID is cut off
-               before it reaches the time. */
-            padding-inline: var(--cpd-space-1-5x) var(--cpd-space-14x);
-            box-sizing: border-box;
-            /* The row is never wider than a bubble can be, so the ID is cut off inside the bubble's width. */
-            max-width: min(var(--event-tile-bubble-line-max-width), var(--night-sender-row-max-width));
-            line-height: 18px;
-        }
-
-        .mx_DisambiguatedProfile {
-            display: flex;
-            align-items: center;
-            gap: var(--cpd-space-2x);
-            min-width: 0;
-            line-height: 18px;
-        }
-
-        .mx_DisambiguatedProfile_displayName {
-            flex: none;
-            margin-inline-end: 0;
-            max-width: 100%;
-            font-size: 13px;
-            font-weight: 600;
-            line-height: inherit;
-            color: var(--cpd-color-text-secondary);
-        }
-
-        /* The Matrix ID shown beside a name that collides with another one. The line is one row: the ID gives way
-           first and ends in an ellipsis (the base bubble layout lets the line wrap, which a long ID would use). */
-        .mx_DisambiguatedProfile_mxid {
-            flex: 0 1 auto;
-            min-width: 0;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            font-family: $monospace-font-family;
-            font-size: 11px;
-            font-weight: 400;
-            line-height: inherit;
-            color: var(--tertiary-content, var(--cpd-color-text-secondary));
-        }
-
-        .mx_MessageTimestamp {
-            font-family: $monospace-font-family;
-            font-size: 11px;
-            line-height: 18px;
-            font-variant-numeric: tabular-nums;
-            color: var(--tertiary-content, var(--cpd-color-text-secondary));
-        }
-
-        /* The time sits in the row above the bubble, at its right edge, after the name and the Matrix ID. Element puts
-           it inside the bubble while the name is in the row above, so the time is only placed against the edge; the
-           name and ID come first because they start at the left. Own messages carry no name. The bubble is the
-           positioning box, so offset by the row's height. */
-        &:not([class*="_stateContinuation_"]) [class*="_slotTimestamp_"] > * {
-            inset-block: calc(-1 * var(--cpd-space-6x)) auto;
-            inset-inline: auto var(--cpd-space-1-5x);
-            height: 18px;
-            padding: 0;
-        }
-
-        &[class*="_stateOwnEvent_"]:not([class*="_stateContinuation_"]) {
-            > .mx_EventTile_line {
-                margin-block-start: var(--cpd-space-6x);
-            }
-
-            [class*="_slotTimestamp_"] > * {
-                inset-inline: auto var(--cpd-space-1-5x);
-            }
-        }
-
-        /* Read receipts sit in the list's 36px inset, to the right of the bubble. */
-        > [class*="_slotReceipt_"] {
-            inset-inline-end: calc(-1 * var(--cpd-space-7x));
-        }
-
-        &[class*="_stateLastInSection_"] {
-            margin-block-end: 0;
         }
     }
 
@@ -378,8 +219,7 @@ Please see LICENSE files in the repository root for full details.
         .mx_RoomView_body,
         .mx_RoomView .mx_MessageComposer,
         .mx_RightPanel,
-        .mx_RoomListPanel,
-        .mx_EventTile[class*="_layoutBubble_"] > .mx_EventTile_line {
+        .mx_RoomListPanel {
             animation: none;
         }
 
@@ -417,30 +257,6 @@ Please see LICENSE files in the repository root for full details.
     from {
         opacity: 0;
         transform: translateY(8px);
-    }
-
-    to {
-        opacity: 1;
-        transform: none;
-    }
-}
-
-@keyframes mx_night_in {
-    from {
-        opacity: 0;
-        transform: translateX(-12px);
-    }
-
-    to {
-        opacity: 1;
-        transform: none;
-    }
-}
-
-@keyframes mx_night_out {
-    from {
-        opacity: 0;
-        transform: translateX(12px);
     }
 
     to {

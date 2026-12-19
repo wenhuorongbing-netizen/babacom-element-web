@@ -18,7 +18,6 @@ import { Action } from "../../dispatcher/actions";
 const props = {
     id: "custom-Signal",
     name: "Signal",
-    layout: "irc" as const,
     isDark: true,
     tokens: { "--cpd-color-bg-canvas-default": "#111417" },
     checked: false,
@@ -32,7 +31,6 @@ describe("ThemePreviewViewModel", () => {
         const vm = new ThemePreviewViewModel(props);
         expect(vm.getSnapshot()).toEqual({
             name: "Signal",
-            layout: "irc",
             isDark: true,
             tokens: { "--cpd-color-bg-canvas-default": "#111417" },
             checked: false,

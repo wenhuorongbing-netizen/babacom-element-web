@@ -13,7 +13,7 @@ import config from "../config.babacom.json";
 
 interface BabaComTheme {
     name: string;
-    babacom?: { id: string; layout?: string; compact?: boolean; callLayout?: string };
+    babacom?: { id: string; callLayout?: string };
     colors?: Record<string, string>;
     // Partial: a theme overrides only some tokens, so the JSON's inferred type has optional keys.
     compound?: Partial<Record<string, string>>;
@@ -52,15 +52,6 @@ describe("BabaCom themes in config.babacom.json", () => {
         expect(config.default_theme).toBe("custom-Ember Den");
     });
 
-    it("gives each theme the message layout its spec asks for", () => {
-        expect(themes.map((t) => [t.babacom?.id, t.babacom?.layout, t.babacom?.compact])).toEqual([
-            ["ember", "group", false],
-            ["ink", "group", false],
-            ["signal", "group", false],
-            ["night", "group", false],
-        ]);
-    });
-
     it("offers only these themes in the picker", () => {
         expect((config as { custom_themes_only?: boolean }).custom_themes_only).toBe(true);
     });
@@ -89,14 +80,6 @@ describe("BabaCom themes in config.babacom.json", () => {
             // Element's older components always put white text on accent-color.
             expect(contrast(theme.colors!["accent-color"], "#FFFFFF")).toBeGreaterThanOrEqual(4.5);
         });
-    });
-
-    it("sets Night's own-message bubble in the config, readable under body text", () => {
-        const night = themes.find((t) => t.babacom?.id === "night")!;
-        const bubble = night.colors?.["own-bubble-background"];
-        expect(bubble).toMatch(/^#[0-9A-F]{6}$/i);
-        const text = night.compound?.["--cpd-color-text-primary"];
-        expect(contrast(text!, bubble!)).toBeGreaterThanOrEqual(4.5);
     });
 });
 

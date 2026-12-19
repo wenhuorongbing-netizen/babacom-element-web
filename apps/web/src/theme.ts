@@ -85,10 +85,6 @@ export type CustomTheme = {
 type BabacomTheme = {
     /** Stable id put on `<body data-babacom-theme>`, so theme stylesheets can scope rules to one theme. */
     id: string;
-    /** The message layout this theme sets while the user lets the layout follow the theme. */
-    layout?: "group" | "irc" | "bubble";
-    /** Whether the theme sets the compact Modern layout; only the `group` layout shows it. */
-    compact?: boolean;
     /** The layout a call opens in for this theme; absent keeps Element Call's own default. */
     callLayout?: "spotlight" | "grid" | "table" | "stage";
 };
@@ -163,22 +159,6 @@ export function getOrderedThemes(): ITheme[] {
         .filter((p) => !builtInThemes.includes(p))
         .sort((a, b) => collator.compare(a.name, b.name));
     return [...builtInThemes, ...customThemes];
-}
-
-/**
- * The message layout a BabaCom theme asks for, or undefined for a theme that does not say (Element's own, or a
- * custom theme without a `babacom.layout`).
- */
-export function getBabacomLayout(
-    themeId: string,
-): { layout: NonNullable<BabacomTheme["layout"]>; compact: boolean } | undefined {
-    // The "theme" setting is not always a string (unset, or answered by a test double).
-    if (typeof themeId !== "string" || !themeId.startsWith("custom-")) return undefined;
-    const theme = (SettingsStore.getValue("custom_themes") || []).find(
-        (t: CustomTheme) => t.name === themeId.slice("custom-".length),
-    );
-    if (!theme?.babacom?.layout) return undefined;
-    return { layout: theme.babacom.layout, compact: theme.babacom.compact ?? false };
 }
 
 function clearCustomTheme(): void {

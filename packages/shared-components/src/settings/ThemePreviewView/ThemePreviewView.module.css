@@ -90,14 +90,15 @@
     padding: var(--cpd-space-2x);
 }
 
+/* Modern: the name and the text stack, so the row is two lines tall. */
 .row {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--cpd-space-1-5x);
 }
 
 .time,
-.name,
 .text {
     height: 3px;
     border-radius: 1px;
@@ -109,47 +110,13 @@
 }
 
 .name {
+    height: var(--cpd-space-1x);
+    border-radius: 1px;
     background: var(--cpd-color-text-secondary);
 }
 
 .text {
     background: var(--cpd-color-text-disabled);
-}
-
-/* Modern: the name and the text stack, so the row is two lines tall. */
-.sample[data-layout="group"] .row {
-    flex-wrap: wrap;
-}
-
-.sample[data-layout="group"] .name {
-    height: var(--cpd-space-1x);
-}
-
-/* IRC: time, name and text share one line, the name in a fixed column. */
-.sample[data-layout="irc"] .timeline {
-    gap: var(--cpd-space-1-5x);
-}
-
-.sample[data-layout="irc"] .name {
-    flex: 0 0 18%;
-}
-
-/* Bubble: others on the left, the user's own on the right. */
-.sample[data-layout="bubble"] .timeline {
-    gap: var(--cpd-space-1-5x);
-}
-
-.bubble {
-    align-self: flex-start;
-    height: var(--cpd-space-3x);
-    border-radius: var(--cpd-space-2x) var(--cpd-space-2x) var(--cpd-space-2x) 2px;
-    background: var(--cpd-color-bg-subtle-primary);
-}
-
-.bubble.own {
-    align-self: flex-end;
-    border-radius: var(--cpd-space-2x) var(--cpd-space-2x) 2px var(--cpd-space-2x);
-    background: var(--cpd-color-bg-action-primary-rest);
 }
 
 .footer {

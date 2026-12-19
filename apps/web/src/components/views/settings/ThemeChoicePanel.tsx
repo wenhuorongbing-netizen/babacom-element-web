@@ -21,7 +21,6 @@ import { Action } from "../../../dispatcher/actions";
 import { useTheme } from "../../../hooks/useTheme";
 import {
     findHighContrastTheme,
-    getBabacomLayout,
     getCompoundTokens,
     getOrderedThemes,
     type CustomTheme as CustomThemeType,
@@ -123,7 +122,6 @@ function ThemeCard({ theme, checked, disabled }: ThemeCardProps): JSX.Element {
             new ThemePreviewViewModel({
                 id: theme.id,
                 name: theme.name,
-                layout: getBabacomLayout(theme.id)?.layout ?? "group",
                 isDark: theme.isDark,
                 tokens: theme.tokens,
                 checked,
