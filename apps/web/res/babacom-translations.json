@@ -398,6 +398,189 @@
     "babacom_server|member_list|online": {
         "zh-hans": "在线 — %(count)s"
     },
+    "babacom_server|members|add_role": {
+        "zh-hans": "给 %(name)s 分配身份组"
+    },
+    "babacom_server|members|empty": {
+        "zh-hans": "没有匹配的成员。"
+    },
+    "babacom_server|members|error_failed": {
+        "zh-hans": "请检查网络后重试。"
+    },
+    "babacom_server|members|error_not_allowed": {
+        "zh-hans": "你没有权限做这项修改。"
+    },
+    "babacom_server|members|error_title": {
+        "zh-hans": "没能修改身份组"
+    },
+    "babacom_server|members|list_label": {
+        "zh-hans": "服务器成员"
+    },
+    "babacom_server|members|owner": {
+        "zh-hans": "所有者"
+    },
+    "babacom_server|members|remove_role": {
+        "zh-hans": "移除 %(name)s 的 %(role)s"
+    },
+    "babacom_server|members|roles_of": {
+        "zh-hans": "%(name)s 的身份组"
+    },
+    "babacom_server|members|search_label": {
+        "zh-hans": "搜索成员"
+    },
+    "babacom_server|members|search_placeholder": {
+        "zh-hans": "名字或 Matrix ID"
+    },
+    "babacom_server|roles|color_default": {
+        "zh-hans": "默认颜色"
+    },
+    "babacom_server|roles|color_label": {
+        "zh-hans": "身份组颜色"
+    },
+    "babacom_server|roles|create": {
+        "zh-hans": "创建身份组"
+    },
+    "babacom_server|roles|delete": {
+        "zh-hans": "删除身份组"
+    },
+    "babacom_server|roles|delete_confirm": {
+        "zh-hans": "再次点击确认删除"
+    },
+    "babacom_server|roles|edit_title": {
+        "zh-hans": "编辑身份组 %(name)s"
+    },
+    "babacom_server|roles|error_failed": {
+        "zh-hans": "请检查网络后重试。"
+    },
+    "babacom_server|roles|error_name_required": {
+        "zh-hans": "请给身份组起个名字。"
+    },
+    "babacom_server|roles|error_not_allowed": {
+        "zh-hans": "你没有权限做这项修改。"
+    },
+    "babacom_server|roles|error_title": {
+        "zh-hans": "没能保存修改"
+    },
+    "babacom_server|roles|everyone": {
+        "zh-hans": "@所有人"
+    },
+    "babacom_server|roles|everyone_description": {
+        "zh-hans": "服务器里的每个成员都有这些权限，不论身份组。"
+    },
+    "babacom_server|roles|everyone_title": {
+        "zh-hans": "默认权限"
+    },
+    "babacom_server|roles|hoist_help": {
+        "zh-hans": "拥有该身份组的成员在成员列表里单独成组。"
+    },
+    "babacom_server|roles|hoist_label": {
+        "zh-hans": "在成员列表中单独显示"
+    },
+    "babacom_server|roles|inherited": {
+        "zh-hans": "由排在下面的身份组或管理员权限授予。"
+    },
+    "babacom_server|roles|list_label": {
+        "zh-hans": "身份组"
+    },
+    "babacom_server|roles|locked": {
+        "zh-hans": "你只能编辑排在你最高身份组之下的身份组。"
+    },
+    "babacom_server|roles|member_count": {
+        "zh-hans": "%(count)s 人"
+    },
+    "babacom_server|roles|move_down": {
+        "zh-hans": "下移"
+    },
+    "babacom_server|roles|move_up": {
+        "zh-hans": "上移"
+    },
+    "babacom_server|roles|name_label": {
+        "zh-hans": "身份组名称"
+    },
+    "babacom_server|roles|new_role": {
+        "zh-hans": "新身份组"
+    },
+    "babacom_server|roles|permission_administrator": {
+        "zh-hans": "管理员"
+    },
+    "babacom_server|roles|permission_administrator_help": {
+        "zh-hans": "拥有本页所有权限。请谨慎授予。"
+    },
+    "babacom_server|roles|permission_ban": {
+        "zh-hans": "封禁成员"
+    },
+    "babacom_server|roles|permission_ban_help": {
+        "zh-hans": "移出成员并禁止对方再次加入。"
+    },
+    "babacom_server|roles|permission_connect_voice": {
+        "zh-hans": "连接语音"
+    },
+    "babacom_server|roles|permission_connect_voice_help": {
+        "zh-hans": "加入语音频道。"
+    },
+    "babacom_server|roles|permission_invite": {
+        "zh-hans": "创建邀请"
+    },
+    "babacom_server|roles|permission_invite_help": {
+        "zh-hans": "邀请好友加入服务器。"
+    },
+    "babacom_server|roles|permission_kick": {
+        "zh-hans": "踢出成员"
+    },
+    "babacom_server|roles|permission_kick_help": {
+        "zh-hans": "把成员移出服务器，对方可以凭邀请重新加入。"
+    },
+    "babacom_server|roles|permission_manage_channels": {
+        "zh-hans": "管理频道"
+    },
+    "babacom_server|roles|permission_manage_channels_help": {
+        "zh-hans": "创建、重命名、移动和删除频道与分类。"
+    },
+    "babacom_server|roles|permission_manage_messages": {
+        "zh-hans": "管理消息"
+    },
+    "babacom_server|roles|permission_manage_messages_help": {
+        "zh-hans": "删除他人的消息，置顶消息。"
+    },
+    "babacom_server|roles|permission_manage_roles": {
+        "zh-hans": "管理身份组"
+    },
+    "babacom_server|roles|permission_manage_roles_help": {
+        "zh-hans": "创建和编辑排在自己最高身份组之下的身份组，并分配给成员。"
+    },
+    "babacom_server|roles|permission_manage_server": {
+        "zh-hans": "管理服务器"
+    },
+    "babacom_server|roles|permission_manage_server_help": {
+        "zh-hans": "修改服务器名称、图标和简介。"
+    },
+    "babacom_server|roles|permission_mention_everyone": {
+        "zh-hans": "@所有人"
+    },
+    "babacom_server|roles|permission_mention_everyone_help": {
+        "zh-hans": "一次提醒频道里的所有成员。"
+    },
+    "babacom_server|roles|permission_send_messages": {
+        "zh-hans": "发送消息"
+    },
+    "babacom_server|roles|permission_send_messages_help": {
+        "zh-hans": "在文字频道里发言。"
+    },
+    "babacom_server|roles|permissions_title": {
+        "zh-hans": "权限"
+    },
+    "babacom_server|settings|members": {
+        "zh-hans": "成员"
+    },
+    "babacom_server|settings|overview": {
+        "zh-hans": "概况"
+    },
+    "babacom_server|settings|roles": {
+        "zh-hans": "身份组"
+    },
+    "babacom_server|settings|title": {
+        "zh-hans": "%(serverName)s 设置"
+    },
     "babacom_server|sidebar|channel_mentions": {
         "zh-hans": "%(name)s，%(count)s 条提及未读"
     },
