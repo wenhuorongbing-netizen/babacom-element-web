@@ -719,15 +719,9 @@ export class RegistrationTokenAuthEntry extends React.Component<IAuthEntryProps,
 
         let errorSection;
         if (this.props.errorText) {
-            // Synapse rejects a mistyped, used-up, expired or deleted token with M_UNAUTHORIZED and an English
-            // message, so show our own translated text for it instead.
-            const errorText =
-                this.props.errorCode === "M_UNAUTHORIZED"
-                    ? _t("auth|uia|registration_token_invalid")
-                    : this.props.errorText;
             errorSection = (
                 <div className="error" role="alert">
-                    {errorText}
+                    {this.props.errorText}
                 </div>
             );
         }

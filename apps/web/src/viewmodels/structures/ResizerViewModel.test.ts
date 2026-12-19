@@ -16,6 +16,7 @@ import { type PanelImperativeHandle } from "@element-hq/web-shared-components";
 import { ResizerViewModel } from "./ResizerViewModel";
 import SettingsStore from "../../settings/SettingsStore";
 import { SettingLevel } from "../../settings/SettingLevel";
+import { CallStore } from "../../stores/CallStore";
 
 /** The pointer handlers only read where the pointer is, so that is all a test has to give them. */
 const pointerAt = (x: number, y: number) => ({ clientX: x, clientY: y }) as PointerEvent;
@@ -29,7 +30,7 @@ describe("LeftPanelResizerViewModel", () => {
     describe("Initial state is correct", () => {
         it("should have correct initial state when panel was previously collapsed", () => {
             SettingsStore.setValue("RoomList.isPanelCollapsed", null, SettingLevel.DEVICE, true);
-            const vm = new ResizerViewModel();
+            const vm = new ResizerViewModel(CallStore.instance);
             expect(vm.getSnapshot()).toStrictEqual({
                 isCollapsed: true,
                 initialSize: 0,
@@ -38,7 +39,7 @@ describe("LeftPanelResizerViewModel", () => {
 
         it("should have correct initial state when panel was previously resized", () => {
             SettingsStore.setValue("RoomList.panelSize", null, SettingLevel.DEVICE, 34);
-            const vm = new ResizerViewModel();
+            const vm = new ResizerViewModel(CallStore.instance);
             expect(vm.getSnapshot()).toStrictEqual({
                 isCollapsed: false,
                 initialSize: 34,
@@ -46,7 +47,7 @@ describe("LeftPanelResizerViewModel", () => {
         });
 
         it("should have correct initial state when panel was neither resized nor collapsed", () => {
-            const vm = new ResizerViewModel();
+            const vm = new ResizerViewModel(CallStore.instance);
             expect(vm.getSnapshot()).toStrictEqual({
                 isCollapsed: false,
                 initialSize: undefined,
@@ -55,7 +56,7 @@ describe("LeftPanelResizerViewModel", () => {
     });
 
     it("should update isCollapsed on onLeftPanelResized()", async () => {
-        const vm = new ResizerViewModel();
+        const vm = new ResizerViewModel(CallStore.instance);
         vm.onLeftPanelResize({ inPixels: 100, asPercentage: 6 });
         await waitFor(() => {
             expect(vm.getSnapshot().isCollapsed).toStrictEqual(false);
@@ -67,7 +68,7 @@ describe("LeftPanelResizerViewModel", () => {
     });
 
     it("should noop on click when handle is not yet set", () => {
-        const vm = new ResizerViewModel();
+        const vm = new ResizerViewModel(CallStore.instance);
         expect(() => {
             // Click
             vm.onPointerDown(pointerAt(100, 100));
@@ -76,7 +77,7 @@ describe("LeftPanelResizerViewModel", () => {
     });
 
     it("should noop on mouse drag", () => {
-        const vm = new ResizerViewModel();
+        const vm = new ResizerViewModel(CallStore.instance);
         SettingsStore.setValue("RoomList.panelSize", null, SettingLevel.DEVICE, 34);
         const mockHandle = {
             resize: vi.fn(),
@@ -97,7 +98,7 @@ describe("LeftPanelResizerViewModel", () => {
     });
 
     it("should expand panel when a click wanders a little", () => {
-        const vm = new ResizerViewModel();
+        const vm = new ResizerViewModel(CallStore.instance);
         SettingsStore.setValue("RoomList.panelSize", null, SettingLevel.DEVICE, 34);
         const mockHandle = {
             resize: vi.fn(),
@@ -115,7 +116,7 @@ describe("LeftPanelResizerViewModel", () => {
     });
 
     it("should expand panel on a click that follows moving across the separator", () => {
-        const vm = new ResizerViewModel();
+        const vm = new ResizerViewModel(CallStore.instance);
         SettingsStore.setValue("RoomList.panelSize", null, SettingLevel.DEVICE, 34);
         const mockHandle = {
             resize: vi.fn(),
@@ -134,7 +135,7 @@ describe("LeftPanelResizerViewModel", () => {
 
     describe("should expand panel on double click when panel is collapsed", () => {
         it("to last non-zero width that the user set", () => {
-            const vm = new ResizerViewModel();
+            const vm = new ResizerViewModel(CallStore.instance);
             SettingsStore.setValue("RoomList.panelSize", null, SettingLevel.DEVICE, 34);
             const mockHandle = {
                 resize: vi.fn(),
@@ -149,7 +150,7 @@ describe("LeftPanelResizerViewModel", () => {
         });
 
         it("to maximum size of the panel", () => {
-            const vm = new ResizerViewModel();
+            const vm = new ResizerViewModel(CallStore.instance);
             const mockHandle = {
                 resize: vi.fn(),
                 isCollapsed: vi.fn().mockReturnValue(true),
@@ -164,7 +165,7 @@ describe("LeftPanelResizerViewModel", () => {
     });
 
     it("should collapse panel on click when panel is expanded", () => {
-        const vm = new ResizerViewModel();
+        const vm = new ResizerViewModel(CallStore.instance);
         const mockHandle = {
             collapse: vi.fn(),
             isCollapsed: vi.fn().mockReturnValue(false),
@@ -176,7 +177,7 @@ describe("LeftPanelResizerViewModel", () => {
     });
 
     it("should ignore first resized event", () => {
-        const vm = new ResizerViewModel();
+        const vm = new ResizerViewModel(CallStore.instance);
         const mockHandle = {
             resize: vi.fn(),
             getSize: vi.fn().mockReturnValue(0),
