@@ -118,5 +118,14 @@ export const AboveOwnRole: Story = {
         },
     },
 };
-export const ConfirmingDelete: Story = { args: { editor: { ...meta.args.editor, confirmingDelete: true } } };
+// A short permission list keeps the delete confirmation inside the screenshot.
+export const ConfirmingDelete: Story = {
+    args: {
+        editor: {
+            ...meta.args.editor,
+            permissions: meta.args.editor.permissions.slice(0, 2),
+            confirmingDelete: true,
+        },
+    },
+};
 export const Failed: Story = { args: { error: "notAllowed" } };
