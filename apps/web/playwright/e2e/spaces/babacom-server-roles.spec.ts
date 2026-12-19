@@ -104,11 +104,15 @@ test.describe("BabaCom server roles", () => {
         await channelDialog.getByRole("textbox", { name: "Channel name" }).fill("bob-room");
         await channelDialog.getByRole("button", { name: "Create channel" }).click();
         await expect(channelDialog).toHaveCount(0);
-        await expect(
-            page
-                .getByRole("navigation", { name: `${SERVER} channels` })
-                .getByRole("button", { name: "bob-room", exact: true }),
-        ).toBeVisible();
+        await expect(bobChannels.getByRole("button", { name: "bob-room", exact: true })).toBeVisible();
+        // Alice's settings dialog hides her sidebar from the accessibility tree, so check her client joined it
+        await expect
+            .poll(() =>
+                app.client.evaluate((client) =>
+                    client.getRooms().some((room) => room.name === "bob-room" && room.getMyMembership() === "join"),
+                ),
+            )
+            .toBe(true);
 
         // Taking the role away takes the permission with it
         await dialog.getByRole("button", { name: "Remove Mods from Bob" }).click();
