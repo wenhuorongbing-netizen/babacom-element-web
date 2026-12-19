@@ -34,6 +34,7 @@ async function openSettings(page: Page, tab: "Roles" | "Members") {
 test.describe("BabaCom server roles", () => {
     test("a role gives a member a permission until it is taken away, and higher roles stay out of reach", async ({
         page,
+        user: _user,
         app,
         homeserver,
         browser,
