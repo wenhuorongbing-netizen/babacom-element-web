@@ -64,7 +64,7 @@ describe("CreateChannelViewModel", () => {
         vm.setName("  Game Night ");
         await vm.submit();
         expect(nextChannelOrder).toHaveBeenCalledWith(space, "cat");
-        expect(createChannel).toHaveBeenCalledWith(client, "!space:x", "game-night", "text", "cat", "t");
+        expect(createChannel).toHaveBeenCalledWith(client, "!space:x", "game-night", "text", "cat", { order: "t" });
         expect(onCreated).toHaveBeenCalledWith("!new:x", expect.any(String));
     });
 
@@ -73,7 +73,7 @@ describe("CreateChannelViewModel", () => {
         vm.setKind("voice");
         vm.setName(" Game Night ");
         await vm.submit();
-        expect(createChannel).toHaveBeenCalledWith(client, "!space:x", "Game Night", "voice", "cat", "t");
+        expect(createChannel).toHaveBeenCalledWith(client, "!space:x", "Game Night", "voice", "cat", { order: "t" });
     });
 
     it("shows a failure and lets the person try again", async () => {

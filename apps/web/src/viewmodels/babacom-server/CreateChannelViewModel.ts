@@ -61,7 +61,7 @@ export class CreateChannelViewModel
             const { client, spaceId, categoryId } = this.props;
             const space = client.getRoom(spaceId);
             const order = space ? nextChannelOrder(space, categoryId) : undefined;
-            const roomId = await createChannel(client, spaceId, name, kind, categoryId, order);
+            const roomId = await createChannel(client, spaceId, name, kind, categoryId, { order });
             this.props.onCreated(roomId, kind);
         } catch (error) {
             logger.error("Could not create a BabaCom channel", error);

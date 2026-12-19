@@ -24,6 +24,10 @@ import { KnownMembership } from "matrix-js-sdk/src/types";
 import SdkConfig from "../../SdkConfig";
 import { ServerAutoJoin } from "./ServerAutoJoin";
 import { SERVER_EVENT_TYPE } from "./serverEvents";
+import { DEFAULT_PERMISSION_LEVELS, serverPowerLevels } from "./serverPermissions";
+import { syncServerChannels } from "./writeRoles";
+
+vi.mock("./writeRoles", () => ({ syncServerChannels: vi.fn(async () => ({ updated: 0, failed: 0 })) }));
 
 function stateEvent(type: string, stateKey: string, content: object, roomId = "!server:example.org"): MatrixEvent {
     return {
@@ -34,7 +38,11 @@ function stateEvent(type: string, stateKey: string, content: object, roomId = "!
     } as unknown as MatrixEvent;
 }
 
-function room(roomId: string, membership: string, { isServer = false, children = [] as MatrixEvent[] } = {}): Room {
+function room(
+    roomId: string,
+    membership: string,
+    { isServer = false, children = [] as MatrixEvent[], levels = {} as object } = {},
+): Room {
     return {
         roomId,
         isSpaceRoom: () => isServer,
@@ -42,6 +50,7 @@ function room(roomId: string, membership: string, { isServer = false, children =
         currentState: {
             getStateEvents: (type: string, stateKey?: string) => {
                 if (type === EventType.SpaceChild) return children;
+                if (type === EventType.RoomPowerLevels) return stateEvent(type, "", levels);
                 if (type === SERVER_EVENT_TYPE && stateKey === "" && isServer) return stateEvent(type, "", {});
                 return stateKey === undefined ? [] : null;
             },
@@ -64,8 +73,10 @@ describe("ServerAutoJoin", () => {
             getRooms: () => [...rooms.values()],
             getRoom: (roomId: string) => rooms.get(roomId) ?? null,
             joinRoom: vi.fn(async () => ({})),
+            getSafeUserId: () => "@me:example.org",
         }) as unknown as MatrixClient & EventEmitter;
         autoJoin = new ServerAutoJoin();
+        vi.mocked(syncServerChannels).mockClear();
     });
 
     afterEach(() => {
@@ -124,6 +135,28 @@ describe("ServerAutoJoin", () => {
         expect(client.joinRoom).not.toHaveBeenCalled();
         client.emit(ClientEvent.Sync, SyncState.Prepared, null);
         expect(client.joinRoom).toHaveBeenCalledWith("!general:example.org", { viaServers: ["example.org"] });
+    });
+
+    it("checks the channels' levels on the first sync when the user manages roles", () => {
+        const levels = (myLevel: number): object =>
+            serverPowerLevels(
+                {},
+                {
+                    users: { "@me:example.org": myLevel },
+                    permissions: { ...DEFAULT_PERMISSION_LEVELS, manage_roles: 98 },
+                    initialised: true,
+                },
+            );
+        const manager = room("!managed:example.org", KnownMembership.Join, { isServer: true, levels: levels(98) });
+        const member = room("!member:example.org", KnownMembership.Join, { isServer: true, levels: levels(97) });
+        const old = room("!old:example.org", KnownMembership.Join, { isServer: true, levels: { users: {} } });
+        for (const r of [manager, member, old]) rooms.set(r.roomId, r);
+
+        autoJoin.start(client);
+        client.emit(ClientEvent.Sync, SyncState.Prepared, null);
+
+        expect(syncServerChannels).toHaveBeenCalledTimes(1);
+        expect(vi.mocked(syncServerChannels).mock.calls[0][1]).toBe(manager);
     });
 
     it("leaves ordinary spaces and servers the user has not joined alone", () => {
