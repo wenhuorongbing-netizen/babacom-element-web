@@ -25,12 +25,12 @@ import { type ServerChannel, getServerChannels } from "../../babacom/server/serv
 import { type Call, CallEvent } from "../../models/Call";
 import { CallStore, CallStoreEvent } from "../../stores/CallStore";
 import { RoomNotificationStateStore } from "../../stores/notifications/RoomNotificationStateStore";
-import { NotificationStateEvents } from "../../stores/notifications/NotificationState";
-import { type RoomNotificationState } from "../../stores/notifications/RoomNotificationState";
 import { type RoomViewStore } from "../../stores/RoomViewStore";
 import { OwnProfileStore } from "../../stores/OwnProfileStore";
 import { UPDATE_EVENT } from "../../stores/AsyncStore";
-import { mediaFromMxc } from "../../customisations/Media";
+import { RoomNotificationWatcher } from "./RoomNotificationWatcher";
+import { badgeFields, roomBadge } from "./roomBadge";
+import { ownSidebarUser, thumbnailFromMxc } from "./sidebarProfile";
 
 /** Where the sidebar sends people; the real app opens dialogs and rooms, tests record the calls. */
 export interface ServerSidebarNavigation {
@@ -84,7 +84,7 @@ export class ServerSidebarViewModel
     implements ServerSidebarViewModelContract
 {
     private collapsed: Set<string>;
-    private watchedNotifications = new Map<string, RoomNotificationState>();
+    private notifications = new RoomNotificationWatcher(() => this.refresh());
     private watchedCalls = new Map<string, Call>();
 
     public constructor(props: Props) {
@@ -130,11 +130,7 @@ export class ServerSidebarViewModel
             categories,
             canManageChannels: space.currentState.maySendStateEvent(EventType.SpaceChild, userId),
             canInvite: space.canInvite(userId),
-            user: {
-                id: userId,
-                name: OwnProfileStore.instance.displayName || userId,
-                avatarUrl: OwnProfileStore.instance.getHttpAvatarUrl(USER_AVATAR_PX) ?? undefined,
-            },
+            user: ownSidebarUser(client, USER_AVATAR_PX),
         };
     }
 
@@ -148,8 +144,7 @@ export class ServerSidebarViewModel
             name: room.name,
             kind,
             selected: room.roomId === openRoomId,
-            unread: notification.isUnread,
-            mentions: notification.isMention ? notification.count : 0,
+            ...badgeFields(roomBadge(notification, false)),
             participants: kind === "voice" ? ServerSidebarViewModel.participants(room) : [],
         };
     }
@@ -157,14 +152,11 @@ export class ServerSidebarViewModel
     private static participants(room: Room): ServerSidebarParticipant[] {
         const call = CallStore.instance.getCall(room.roomId);
         if (!call) return [];
-        return [...call.participants.keys()].map((member) => {
-            const mxc = member.getMxcAvatarUrl();
-            return {
-                id: member.userId,
-                name: member.rawDisplayName || member.userId,
-                avatarUrl: mxc ? (mediaFromMxc(mxc).getSquareThumbnailHttp(AVATAR_PX) ?? undefined) : undefined,
-            };
-        });
+        return [...call.participants.keys()].map((member) => ({
+            id: member.userId,
+            name: member.rawDisplayName || member.userId,
+            avatarUrl: thumbnailFromMxc(member.getMxcAvatarUrl(), AVATAR_PX),
+        }));
     }
 
     /** Rebuild the list and follow the unread state and calls of the channels now in it. */
@@ -175,13 +167,8 @@ export class ServerSidebarViewModel
     };
 
     private watchChannels(channels: ServerChannel[]): void {
+        this.notifications.watch(channels.map((c) => c.room));
         const roomIds = new Set(channels.map((c) => c.room.roomId));
-        for (const [roomId, state] of this.watchedNotifications) {
-            if (!roomIds.has(roomId)) {
-                state.off(NotificationStateEvents.Update, this.refresh);
-                this.watchedNotifications.delete(roomId);
-            }
-        }
         for (const [roomId, call] of this.watchedCalls) {
             if (!roomIds.has(roomId) || CallStore.instance.getCall(roomId) !== call) {
                 call.off(CallEvent.Participants, this.refresh);
@@ -189,11 +176,6 @@ export class ServerSidebarViewModel
             }
         }
         for (const { room } of channels) {
-            if (!this.watchedNotifications.has(room.roomId)) {
-                const state = RoomNotificationStateStore.instance.getRoomState(room);
-                state.on(NotificationStateEvents.Update, this.refresh);
-                this.watchedNotifications.set(room.roomId, state);
-            }
             const call = CallStore.instance.getCall(room.roomId);
             if (call && !this.watchedCalls.has(room.roomId)) {
                 call.on(CallEvent.Participants, this.refresh);
