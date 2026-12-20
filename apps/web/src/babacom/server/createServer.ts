@@ -17,7 +17,7 @@ import {
     RoomType,
     Visibility,
 } from "matrix-js-sdk/src/matrix";
-import { type SpaceChildEventContent } from "matrix-js-sdk/src/types";
+import { type RoomPowerLevelsEventContent, type SpaceChildEventContent } from "matrix-js-sdk/src/types";
 import { secureRandomString } from "matrix-js-sdk/src/randomstring";
 
 import { ElementCallMemberEventType } from "../../call-types";
@@ -34,6 +34,14 @@ import {
     SERVER_EVENT_TYPE,
     SERVER_ROOM_VERSION,
 } from "./serverEvents";
+import {
+    DEFAULT_PERMISSION_LEVELS,
+    OWNER_LEVEL,
+    channelPowerLevels,
+    readLedger,
+    serverPowerLevels,
+    userLevel,
+} from "./serverPermissions";
 
 /** The names given to what a new server starts with, already translated. */
 export interface StarterNames {
@@ -92,6 +100,11 @@ export async function createServer(
         initialState.push({ type: EventType.RoomAvatar, state_key: "", content: { url } });
     }
 
+    // The owner alone at first, with the default permissions for everyone else
+    const serverLevels = serverPowerLevels(
+        {},
+        { users: { [client.getSafeUserId()]: OWNER_LEVEL }, permissions: DEFAULT_PERMISSION_LEVELS, initialised: true },
+    );
     const { room_id: spaceId } = await client.createRoom({
         name: name.trim(),
         preset: Preset.PublicChat,
@@ -99,21 +112,30 @@ export async function createServer(
         visibility: Visibility.Private,
         room_version: SERVER_ROOM_VERSION,
         creation_content: { type: RoomType.Space },
-        power_level_content_override: {
-            // Only the owner writes to the space timeline; members never see it
-            events_default: 100,
-            invite: 0,
-        },
+        power_level_content_override: serverLevels,
         initial_state: initialState,
     });
 
-    const textChannelId = await createChannel(client, spaceId, names.textChannel, "text", textCategory.id);
-    const voiceChannelId = await createChannel(client, spaceId, names.voiceChannel, "voice", voiceCategory.id);
+    const textChannelId = await createChannel(client, spaceId, names.textChannel, "text", textCategory.id, {
+        serverLevels,
+    });
+    const voiceChannelId = await createChannel(client, spaceId, names.voiceChannel, "voice", voiceCategory.id, {
+        serverLevels,
+    });
     return { spaceId, textChannelId, voiceChannelId };
 }
 
+/** Optional settings of {@link createChannel}. */
+export interface CreateChannelOptions {
+    /** Where the channel goes in its category. */
+    order?: string;
+    /** The server's power levels, when the server was just created and sync has not caught up. */
+    serverLevels?: RoomPowerLevelsEventContent;
+}
+
 /**
- * Create a channel in a server and list it in the given category.
+ * Create a channel in a server and list it in the given category. The channel takes its power levels from the
+ * server's roles; whoever creates it ends up at their level in the server, not as the channel's owner.
  *
  * @returns The new channel's room ID.
  */
@@ -123,18 +145,32 @@ export async function createChannel(
     name: string,
     kind: ChannelKind,
     categoryId: string,
-    order = FIRST_CHANNEL_ORDER,
+    { order = FIRST_CHANNEL_ORDER, serverLevels }: CreateChannelOptions = {},
 ): Promise<string> {
     const via = [client.getDomain()!];
+    const userId = client.getSafeUserId();
+    const server =
+        serverLevels ??
+        client
+            .getRoom(spaceId)
+            ?.currentState.getStateEvents(EventType.RoomPowerLevels, "")
+            ?.getContent<RoomPowerLevelsEventContent>() ??
+        {};
+    const base: RoomPowerLevelsEventContent = {
+        // Anyone in the channel can join its call
+        events: { ...DEFAULT_EVENTS_POWER_LEVEL, [ElementCallMemberEventType.name]: 0 },
+    };
+    const withRoles = readLedger(server).initialised;
+    let levels = withRoles ? channelPowerLevels(base, server) : base;
+    // The creator needs the top level while the room is set up
+    const creatorLevels = withRoles ? { ...levels, users: { ...levels.users, [userId]: OWNER_LEVEL } } : levels;
+
     const { room_id: roomId } = await client.createRoom({
         name: name.trim(),
         preset: Preset.PrivateChat,
         visibility: Visibility.Private,
         room_version: SERVER_ROOM_VERSION,
-        power_level_content_override: {
-            // Anyone in the channel can join its call
-            events: { ...DEFAULT_EVENTS_POWER_LEVEL, [ElementCallMemberEventType.name]: 0 },
-        },
+        power_level_content_override: creatorLevels,
         initial_state: [
             { type: EventType.SpaceParent, state_key: spaceId, content: { via, canonical: true } },
             {
@@ -152,5 +188,10 @@ export async function createChannel(
     // The category field is BabaCom's own addition to the child event
     const child = { via, suggested: true, order, [CHILD_CATEGORY_FIELD]: categoryId } as SpaceChildEventContent;
     await client.sendStateEvent(spaceId, EventType.SpaceChild, child, roomId);
+    if (withRoles && userLevel(server, userId) < OWNER_LEVEL) {
+        // Step down to the creator's level in the server now the room is ready
+        levels = channelPowerLevels(creatorLevels, server);
+        await client.sendStateEvent(roomId, EventType.RoomPowerLevels, levels, "");
+    }
     return roomId;
 }
