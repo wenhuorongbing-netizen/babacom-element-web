@@ -43,7 +43,8 @@ export class LiveKitJwtServiceContainer extends GenericContainer {
             LIVEKIT_URL: opts.livekitUrl,
             LIVEKIT_KEY: LIVEKIT_API_KEY,
             LIVEKIT_SECRET: LIVEKIT_API_SECRET,
-            LIVEKIT_FULL_ACCESS_HOMESERVERS: opts.babacomArbiter ? opts.homeserverServerName : "*",
+            // The BabaCom service (upstream v0.11.0 and later) ignores this variable and uses the app service below.
+            ...(!opts.babacomArbiter && { LIVEKIT_FULL_ACCESS_HOMESERVERS: "*" }),
             LIVEKIT_INSECURE_SKIP_VERIFY_TLS: "YES_I_KNOW_WHAT_I_AM_DOING",
             // Used for delayed-leave delegation calls; skips .well-known discovery for our server name.
             LIVEKIT_CS_API_URL_OVERRIDES: `${opts.homeserverServerName}=${opts.homeserverInternalUrl}`,
