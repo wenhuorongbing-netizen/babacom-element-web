@@ -17,8 +17,9 @@ import {
     type ICreateRoomOpts,
     type MatrixClient,
 } from "matrix-js-sdk/src/matrix";
+import { type RoomPowerLevelsEventContent } from "matrix-js-sdk/src/types";
 
-import { createServer } from "./createServer";
+import { createChannel, createServer } from "./createServer";
 import {
     CATEGORIES_EVENT_TYPE,
     CHANNEL_EVENT_TYPE,
@@ -27,6 +28,7 @@ import {
     SERVER_ROOM_VERSION,
     type CategoriesEventContent,
 } from "./serverEvents";
+import { OWNER_LEVEL, permissionKey, readLedger, serverPowerLevels } from "./serverPermissions";
 
 const NAMES = { textCategory: "Text", voiceCategory: "Voice", textChannel: "general", voiceChannel: "Lounge" };
 
@@ -48,6 +50,8 @@ describe("createServer", () => {
             createRoom,
             sendStateEvent,
             getDomain: () => "example.org",
+            getSafeUserId: () => "@owner:example.org",
+            getRoom: () => null,
             uploadContent: vi.fn(async () => ({ content_uri: "mxc://example.org/icon" })),
         } as unknown as MatrixClient;
     });
@@ -111,6 +115,29 @@ describe("createServer", () => {
         );
     });
 
+    it("gives the owner the top level and everyone else the default permissions", async () => {
+        await createServer(client, "Friday games", NAMES);
+        const space: ICreateRoomOpts = createRoom.mock.calls[0][0];
+        const ledger = readLedger(space.power_level_content_override!);
+        expect(ledger.initialised).toBe(true);
+        expect(ledger.users).toEqual({ "@owner:example.org": OWNER_LEVEL });
+        expect(space.power_level_content_override).toMatchObject({ events_default: OWNER_LEVEL, invite: 0, kick: 100 });
+
+        // Channels share the server's levels; the owner made them, so nothing is sent afterwards
+        const text: ICreateRoomOpts = createRoom.mock.calls[1][0];
+        expect(text.power_level_content_override).toMatchObject({
+            users: { "@owner:example.org": OWNER_LEVEL },
+            events_default: 0,
+            events: { [EventType.RoomName]: OWNER_LEVEL, "org.matrix.msc3401.call.member": 0 },
+        });
+        expect(sendStateEvent).not.toHaveBeenCalledWith(
+            expect.anything(),
+            EventType.RoomPowerLevels,
+            expect.anything(),
+            "",
+        );
+    });
+
     it("uploads the icon and sets it as the server avatar", async () => {
         const icon = new File(["png"], "icon.png", { type: "image/png" });
         await createServer(client, "Friday games", NAMES, icon);
@@ -123,5 +150,75 @@ describe("createServer", () => {
         await expect(createServer(client, "Friday games", NAMES)).rejects.toThrow("M_LIMIT_EXCEEDED");
         expect(createRoom).toHaveBeenCalledTimes(1);
         expect(sendStateEvent).not.toHaveBeenCalled();
+    });
+});
+
+describe("createChannel", () => {
+    const server = serverPowerLevels(
+        {},
+        {
+            users: { "@owner:example.org": OWNER_LEVEL, "@mod:example.org": 97 },
+            permissions: {
+                administrator: 100,
+                manage_server: 100,
+                manage_channels: 97,
+                manage_roles: 100,
+                kick: 100,
+                ban: 100,
+                invite: 0,
+                manage_messages: 100,
+                mention_everyone: 100,
+                send_messages: 0,
+                connect_voice: 0,
+            },
+            initialised: true,
+        },
+    );
+
+    it("lets a member with a role create a channel, then drops them to their level in the server", async () => {
+        const createRoom = vi.fn(async (_opts: ICreateRoomOpts) => ({ room_id: "!new:example.org" }));
+        const sendStateEvent = vi.fn(async (..._args: unknown[]) => ({ event_id: "$e" }));
+        const client = {
+            createRoom,
+            sendStateEvent,
+            getDomain: () => "example.org",
+            getSafeUserId: () => "@mod:example.org",
+            getRoom: () => ({ currentState: { getStateEvents: () => ({ getContent: () => server }) } }),
+        } as unknown as MatrixClient;
+
+        await createChannel(client, "!space:example.org", "games", "text", "cat");
+
+        const created: ICreateRoomOpts = createRoom.mock.calls[0][0];
+        expect(created.power_level_content_override?.users).toEqual({
+            "@owner:example.org": OWNER_LEVEL,
+            "@mod:example.org": OWNER_LEVEL,
+        });
+        const [roomId, type, levels] = sendStateEvent.mock.calls.at(-1)! as [
+            string,
+            string,
+            RoomPowerLevelsEventContent,
+        ];
+        expect([roomId, type]).toEqual(["!new:example.org", EventType.RoomPowerLevels]);
+        expect(levels.users).toEqual({ "@owner:example.org": OWNER_LEVEL, "@mod:example.org": 97 });
+        expect(levels.events![EventType.RoomName]).toBe(97);
+        expect(levels.events![permissionKey("kick")]).toBeUndefined();
+    });
+
+    it("keeps Element's levels in a server made before roles", async () => {
+        const createRoom = vi.fn(async (_opts: ICreateRoomOpts) => ({ room_id: "!new:example.org" }));
+        const sendStateEvent = vi.fn(async (..._args: unknown[]) => ({ event_id: "$e" }));
+        const client = {
+            createRoom,
+            sendStateEvent,
+            getDomain: () => "example.org",
+            getSafeUserId: () => "@owner:example.org",
+            getRoom: () => ({ currentState: { getStateEvents: () => ({ getContent: () => ({ users: {} }) }) } }),
+        } as unknown as MatrixClient;
+
+        await createChannel(client, "!space:example.org", "games", "text", "cat");
+
+        const created: ICreateRoomOpts = createRoom.mock.calls[0][0];
+        expect(created.power_level_content_override?.users).toBeUndefined();
+        expect(sendStateEvent).toHaveBeenCalledTimes(1);
     });
 });

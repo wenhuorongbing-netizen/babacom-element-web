@@ -413,6 +413,15 @@
             "offline": "Offline — %(count)s",
             "online": "Online — %(count)s"
         },
+        "roles": {
+            "new_role": "new role"
+        },
+        "settings": {
+            "members": "Members",
+            "overview": "Overview",
+            "roles": "Roles",
+            "title": "%(serverName)s settings"
+        },
         "starter": {
             "text_category": "Text channels",
             "text_channel": "general",

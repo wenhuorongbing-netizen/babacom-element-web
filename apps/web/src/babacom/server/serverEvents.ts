@@ -51,3 +51,45 @@ export type ChannelKind = "text" | "voice";
 export interface ChannelEventContent {
     kind: ChannelKind;
 }
+
+/**
+ * State event in a server listing its roles from the highest to the lowest, without the built-in @everyone role.
+ * State key "". It only names, colours and orders the roles; what each role may do lives in the server's
+ * `m.room.power_levels`, which Matrix enforces.
+ */
+export const ROLES_EVENT_TYPE = "com.babacom.roles";
+
+/**
+ * State event in a server listing the roles one member holds. State key from {@link memberRolesStateKey}. Like the
+ * role list it is for display: the member's power level is what Matrix enforces.
+ */
+export const MEMBER_ROLES_EVENT_TYPE = "com.babacom.member_roles";
+
+/**
+ * The state key of a member's {@link MEMBER_ROLES_EVENT_TYPE} event. It cannot be the bare user ID, because Matrix
+ * only lets a user send a state key starting with "@" for themself.
+ */
+export function memberRolesStateKey(userId: string): string {
+    return `member:${userId}`;
+}
+
+/** One role of a server. */
+export interface ServerRole {
+    /** Stable id, so renaming or moving a role keeps who holds it. */
+    id: string;
+    name: string;
+    /** Name colour as "#rrggbb", or null for the default colour. */
+    color: string | null;
+    /** Whether the member list shows the role's members in a group of their own. */
+    hoist: boolean;
+}
+
+/** Content of {@link ROLES_EVENT_TYPE}. */
+export interface RolesEventContent {
+    roles: ServerRole[];
+}
+
+/** Content of {@link MEMBER_ROLES_EVENT_TYPE}. */
+export interface MemberRolesEventContent {
+    roles: string[];
+}

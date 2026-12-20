@@ -25,6 +25,8 @@ import { type ButtonEvent } from "../components/views/elements/AccessibleButton"
 import PosthogTrackers from "../PosthogTrackers";
 import { showAddExistingSubspace, showCreateNewRoom } from "./space";
 import { SDKContextClass } from "../contexts/SDKContextClass";
+import { ServerSettingsDialog } from "../components/views/dialogs/babacom/ServerSettingsDialog";
+import { isBabacomServer } from "../babacom/server/serverState";
 
 /**
  * Auxiliary class to listen for dialog opening over the dispatcher and
@@ -92,6 +94,17 @@ export class DialogOpener {
                 );
                 break;
             case Action.OpenSpaceSettings:
+                if (isBabacomServer(payload.space)) {
+                    // BabaCom servers get Discord-style settings with roles instead of Element's power levels
+                    Modal.createDialog(
+                        ServerSettingsDialog,
+                        { client: payload.space.client, space: payload.space },
+                        /*className=*/ undefined,
+                        /*isPriority=*/ false,
+                        /*isStatic=*/ true,
+                    );
+                    break;
+                }
                 Modal.createDialog(
                     SpaceSettingsDialog,
                     {

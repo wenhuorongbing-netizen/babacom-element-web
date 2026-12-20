@@ -15,11 +15,13 @@ import {
     type MatrixEvent,
     type Room,
 } from "matrix-js-sdk/src/matrix";
-import { KnownMembership } from "matrix-js-sdk/src/types";
+import { KnownMembership, type RoomPowerLevelsEventContent } from "matrix-js-sdk/src/types";
 import { logger } from "matrix-js-sdk/src/logger";
 
 import { isBabacomServer, serversEnabled } from "./serverState";
 import { SERVER_EVENT_TYPE } from "./serverEvents";
+import { holds, readLedger } from "./serverPermissions";
+import { syncServerChannels } from "./writeRoles";
 
 /**
  * Puts members of a BabaCom server into all of its channels, as on Discord: joining a server shows every channel,
@@ -61,8 +63,30 @@ export class ServerAutoJoin {
     private onSync = (state: SyncState, prevState: SyncState | null): void => {
         // Catch up once per start, for servers joined on another device or while this one was closed
         if (state !== SyncState.Prepared || prevState !== null) return;
-        for (const room of this.client?.getRooms() ?? []) this.joinChannels(room);
+        for (const room of this.client?.getRooms() ?? []) {
+            this.joinChannels(room);
+            this.repairChannels(room);
+        }
     };
+
+    /**
+     * Bring the channels' power levels in line with the server's, in case a roles change was cut off before every
+     * channel was updated. Only someone who manages roles does this; it changes nothing when the channels match.
+     */
+    private repairChannels(server: Room): void {
+        const client = this.client;
+        if (!client || !isBabacomServer(server) || server.getMyMembership() !== KnownMembership.Join) return;
+        const levels =
+            server.currentState
+                .getStateEvents(EventType.RoomPowerLevels, "")
+                ?.getContent<RoomPowerLevelsEventContent>() ?? {};
+        const ledger = readLedger(levels);
+        const myLevel = ledger.users[client.getSafeUserId()] ?? 0;
+        if (!ledger.initialised || !holds(ledger.permissions, "manage_roles", myLevel)) return;
+        syncServerChannels(client, server, levels).catch((error) => {
+            logger.info(`Could not check the channels of server ${server.roomId}`, error);
+        });
+    }
 
     private onMyMembership = (room: Room, membership: string): void => {
         if (membership === KnownMembership.Join) this.joinChannels(room);
