@@ -116,9 +116,7 @@
 }
 
 .list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
+    composes: list from "../../babacom-server/SidebarPrimitives.module.css";
 }
 
 .person {
@@ -153,10 +151,7 @@
 }
 
 .ellipsis {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    composes: ellipsis from "../../babacom-server/SidebarPrimitives.module.css";
 }
 
 .actions {

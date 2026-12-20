@@ -22,10 +22,7 @@
 }
 
 .ellipsis {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    composes: ellipsis from "../SidebarPrimitives.module.css";
 }
 
 .muted {
@@ -33,20 +30,5 @@
 }
 
 .iconButton {
-    display: flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    border: none;
-    border-radius: var(--cpd-space-2x);
-    background: transparent;
-    color: var(--cpd-color-icon-secondary);
-    cursor: pointer;
-}
-
-.iconButton:hover {
-    background: var(--cpd-color-bg-subtle-secondary);
-    color: var(--cpd-color-icon-primary);
+    composes: iconButton from "../SidebarPrimitives.module.css";
 }
