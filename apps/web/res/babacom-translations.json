@@ -557,6 +557,12 @@
     "babacom_server|roles|permission_send_messages_help": {
         "zh-hans": "在文字频道里发言。"
     },
+    "babacom_server|roles|permission_take_over_share": {
+        "zh-hans": "接管屏幕共享"
+    },
+    "babacom_server|roles|permission_take_over_share_help": {
+        "zh-hans": "在语音频道里替换他人正在进行的屏幕共享。"
+    },
     "babacom_server|roles|permissions_title": {
         "zh-hans": "权限"
     },

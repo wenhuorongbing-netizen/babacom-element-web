@@ -90,6 +90,9 @@ test.describe("BabaCom server roles", () => {
         await expect(dialog.getByRole("button", { name: /^Mods/ })).toBeVisible();
         await dialog.getByRole("switch", { name: "Manage channels" }).click();
         await expect(dialog.getByRole("switch", { name: "Manage channels" })).toBeChecked();
+        // Taking over a screen share is a permission of its own
+        await dialog.getByRole("switch", { name: "Take over screen share" }).click();
+        await expect(dialog.getByRole("switch", { name: "Take over screen share" })).toBeChecked();
 
         await dialog.getByRole("tab", { name: "Members" }).click();
         await expect(dialog.getByText(bob.userId)).toBeVisible();

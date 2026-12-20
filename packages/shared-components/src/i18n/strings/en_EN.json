@@ -231,6 +231,8 @@
             "permission_mention_everyone_help": "Notify every member of a channel at once.",
             "permission_send_messages": "Send messages",
             "permission_send_messages_help": "Write in text channels.",
+            "permission_take_over_share": "Take over screen share",
+            "permission_take_over_share_help": "Replace another member's screen share in a voice channel.",
             "permissions_title": "Permissions"
         },
         "sidebar": {

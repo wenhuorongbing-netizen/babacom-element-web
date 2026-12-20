@@ -34,7 +34,8 @@ export type ServerPermissionId =
     | "manage_messages"
     | "mention_everyone"
     | "send_messages"
-    | "connect_voice";
+    | "connect_voice"
+    | "take_over_share";
 
 /** Id of the built-in role every member has. */
 export const EVERYONE_ROLE_ID = "everyone";
@@ -167,6 +168,10 @@ const PERMISSION_LABELS: Record<ServerPermissionId, { label: string; help: strin
     connect_voice: {
         label: _td("babacom_server|roles|permission_connect_voice"),
         help: _td("babacom_server|roles|permission_connect_voice_help"),
+    },
+    take_over_share: {
+        label: _td("babacom_server|roles|permission_take_over_share"),
+        help: _td("babacom_server|roles|permission_take_over_share_help"),
     },
 };
 

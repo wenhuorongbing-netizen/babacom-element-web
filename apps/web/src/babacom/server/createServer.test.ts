@@ -170,6 +170,7 @@ describe("createChannel", () => {
                 mention_everyone: 100,
                 send_messages: 0,
                 connect_voice: 0,
+                take_over_share: 100,
             },
             initialised: true,
         },
