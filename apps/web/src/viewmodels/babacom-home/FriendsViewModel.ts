@@ -22,7 +22,7 @@ import {
 } from "matrix-js-sdk/src/matrix";
 
 import { type DirectMessageLookup, type FriendEntry, getFriends, toHomePresence } from "../../babacom/home/friends";
-import { mediaFromMxc } from "../../customisations/Media";
+import { thumbnailFromMxc } from "../babacom-server/sidebarProfile";
 
 /** What the friends page does in the app; tests record the calls. */
 export interface FriendsNavigation {
@@ -101,7 +101,7 @@ export class FriendsViewModel extends BaseViewModel<FriendsViewSnapshot, Props> 
         return {
             userId,
             name: member?.rawDisplayName || user?.displayName || userId,
-            avatarUrl: mxc ? (mediaFromMxc(mxc).getSquareThumbnailHttp(AVATAR_PX) ?? undefined) : undefined,
+            avatarUrl: thumbnailFromMxc(mxc, AVATAR_PX),
             presence: toHomePresence(user?.presence),
             request,
             busy: this.busy.has(userId),

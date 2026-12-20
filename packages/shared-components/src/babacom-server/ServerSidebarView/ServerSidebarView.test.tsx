@@ -89,6 +89,17 @@ describe("ServerSidebarView", () => {
         expect(screen.getByRole("button", { name: "Text channels" })).toHaveAttribute("aria-expanded", "true");
     });
 
+    it("shows a dot, not a number, on a channel that is unread without mentions", () => {
+        render(<ServerSidebarView vm={createViewModel(createSnapshot())} />);
+
+        const lfg = screen.getByRole("button", { name: "lfg, unread messages" });
+        expect(lfg.querySelector('span[aria-hidden="true"]:empty')).not.toBeNull();
+        expect(within(lfg).queryByText(/\d/)).toBeNull();
+        expect(
+            screen.getByRole("button", { name: "rules" }).querySelector('span[aria-hidden="true"]:empty'),
+        ).toBeNull();
+    });
+
     it("lists who is connected under a voice channel, with their Matrix ID", () => {
         render(<ServerSidebarView vm={createViewModel(createSnapshot())} />);
 

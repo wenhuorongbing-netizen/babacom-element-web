@@ -1,0 +1,72 @@
+/*
+ * Copyright 2026 Jack
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
+ * Please see LICENSE files in the repository root for full details.
+ */
+
+/* Rules the BabaCom sidebars and the friends page share; views pull them in with `composes`. */
+
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-width: 0;
+    background: var(--cpd-color-bg-canvas-default);
+}
+
+.list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ellipsis {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.iconButton {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: var(--cpd-space-2x);
+    background: transparent;
+    color: var(--cpd-color-icon-secondary);
+    cursor: pointer;
+}
+
+.iconButton:hover {
+    background: var(--cpd-color-bg-subtle-secondary);
+    color: var(--cpd-color-icon-primary);
+}
+
+/* The red number: mentions and direct messages only. */
+.badge {
+    flex: none;
+    min-width: 20px;
+    margin-inline-start: auto;
+    padding: 0 var(--cpd-space-1-5x);
+    border-radius: 10px;
+    background: var(--cpd-color-bg-critical-primary);
+    color: var(--cpd-color-text-on-solid-primary);
+    font: var(--cpd-font-body-xs-semibold);
+    line-height: 20px;
+    text-align: center;
+}
+
+/* The small dot: something unread, nobody called for you. */
+.dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin-inline-start: auto;
+    border-radius: 50%;
+    background: var(--cpd-color-text-primary);
+}

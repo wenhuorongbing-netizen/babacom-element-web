@@ -77,6 +77,16 @@ describe("HomeSidebarView", () => {
         expect(screen.getByRole("button", { name: "Party, Invitation" })).toBeInTheDocument();
     });
 
+    it("shows a dot, not a number, on a conversation that is unread without mentions", () => {
+        const vm = createViewModel({
+            conversations: [conversation({ id: "!crew", name: "Raid crew", memberCount: 4, unread: true })],
+        });
+        render(<HomeSidebarView vm={vm} />);
+
+        const row = screen.getByRole("button", { name: "Raid crew, 4 members, unread" });
+        expect(row.querySelector('span[aria-hidden="true"]:empty')).not.toBeNull();
+    });
+
     it("counts friend requests on the friends row", () => {
         render(<HomeSidebarView vm={createViewModel({ incomingRequests: 2, friendsSelected: false })} />);
         expect(screen.getByLabelText("2 friend requests")).toHaveTextContent("2");

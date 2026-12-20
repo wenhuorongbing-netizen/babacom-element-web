@@ -37,7 +37,7 @@ export interface ServerSidebarChannel {
     kind: "text" | "voice";
     /** Whether this channel is open. */
     selected: boolean;
-    /** Whether it has messages the person has not read. */
+    /** Whether it has messages the person has not read: a dot when there are no mentions. */
     unread: boolean;
     /** Unread mentions of the person, 0 for none. */
     mentions: number;
@@ -256,6 +256,7 @@ function ChannelRow({ channel, vm }: { channel: ServerSidebarChannel; vm: Server
                         {mentions}
                     </span>
                 )}
+                {unread && mentions === 0 && <span className={styles.dot} aria-hidden="true" />}
             </button>
             {participants.length > 0 && (
                 <ul className={styles.participants} aria-label={_t("babacom_server|sidebar|connected", { name })}>

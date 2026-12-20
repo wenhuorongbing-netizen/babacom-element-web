@@ -24,14 +24,14 @@ import {
 import { type DirectMessageLookup, getFriends, toHomePresence } from "../../babacom/home/friends";
 import { getHomeConversations } from "../../babacom/home/homeConversations";
 import { RoomNotificationStateStore } from "../../stores/notifications/RoomNotificationStateStore";
-import { NotificationStateEvents } from "../../stores/notifications/NotificationState";
-import { type RoomNotificationState } from "../../stores/notifications/RoomNotificationState";
 import { type RoomViewStore } from "../../stores/RoomViewStore";
 import { OwnProfileStore } from "../../stores/OwnProfileStore";
 import { UPDATE_EVENT } from "../../stores/AsyncStore";
 import { MetaSpace } from "../../stores/spaces";
 import type SpaceStoreClass from "../../stores/spaces/SpaceStore";
-import { mediaFromMxc } from "../../customisations/Media";
+import { RoomNotificationWatcher } from "../babacom-server/RoomNotificationWatcher";
+import { badgeFields, roomBadge } from "../babacom-server/roomBadge";
+import { ownSidebarUser, thumbnailFromMxc } from "../babacom-server/sidebarProfile";
 
 /** Where the home sidebar sends people; the real app opens rooms and dialogs, tests record the calls. */
 export interface HomeSidebarNavigation {
@@ -63,7 +63,7 @@ export class HomeSidebarViewModel
     extends BaseViewModel<HomeSidebarViewSnapshot, Props>
     implements HomeSidebarViewModelContract
 {
-    private watchedNotifications = new Map<string, RoomNotificationState>();
+    private notifications = new RoomNotificationWatcher(() => this.refresh());
 
     public constructor(props: Props) {
         super(props, HomeSidebarViewModel.buildSnapshot(props, []));
@@ -79,7 +79,7 @@ export class HomeSidebarViewModel
         this.disposables.trackListener(roomViewStore, UPDATE_EVENT, this.refresh);
         this.disposables.trackListener(spaces, MetaSpace.Home, this.refresh);
         this.disposables.trackListener(OwnProfileStore.instance, UPDATE_EVENT, this.refresh);
-        this.disposables.track(() => this.watchRooms([]));
+        this.disposables.track(() => this.notifications.dispose());
         this.refresh();
     }
 
@@ -89,18 +89,13 @@ export class HomeSidebarViewModel
 
     private static buildSnapshot(props: Props, rooms: Room[]): HomeSidebarViewSnapshot {
         const { client, roomViewStore, directMessages } = props;
-        const userId = client.getSafeUserId();
         const openRoomId = roomViewStore.getRoomId();
 
         return {
             friendsSelected: openRoomId === null,
             incomingRequests: getFriends(client, directMessages).filter((f) => f.kind === "incoming").length,
             conversations: rooms.map((room) => HomeSidebarViewModel.conversation(props, room, openRoomId)),
-            user: {
-                id: userId,
-                name: OwnProfileStore.instance.displayName || userId,
-                avatarUrl: OwnProfileStore.instance.getHttpAvatarUrl(AVATAR_PX) ?? undefined,
-            },
+            user: ownSidebarUser(client, AVATAR_PX),
         };
     }
 
@@ -115,38 +110,21 @@ export class HomeSidebarViewModel
         return {
             id: room.roomId,
             name: room.name,
-            avatarUrl: mxc ? (mediaFromMxc(mxc).getSquareThumbnailHttp(AVATAR_PX) ?? undefined) : undefined,
+            avatarUrl: thumbnailFromMxc(mxc, AVATAR_PX),
             dm: dmUserId ? { userId: dmUserId, presence: toHomePresence(client.getUser(dmUserId)?.presence) } : null,
             memberCount: room.getJoinedMemberCount(),
             invited: room.getMyMembership() === KnownMembership.Invite,
             selected: room.roomId === openRoomId,
-            unread: notification.isUnread,
-            mentions: notification.isMention || notification.isNotification ? notification.count : 0,
+            ...badgeFields(roomBadge(notification, dmUserId !== undefined && dmUserId !== null)),
         };
     }
 
     /** Rebuild the list and follow the unread state of the conversations now in it. */
     private refresh = (): void => {
         const rooms = HomeSidebarViewModel.homeRooms(this.props);
-        this.watchRooms(rooms);
+        this.notifications.watch(rooms);
         this.snapshot.set(HomeSidebarViewModel.buildSnapshot(this.props, rooms));
     };
-
-    private watchRooms(rooms: Room[]): void {
-        const roomIds = new Set(rooms.map((room) => room.roomId));
-        for (const [roomId, state] of this.watchedNotifications) {
-            if (!roomIds.has(roomId)) {
-                state.off(NotificationStateEvents.Update, this.refresh);
-                this.watchedNotifications.delete(roomId);
-            }
-        }
-        for (const room of rooms) {
-            if (this.watchedNotifications.has(room.roomId)) continue;
-            const state = RoomNotificationStateStore.instance.getRoomState(room);
-            state.on(NotificationStateEvents.Update, this.refresh);
-            this.watchedNotifications.set(room.roomId, state);
-        }
-    }
 
     public openFriends = (): void => {
         this.props.navigation.openHome();

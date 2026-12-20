@@ -175,6 +175,23 @@ describe("ServerSidebarViewModel", () => {
         expect(vm.getSnapshot().categories[0].channels[1]).toMatchObject({ unread: true, mentions: 2 });
     });
 
+    // The same table is in the home sidebar's test: both sidebars follow one rule
+    it.each([
+        ["mentions", { isUnread: true, isMention: true, count: 2 }, { unread: true, mentions: 2 }],
+        ["plain unread", { isUnread: true, isNotification: true, count: 4 }, { unread: true, mentions: 0 }],
+        [
+            "a muted room",
+            { isUnread: true, isNotification: true, muted: true, count: 4 },
+            { unread: false, mentions: 0 },
+        ],
+    ])("shows %s the same way in every sidebar", (_name, state, expected) => {
+        const vm = createVm();
+        const notification = notifications.get("!clips")!;
+        Object.assign(notification, state);
+        notification.emit("update");
+        expect(vm.getSnapshot().categories[0].channels[1]).toMatchObject(expected);
+    });
+
     it("lists who is connected to a voice channel and follows changes", () => {
         const vm = createVm();
         const call = Object.assign(new EventEmitter(), { participants: new Map<RoomMember, Set<string>>() });

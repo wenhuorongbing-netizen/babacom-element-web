@@ -31,7 +31,7 @@ export interface HomeConversation {
     invited: boolean;
     selected: boolean;
     unread: boolean;
-    /** Mentions and direct-message notifications waiting, shown as a red count. */
+    /** Mentions, and every message in a direct message, waiting: a red count. Other unread shows a dot. */
     mentions: number;
 }
 
@@ -191,6 +191,7 @@ function ConversationRow({
                         {mentions}
                     </span>
                 )}
+                {unread && mentions === 0 && <span className={styles.dot} aria-hidden="true" />}
             </button>
         </li>
     );

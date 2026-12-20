@@ -172,6 +172,34 @@ describe("HomeSidebarViewModel", () => {
         });
     });
 
+    // The same table is in the home sidebar's test: both sidebars follow one rule
+    it.each([
+        ["mentions", { isUnread: true, isMention: true, count: 2 }, { unread: true, mentions: 2 }],
+        ["plain unread", { isUnread: true, isNotification: true, count: 4 }, { unread: true, mentions: 0 }],
+        [
+            "a muted room",
+            { isUnread: true, isNotification: true, muted: true, count: 4 },
+            { unread: false, mentions: 0 },
+        ],
+    ])("shows %s the same way in every sidebar", (_name, state, expected) => {
+        const vm = createVm();
+        const notification = notifications.get("!crew")!;
+        Object.assign(notification, state);
+        notification.emit("update");
+        expect(vm.getSnapshot().conversations.find((c) => c.id === "!crew")).toMatchObject(expected);
+    });
+
+    it("counts every unread message of a direct message", () => {
+        const vm = createVm();
+        const state = notifications.get("!ann")!;
+        Object.assign(state, { isUnread: true, isNotification: true, count: 3 });
+        state.emit("update");
+        expect(vm.getSnapshot().conversations.find((c) => c.id === "!ann")).toMatchObject({
+            unread: true,
+            mentions: 3,
+        });
+    });
+
     it("stops listening once disposed", () => {
         const vm = createVm();
         vm.dispose();

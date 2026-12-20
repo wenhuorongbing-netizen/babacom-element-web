@@ -6,11 +6,7 @@
  */
 
 .sidebar {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    min-width: 0;
-    background: var(--cpd-color-bg-canvas-default);
+    composes: sidebar from "../../babacom-server/SidebarPrimitives.module.css";
 }
 
 .searchBar {
@@ -47,9 +43,7 @@
 }
 
 .list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
+    composes: list from "../../babacom-server/SidebarPrimitives.module.css";
 }
 
 .row {
@@ -106,22 +100,7 @@
 }
 
 .addButton {
-    display: flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    border: none;
-    border-radius: var(--cpd-space-2x);
-    background: transparent;
-    color: var(--cpd-color-icon-secondary);
-    cursor: pointer;
-}
-
-.addButton:hover {
-    background: var(--cpd-color-bg-subtle-secondary);
-    color: var(--cpd-color-icon-primary);
+    composes: iconButton from "../../babacom-server/SidebarPrimitives.module.css";
 }
 
 .text {
@@ -136,23 +115,15 @@
 }
 
 .ellipsis {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    composes: ellipsis from "../../babacom-server/SidebarPrimitives.module.css";
 }
 
 .badge {
-    flex: none;
-    min-width: 20px;
-    margin-inline-start: auto;
-    padding: 0 var(--cpd-space-1-5x);
-    border-radius: 10px;
-    background: var(--cpd-color-bg-critical-primary);
-    color: var(--cpd-color-text-on-solid-primary);
-    font: var(--cpd-font-body-xs-semibold);
-    line-height: 20px;
-    text-align: center;
+    composes: badge from "../../babacom-server/SidebarPrimitives.module.css";
+}
+
+.dot {
+    composes: dot from "../../babacom-server/SidebarPrimitives.module.css";
 }
 
 .empty {
