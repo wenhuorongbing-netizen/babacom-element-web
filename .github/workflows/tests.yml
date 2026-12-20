@@ -85,7 +85,7 @@ jobs:
             - name: Retry the shard once for known-flaky test files
               if: steps.unit.outcome == 'failure'
               env:
-                  FLAKY: ^(SessionManagerTab|CreateRoomDialog|MLocationBody|SendWysiwygComposer|Notifier|LoginWithQR|ChangePassword)\.
+                  FLAKY: ^(SessionManagerTab|CreateRoomDialog|MLocationBody|SendWysiwygComposer|LoginWithQR|ChangePassword)\.
                   SHARD: ${{ format('{0}/{1}', matrix.runner, strategy.job-total) }}
               run: |
                   node - <<'EOF'
