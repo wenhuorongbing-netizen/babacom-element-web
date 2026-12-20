@@ -85,7 +85,7 @@ jobs:
             - name: Retry the shard once for known-flaky test files
               if: steps.unit.outcome == 'failure'
               env:
-                  FLAKY: ^(SessionManagerTab|CreateRoomDialog|MLocationBody|SendWysiwygComposer|Notifier|ForgotPassword|LoginWithQR|ChangePassword)\.
+                  FLAKY: ^(SessionManagerTab|CreateRoomDialog|MLocationBody|SendWysiwygComposer|Notifier|LoginWithQR|ChangePassword)\.
                   SHARD: ${{ format('{0}/{1}', matrix.runner, strategy.job-total) }}
               run: |
                   node - <<'EOF'
@@ -99,7 +99,7 @@ jobs:
                   const caught = Number(/Vitest caught (\d+) unhandled error/.exec(output)?.[1] ?? 0);
                   const raisedBy = [...output.matchAll(/process\.exit unexpectedly called with "\d+" \(test file: ([^)]+)\)/g)]
                       .map((m) => m[1].split(/[\\/]/).pop());
-                  if (raisedBy.length < caught) process.exit(1);
+                  if (new Set(raisedBy).size < caught) process.exit(1);
                   failed.push(...raisedBy);
                   const flaky = new RegExp(process.env.FLAKY);
                   if (failed.length === 0 || !failed.every((f) => flaky.test(f))) process.exit(1);
