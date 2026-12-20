@@ -1684,10 +1684,10 @@ index 95d68c0..40fae20 100644
      track.setWebAudioPlugins(
 diff --git a/src/livekit/babacomShareLease.test.ts b/src/livekit/babacomShareLease.test.ts
 new file mode 100644
-index 0000000..544903f
+index 0000000..c66319f
 --- /dev/null
 +++ b/src/livekit/babacomShareLease.test.ts
-@@ -0,0 +1,178 @@
+@@ -0,0 +1,180 @@
 +/*
 +Copyright 2026 BabaCom
 +
@@ -1765,12 +1765,12 @@ index 0000000..544903f
 +  });
 +
 +  it.each([
-+    ["IO.BABACOM.SHARE_BUSY", 409, "busy"],
-+    ["IO.BABACOM.SHARE_UNKNOWN", 409, "unknown"],
-+    ["IO.BABACOM.NOT_IN_CALL", 409, "not_in_call"],
-+    ["IO.BABACOM.SHARE_STALE", 409, "stale"],
-+    ["IO.BABACOM.SFU_UNAVAILABLE", 503, "unavailable"],
-+    ["IO.BABACOM.TAKEOVER_FORBIDDEN", 403, "takeover_forbidden"],
++    ["COM.BABACOM.SHARE_BUSY", 409, "busy"],
++    ["COM.BABACOM.SHARE_UNKNOWN", 409, "unknown"],
++    ["COM.BABACOM.NOT_IN_CALL", 409, "not_in_call"],
++    ["COM.BABACOM.SHARE_STALE", 409, "stale"],
++    ["COM.BABACOM.SFU_UNAVAILABLE", 503, "unavailable"],
++    ["COM.BABACOM.TAKEOVER_FORBIDDEN", 403, "takeover_forbidden"],
 +    ["M_FORBIDDEN", 403, "forbidden"],
 +    ["M_UNKNOWN", 502, "unavailable"],
 +  ])("maps %s to %s", async (errcode, status, failure) => {
@@ -1816,7 +1816,7 @@ index 0000000..544903f
 +    );
 +  });
 +
-+  it.each(["IO.BABACOM.SHARE_STALE", "IO.BABACOM.SHARE_BUSY"])(
++  it.each(["COM.BABACOM.SHARE_STALE", "COM.BABACOM.SHARE_BUSY"])(
 +    "counts %s on release as released",
 +    async (errcode) => {
 +      const { lease: shareLease } = lease(error(409, errcode));
@@ -1829,8 +1829,8 @@ index 0000000..544903f
 +      await Promise.resolve(
 +        new Response(
 +          JSON.stringify({
-+            errcode: "IO.BABACOM.SHARE_BUSY",
-+            "io.babacom.can_take_over": canTakeOver,
++            errcode: "COM.BABACOM.SHARE_BUSY",
++            "com.babacom.can_take_over": canTakeOver,
 +          }),
 +          { status: 409 },
 +        ),
@@ -1860,7 +1860,9 @@ index 0000000..544903f
 +  });
 +
 +  it("reports other release failures", async () => {
-+    const { lease: shareLease } = lease(error(409, "IO.BABACOM.SHARE_UNKNOWN"));
++    const { lease: shareLease } = lease(
++      error(409, "COM.BABACOM.SHARE_UNKNOWN"),
++    );
 +    await expect(shareLease.release("a")).rejects.toMatchObject({
 +      failure: "unknown",
 +    });
@@ -1868,7 +1870,7 @@ index 0000000..544903f
 +});
 diff --git a/src/livekit/babacomShareLease.ts b/src/livekit/babacomShareLease.ts
 new file mode 100644
-index 0000000..674fc04
+index 0000000..80bb65b
 --- /dev/null
 +++ b/src/livekit/babacomShareLease.ts
 @@ -0,0 +1,175 @@
@@ -1914,12 +1916,12 @@ index 0000000..674fc04
 +}
 +
 +const FAILURES: Record<string, BabaComShareLeaseFailure> = {
-+  "IO.BABACOM.SHARE_BUSY": "busy",
-+  "IO.BABACOM.SHARE_UNKNOWN": "unknown",
-+  "IO.BABACOM.NOT_IN_CALL": "not_in_call",
-+  "IO.BABACOM.SHARE_STALE": "stale",
-+  "IO.BABACOM.SFU_UNAVAILABLE": "unavailable",
-+  "IO.BABACOM.TAKEOVER_FORBIDDEN": "takeover_forbidden",
++  "COM.BABACOM.SHARE_BUSY": "busy",
++  "COM.BABACOM.SHARE_UNKNOWN": "unknown",
++  "COM.BABACOM.NOT_IN_CALL": "not_in_call",
++  "COM.BABACOM.SHARE_STALE": "stale",
++  "COM.BABACOM.SFU_UNAVAILABLE": "unavailable",
++  "COM.BABACOM.TAKEOVER_FORBIDDEN": "takeover_forbidden",
 +  M_FORBIDDEN: "forbidden",
 +};
 +
@@ -2034,7 +2036,7 @@ index 0000000..674fc04
 +      throw new BabaComShareLeaseError("unavailable");
 +    }
 +    if (response.ok) return;
-+    let body: { errcode?: unknown; "io.babacom.can_take_over"?: unknown } = {};
++    let body: { errcode?: unknown; "com.babacom.can_take_over"?: unknown } = {};
 +    try {
 +      body = (await response.json()) as typeof body;
 +    } catch {
@@ -2043,7 +2045,7 @@ index 0000000..674fc04
 +    const { errcode } = body;
 +    throw new BabaComShareLeaseError(
 +      (typeof errcode === "string" && FAILURES[errcode]) || "unavailable",
-+      body["io.babacom.can_take_over"] === true,
++      body["com.babacom.can_take_over"] === true,
 +    );
 +  }
 +}
@@ -4235,7 +4237,7 @@ index 0000000..0d38dbc
 +  return scope.behavior(observable$, UNKNOWN);
 +}
 diff --git a/src/state/CallViewModel/localMember/LocalMember.test.ts b/src/state/CallViewModel/localMember/LocalMember.test.ts
-index 6df999b..1f80bab 100644
+index 6df999b..fd9e01b 100644
 --- a/src/state/CallViewModel/localMember/LocalMember.test.ts
 +++ b/src/state/CallViewModel/localMember/LocalMember.test.ts
 @@ -23,11 +23,18 @@ import {
@@ -5023,7 +5025,7 @@ index 6df999b..1f80bab 100644
 +      it("publishes nothing and reports who holds the share when refused", async () => {
 +        vi.stubEnv("VITE_BABACOM_VOICE", "1");
 +        leaseResponse = () =>
-+          new Response(JSON.stringify({ errcode: "IO.BABACOM.SHARE_BUSY" }), {
++          new Response(JSON.stringify({ errcode: "COM.BABACOM.SHARE_BUSY" }), {
 +            status: 409,
 +          });
 +        const video = makeTrack(Track.Source.ScreenShare);
@@ -5143,8 +5145,8 @@ index 6df999b..1f80bab 100644
 +            calls++ === 0
 +              ? new Response(
 +                  JSON.stringify({
-+                    errcode: "IO.BABACOM.SHARE_BUSY",
-+                    "io.babacom.can_take_over": true,
++                    errcode: "COM.BABACOM.SHARE_BUSY",
++                    "com.babacom.can_take_over": true,
 +                  }),
 +                  { status: 409 },
 +                )
@@ -5228,8 +5230,8 @@ index 6df999b..1f80bab 100644
 +          leaseResponse = () =>
 +            new Response(
 +              JSON.stringify({
-+                errcode: "IO.BABACOM.SHARE_BUSY",
-+                "io.babacom.can_take_over": false,
++                errcode: "COM.BABACOM.SHARE_BUSY",
++                "com.babacom.can_take_over": false,
 +              }),
 +              { status: 409 },
 +            );
