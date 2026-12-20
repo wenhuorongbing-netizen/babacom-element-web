@@ -22,7 +22,7 @@ import {
     samePowerLevels,
     serverPowerLevels,
 } from "./serverPermissions";
-import { MEMBER_ROLES_EVENT_TYPE, ROLES_EVENT_TYPE } from "./serverEvents";
+import { MEMBER_ROLES_EVENT_TYPE, ROLES_EVENT_TYPE, TAKEOVER_EVENT_TYPE } from "./serverEvents";
 
 const OWNER = "@owner:x";
 const MOD = "@mod:x";
@@ -53,6 +53,35 @@ describe("readLedger", () => {
         const ledger = readLedger({ users: { [OWNER]: 100 }, kick: 50 });
         expect(ledger.initialised).toBe(false);
         expect(ledger.permissions).toEqual(DEFAULT_PERMISSION_LEVELS);
+    });
+});
+
+describe("take_over_share", () => {
+    it("is the owner's alone in a new server", () => {
+        expect(DEFAULT_PERMISSION_LEVELS.take_over_share).toBe(100);
+        expect(holds(DEFAULT_PERMISSION_LEVELS, "take_over_share", 100)).toBe(true);
+        expect(holds(DEFAULT_PERMISSION_LEVELS, "take_over_share", 99)).toBe(false);
+    });
+
+    it("is held by an administrator role", () => {
+        const levels = permissions({ administrator: 99 });
+        expect(holds(levels, "take_over_share", 99)).toBe(true);
+        expect(holds(levels, "take_over_share", 98)).toBe(false);
+    });
+
+    it("follows the manage-roles level in a server that has no entry for it", () => {
+        const ledger = readLedger({
+            users: { [OWNER]: 100 },
+            events: { [permissionKey("manage_roles")]: 98, [permissionKey("kick")]: 97 },
+        });
+        expect(ledger.permissions.take_over_share).toBe(98);
+    });
+
+    it("reads its own entry when there is one", () => {
+        const ledger = readLedger({
+            events: { [permissionKey("manage_roles")]: 98, [permissionKey("take_over_share")]: 97 },
+        });
+        expect(ledger.permissions.take_over_share).toBe(97);
     });
 });
 
@@ -122,9 +151,30 @@ describe("channelPowerLevels", () => {
             [EventType.SpaceParent]: 98,
             [EventType.RoomPowerLevels]: 99,
             "org.matrix.msc3401.call.member": 98,
+            [TAKEOVER_EVENT_TYPE]: 99,
             "im.vector.modular.widgets": 100,
         });
         expect(levels.events![permissionKey("kick")]).toBeUndefined();
+    });
+
+    it("writes the takeover level of the permission into every channel", () => {
+        const withRole = serverPowerLevels(
+            {},
+            {
+                users: { [OWNER]: 100, [MOD]: 98 },
+                permissions: permissions({ take_over_share: 98 }),
+                initialised: true,
+            },
+        );
+        expect(channelPowerLevels({}, withRole).events![TAKEOVER_EVENT_TYPE]).toBe(98);
+    });
+
+    it("keeps today's takeover rule in a server whose roles predate the permission", () => {
+        const old = {
+            users: { [OWNER]: 100 },
+            events: { [permissionKey("manage_roles")]: 99, [permissionKey("kick")]: 98 },
+        };
+        expect(channelPowerLevels({}, old).events![TAKEOVER_EVENT_TYPE]).toBe(99);
     });
 });
 

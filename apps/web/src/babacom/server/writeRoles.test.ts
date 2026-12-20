@@ -11,7 +11,7 @@ import { type RoomPowerLevelsEventContent } from "matrix-js-sdk/src/types";
 
 import { RolesChangeNotAllowedError, applyRolesChange, rolesChangeAllowed, syncServerChannels } from "./writeRoles";
 import { type RolesState, setMemberRoles, setPermission, updateRole } from "./serverRoles";
-import { MEMBER_ROLES_EVENT_TYPE, ROLES_EVENT_TYPE, memberRolesStateKey } from "./serverEvents";
+import { MEMBER_ROLES_EVENT_TYPE, ROLES_EVENT_TYPE, TAKEOVER_EVENT_TYPE, memberRolesStateKey } from "./serverEvents";
 import { DEFAULT_PERMISSION_LEVELS, serverPowerLevels } from "./serverPermissions";
 
 const OWNER = "@owner:x";
@@ -94,6 +94,17 @@ describe("applyRolesChange", () => {
         ]);
         expect(sendStateEvent.mock.calls[2][2].users).toEqual({ [OWNER]: 100, [MOD]: 98, [MEMBER]: 97 });
         expect(result).toEqual({ updated: 2, failed: 0 });
+    });
+
+    it("lets a role that holds take_over_share set the takeover level in every channel", async () => {
+        const { client, space, sendStateEvent } = setup(OWNER);
+        const change = setPermission(state(), "mod", "take_over_share", true);
+
+        await applyRolesChange(client, space, state(), change);
+
+        const channelWrites = sendStateEvent.mock.calls.filter(([roomId]) => roomId !== "!space:x");
+        expect(channelWrites).toHaveLength(2);
+        for (const call of channelWrites) expect(call[2].events[TAKEOVER_EVENT_TYPE]).toBe(98);
     });
 
     it("writes only the role list when levels do not change", async () => {

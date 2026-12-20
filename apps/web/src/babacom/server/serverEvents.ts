@@ -17,6 +17,12 @@ export const CATEGORIES_EVENT_TYPE = "com.babacom.categories";
 /** State event in a channel saying whether it is a text or a voice channel. State key "". */
 export const CHANNEL_EVENT_TYPE = "com.babacom.channel";
 
+/**
+ * Key in a channel's power-level `events` map that sets the level needed to take over another member's screen
+ * share. No event of this type is ever sent. The call's lk-jwt service reads it from the call room's power levels.
+ */
+export const TAKEOVER_EVENT_TYPE = "com.babacom.screen_share.takeover";
+
 /** Field of a server's `m.space.child` event naming the category the channel sits in. */
 export const CHILD_CATEGORY_FIELD = "com.babacom.category";
 

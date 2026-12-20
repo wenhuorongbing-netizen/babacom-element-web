@@ -40,6 +40,7 @@ const ALL: ServerPermissionId[] = [
     "mention_everyone",
     "send_messages",
     "connect_voice",
+    "take_over_share",
 ];
 
 const Wrapper = (state: ServerRolesViewSnapshot) => (

@@ -15,6 +15,7 @@ import {
     MEMBER_ROLES_EVENT_TYPE,
     ROLES_EVENT_TYPE,
     SERVER_EVENT_TYPE,
+    TAKEOVER_EVENT_TYPE,
 } from "./serverEvents";
 
 /**
@@ -32,6 +33,7 @@ export const PERMISSIONS = [
     "mention_everyone",
     "send_messages",
     "connect_voice",
+    "take_over_share",
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
@@ -69,6 +71,7 @@ export const DEFAULT_PERMISSION_LEVELS: PermissionLevels = {
     mention_everyone: OWNER_LEVEL,
     send_messages: EVERYONE_LEVEL,
     connect_voice: EVERYONE_LEVEL,
+    take_over_share: OWNER_LEVEL,
 };
 
 /**
@@ -100,6 +103,10 @@ export function readLedger(powerLevels: RoomPowerLevelsEventContent): ServerLedg
             permissions[permission] = level;
             initialised = true;
         }
+    }
+    // A server whose roles predate this permission keeps today's rule: whoever may change roles may take over a share
+    if (typeof events[permissionKey("take_over_share")] !== "number") {
+        permissions.take_over_share = permissions.manage_roles;
     }
     const users: Record<string, number> = {};
     for (const [userId, level] of Object.entries(powerLevels.users ?? {})) {
@@ -208,6 +215,7 @@ export function channelPowerLevels(
             [EventType.RoomPowerLevels]: effective.manage_roles,
             [EventType.RoomPinnedEvents]: effective.manage_messages,
             ...levelsFor([ElementCallMemberEventType.name, ElementCallEventType.name], effective.connect_voice),
+            [TAKEOVER_EVENT_TYPE]: effective.take_over_share,
             ...levelsFor([...OWNER_EVENTS, "im.vector.modular.widgets"], OWNER_LEVEL),
         },
     };
