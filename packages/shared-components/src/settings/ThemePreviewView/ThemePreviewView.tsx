@@ -12,15 +12,10 @@ import classNames from "classnames";
 import { type ViewModel, useViewModel } from "../../core/viewmodel";
 import styles from "./ThemePreviewView.module.css";
 
-/** The message layouts a preview can draw. */
-export type ThemePreviewLayout = "group" | "irc" | "bubble";
-
 /** Display state of one theme choice. */
 export interface ThemePreviewViewSnapshot {
     /** The theme's name, which is also the radio's accessible name. */
     name: string;
-    /** The message layout the theme comes with, drawn in the preview. */
-    layout: ThemePreviewLayout;
     /** Whether the theme is a dark one, which decides the Compound theme the card sits in. */
     isDark: boolean;
     /** The theme's own Compound tokens, so the card shows its colours whichever theme is active. */
@@ -47,50 +42,37 @@ const ROWS = [
     { id: "c", name: 32, text: 70 },
     { id: "d", name: 24, text: 80 },
 ];
-const BUBBLES: { id: string; own: boolean; width: number }[] = [
-    { id: "a", own: false, width: 52 },
-    { id: "b", own: false, width: 38 },
-    { id: "c", own: true, width: 46 },
-    { id: "d", own: false, width: 58 },
-];
 
 const wide = (percent: number): CSSProperties => ({ width: `${percent}%` });
 
-function Sample({ layout }: { layout: ThemePreviewLayout }): JSX.Element {
+/** A miniature of the app in the Modern message layout, which every theme uses. */
+function Sample(): JSX.Element {
     return (
-        <span className={styles.sample} data-layout={layout} aria-hidden="true">
+        <span className={styles.sample} aria-hidden="true">
             <span className={styles.rail}>
                 <span className={styles.railLine} />
                 <span className={styles.railLine} />
                 <span className={styles.railLine} />
             </span>
             <span className={styles.timeline}>
-                {layout === "bubble"
-                    ? BUBBLES.map(({ id, own, width }) => (
-                          <span
-                              key={id}
-                              className={classNames(styles.bubble, { [styles.own]: own })}
-                              style={wide(width)}
-                          />
-                      ))
-                    : ROWS.map(({ id, name, text }) => (
-                          <span key={id} className={styles.row}>
-                              <span className={styles.time} />
-                              <span className={styles.name} style={layout === "group" ? wide(name) : undefined} />
-                              <span className={styles.text} style={wide(text)} />
-                          </span>
-                      ))}
+                {ROWS.map(({ id, name, text }) => (
+                    <span key={id} className={styles.row}>
+                        <span className={styles.time} />
+                        <span className={styles.name} style={wide(name)} />
+                        <span className={styles.text} style={wide(text)} />
+                    </span>
+                ))}
             </span>
         </span>
     );
 }
 
 /**
- * One theme as a radio card: a small preview of its colours and message layout, and its name.
+ * One theme as a radio card: a small preview of its colours, and its name.
  * Must sit inside a Compound `Root` form, which Compound's radio control requires. The cards of one picker share it.
  */
 export function ThemePreviewView({ vm }: { vm: ThemePreviewViewModel }): JSX.Element {
-    const { name, layout, isDark, tokens, checked, disabled } = useViewModel(vm);
+    const { name, isDark, tokens, checked, disabled } = useViewModel(vm);
 
     return (
         <Field
@@ -104,7 +86,7 @@ export function ThemePreviewView({ vm }: { vm: ThemePreviewViewModel }): JSX.Ele
             style={tokens}
         >
             <Label className={styles.content}>
-                <Sample layout={layout} />
+                <Sample />
                 <span className={styles.footer}>
                     <RadioControl
                         name={GROUP_NAME}
