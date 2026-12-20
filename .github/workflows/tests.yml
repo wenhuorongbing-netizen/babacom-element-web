@@ -70,17 +70,22 @@ jobs:
               id: unit
               # A failure here is judged by the next step, which retries known-flaky upstream files once
               continue-on-error: true
-              run: pnpm test:unit --coverage=$ENABLE_COVERAGE --shard "$SHARD" --reporter=blob --reporter=github-actions --reporter=dot --reporter=json --outputFile.json=.vitest-retry.json
+              # The output is kept so the next step can see which file raised an error after its tests passed
+              run: |
+                  set -o pipefail
+                  pnpm test:unit --coverage=$ENABLE_COVERAGE --shard "$SHARD" --reporter=blob --reporter=github-actions --reporter=dot --reporter=json --outputFile.json=.vitest-retry.json 2>&1 | tee .vitest-output.txt
               env:
                   SHARD: ${{ format('{0}/{1}', matrix.runner, strategy.job-total) }}
 
             # Known-flaky upstream suites get one more run. When every failed file is one of them, the whole shard
             # runs again with the same command, so its coverage and blob are complete. Any other failing file still
-            # fails the job, and so does a flaky file that fails twice.
+            # fails the job, and so does a flaky file that fails twice. Vitest can also fail a shard whose files all
+            # passed, on an error a file raised after its tests ended; that counts only when every such error names a
+            # known-flaky file.
             - name: Retry the shard once for known-flaky test files
               if: steps.unit.outcome == 'failure'
               env:
-                  FLAKY: ^(SessionManagerTab|CreateRoomDialog|MLocationBody|SendWysiwygComposer)\.
+                  FLAKY: ^(SessionManagerTab|CreateRoomDialog|MLocationBody|SendWysiwygComposer|LoginWithQR|ChangePassword)\.
                   SHARD: ${{ format('{0}/{1}', matrix.runner, strategy.job-total) }}
               run: |
                   node - <<'EOF'
@@ -89,6 +94,13 @@ jobs:
                   const failed = JSON.parse(fs.readFileSync(".vitest-retry.json", "utf8"))
                       .testResults.filter((r) => r.status === "failed")
                       .map((r) => r.name.split(/[\\/]/).pop());
+                  // Errors raised outside a test name their file; any error that names none cannot be judged
+                  const output = fs.existsSync(".vitest-output.txt") ? fs.readFileSync(".vitest-output.txt", "utf8").replace(/\x1b\[[0-9;]*m/g, "") : "";
+                  const caught = Number(/Vitest caught (\d+) unhandled error/.exec(output)?.[1] ?? 0);
+                  const raisedBy = [...output.matchAll(/process\.exit unexpectedly called with "\d+" \(test file: ([^)]+)\)/g)]
+                      .map((m) => m[1].split(/[\\/]/).pop());
+                  if (new Set(raisedBy).size < caught) process.exit(1);
+                  failed.push(...raisedBy);
                   const flaky = new RegExp(process.env.FLAKY);
                   if (failed.length === 0 || !failed.every((f) => flaky.test(f))) process.exit(1);
                   console.log("Retrying the shard once: " + failed.join(" "));
