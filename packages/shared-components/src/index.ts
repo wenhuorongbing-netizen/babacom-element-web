@@ -16,6 +16,8 @@ export * from "./babacom-server/ChannelHeaderView";
 export * from "./babacom-server/CreateChannelView";
 export * from "./babacom-server/CreateCategoryView";
 export * from "./babacom-server/SidebarUserPanel";
+export * from "./babacom-server/ServerRolesView";
+export * from "./babacom-server/ServerMembersView";
 export * from "./babacom-home/PresenceAvatar";
 export * from "./babacom-home/HomeSidebarView";
 export * from "./babacom-home/FriendsView";
