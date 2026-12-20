@@ -107,6 +107,19 @@ describe("applyRolesChange", () => {
         for (const call of channelWrites) expect(call[2].events[TAKEOVER_EVENT_TYPE]).toBe(98);
     });
 
+    it("raises the takeover level above the role again when take_over_share is taken away", async () => {
+        const { client, space, sendStateEvent } = setup(OWNER);
+        const before = state();
+        before.ledger.permissions = { ...before.ledger.permissions, take_over_share: 98 };
+        const change = setPermission(before, "mod", "take_over_share", false);
+
+        await applyRolesChange(client, space, before, change);
+
+        const channelWrites = sendStateEvent.mock.calls.filter(([roomId]) => roomId !== "!space:x");
+        expect(channelWrites).toHaveLength(2);
+        for (const call of channelWrites) expect(call[2].events[TAKEOVER_EVENT_TYPE]).toBe(99);
+    });
+
     it("writes only the role list when levels do not change", async () => {
         const { client, space, sendStateEvent } = setup(MOD);
         const result = await applyRolesChange(client, space, state(), updateRole(state(), "fan", { name: "Fans" }));
