@@ -80,23 +80,9 @@ jobs:
               working-directory: apps/web
               run: |
                   export BABACOM_LK_JWT_IMAGE="babacom-lk-jwt-service:$BABACOM_LK_JWT_SHA"
-                  pnpm test:playwright --project=Chrome \
-                      playwright/e2e/voip/babacom-voice-controls.spec.ts \
-                      playwright/e2e/voip/babacom-screen-share.spec.ts \
-                      playwright/e2e/login/babacom-translations.spec.ts \
-                      playwright/e2e/login/babacom-auth-page.spec.ts \
-                      playwright/e2e/register/babacom-open-signup.spec.ts \
-                      playwright/e2e/settings/babacom-change-password.spec.ts \
-                      playwright/e2e/crypto/babacom-account-recovery.spec.ts \
-                      playwright/e2e/room/babacom-stable-identity.spec.ts \
-                      playwright/e2e/babacom-themes/ \
-                      playwright/e2e/settings/appearance-user-settings-tab/babacom-themes.spec.ts \
-                      playwright/e2e/settings/babacom-account-admin.spec.ts \
-                      playwright/e2e/spaces/babacom-create-server.spec.ts \
-                      playwright/e2e/spaces/babacom-server-sidebar.spec.ts \
-                      playwright/e2e/spaces/babacom-channel-header.spec.ts \
-                      playwright/e2e/spaces/babacom-home.spec.ts \
-                      playwright/e2e/spaces/babacom-server-roles.spec.ts
+                  # Every spec named babacom-*.spec.ts, and every spec in the babacom-themes folder, runs. Playwright
+                  # reads the argument as a regular expression on the file path, so a new spec needs no edit here.
+                  pnpm test:playwright --project=Chrome 'playwright/e2e/(.*/)?babacom-'
 
             - name: Upload BabaCom web app
               uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
