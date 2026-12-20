@@ -85,8 +85,7 @@
     composes: iconButton from "../SidebarPrimitives.module.css";
 }
 
-.channelList,
-.participants {
+.channelList {
     composes: list from "../SidebarPrimitives.module.css";
 }
 
@@ -138,8 +137,12 @@
     composes: dot from "../SidebarPrimitives.module.css";
 }
 
+/* Not composed from `list`: that file loads after this one and its `padding: 0` would win over the indent. */
 .participants {
+    margin: 0;
+    padding: 0;
     padding-inline-start: var(--cpd-space-8x);
+    list-style: none;
 }
 
 .participant {
